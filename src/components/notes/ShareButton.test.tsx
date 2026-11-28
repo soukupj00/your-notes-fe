@@ -109,7 +109,7 @@ describe('ShareButton', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('account.errors.unknown'));
     expect(server.shares).toHaveLength(1);
     expect(screen.getByRole('dialog')).toBeVisible();
-    expect(stop).not.toBeDisabled();
+    expect(stop).toHaveAttribute('aria-disabled', 'false');
   });
 
   it('holds Stop while the server answers, so a second tap sends nothing', async () => {
@@ -121,7 +121,7 @@ describe('ShareButton', () => {
     const { revokeShare, release } = holdRevoke(service);
 
     await user.click(stop);
-    expect(stop).toBeDisabled();
+    expect(stop).toHaveAttribute('aria-disabled', 'true');
     await user.click(stop);
     expect(revokeShare).toHaveBeenCalledTimes(1);
 
@@ -129,6 +129,29 @@ describe('ShareButton', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(toast.success).toHaveBeenCalledWith('share.stopped');
     expect(server.shares).toEqual([]);
+  });
+
+  it('holds the share button while the link is minted, so a second tap mints nothing', async () => {
+    const user = userEvent.setup();
+    const { service } = await signedIn();
+    let release!: () => void;
+    const mint = service.share;
+    const share = vi.spyOn(service, 'share').mockImplementation(async (id) => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return mint(id);
+    });
+    renderButton(service);
+    const button = await screen.findByRole('button', { name: 'share.action' });
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await user.click(button);
+    expect(share).toHaveBeenCalledTimes(1);
+
+    release();
+    expect(await screen.findByRole('dialog')).toBeVisible();
   });
 
   it('an already shared Note carries the mark before any tap', async () => {
@@ -204,7 +227,7 @@ describe('SharesSection', () => {
     const stop = screen.getByRole('button', { name: 'share.stopNamed' });
 
     await user.click(stop);
-    expect(stop).toBeDisabled();
+    expect(stop).toHaveAttribute('aria-disabled', 'true');
     await user.click(stop);
     expect(revokeShare).toHaveBeenCalledTimes(1);
 

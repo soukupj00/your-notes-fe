@@ -80,7 +80,7 @@ function ResetPasswordButton({ member }: { member: Member }) {
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 {t('account.cancel')}
               </Button>
-              <Button type="submit" disabled={busy} className="gap-1">
+              <Button type="submit" aria-disabled={busy} className="gap-1">
                 {busy && <Spinner />}
                 {t('account.members.save')}
               </Button>

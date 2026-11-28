@@ -81,7 +81,7 @@ export function BackupSection() {
           variant="outline"
           size="sm"
           className="min-h-11 gap-1"
-          disabled={busy}
+          aria-disabled={busy}
           onClick={() => void exporting.save()}
         >
           {exporting.busy ? <Spinner /> : <Download className="size-4" aria-hidden />}
@@ -97,7 +97,7 @@ export function BackupSection() {
           variant="outline"
           size="sm"
           className="min-h-11 gap-1"
-          disabled={busy}
+          aria-disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
           {importing.busy ? <Spinner /> : <Download className="size-4 rotate-180" aria-hidden />}

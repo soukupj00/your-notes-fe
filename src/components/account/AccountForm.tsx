@@ -192,7 +192,7 @@ export function AccountForm({
       )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {secondary}
-        <Button type="submit" disabled={busy} className="gap-1">
+        <Button type="submit" aria-disabled={busy} className="gap-1">
           {busy && <Spinner />}
           {submitLabel}
         </Button>

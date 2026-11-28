@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AccountProvider } from '@/context/AccountProvider.tsx';
@@ -51,6 +51,22 @@ describe('LocalOnlyCard', () => {
     expect(exportBackup).toHaveBeenCalledTimes(1);
     expect(signIn()).toBeNull();
     expect(setupGuide()).toBeNull();
+  });
+
+  it('holds Back up while the Backup is saved, so a second tap builds nothing', async () => {
+    exportBackup.mockClear();
+    let finish!: (outcome: string) => void;
+    exportBackup.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    mount('none');
+    const backUp = screen.getByRole('button', { name: 'settings.home.local.backUp' });
+
+    await userEvent.click(backUp);
+    expect(backUp).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(backUp);
+    expect(exportBackup).toHaveBeenCalledTimes(1);
+
+    finish('saved');
+    await waitFor(() => expect(backUp).toHaveAttribute('aria-disabled', 'false'));
   });
 
   it('on a server with no Owner, offers only the setup guide', () => {

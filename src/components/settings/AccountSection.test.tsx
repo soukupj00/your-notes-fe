@@ -164,7 +164,7 @@ describe('Settings account sections', () => {
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     const remove = screen.getByRole('button', { name: 'account.devices.removeNamed Laptop' });
-    expect(remove).toBeDisabled();
+    expect(remove).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(remove);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(revokeDevice).toHaveBeenCalledTimes(1);
@@ -337,9 +337,9 @@ describe('Settings account sections', () => {
     const save = await screen.findByRole('button', { name: 'account.section.saveBackup' });
     await userEvent.click(save);
 
-    await waitFor(() => expect(save).toBeDisabled());
+    await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
     expect(
       screen.getByRole('button', { name: 'account.section.signOut', hidden: true })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 });

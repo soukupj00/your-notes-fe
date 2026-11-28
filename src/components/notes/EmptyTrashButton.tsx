@@ -35,7 +35,7 @@ export function EmptyTrashButton() {
       cancelLabel={t('notes.confirmEmptyTrash.cancel')}
       onConfirm={() => void handleEmpty()}
     >
-      <Button variant="ghost" size="sm" className="gap-1" disabled={purging}>
+      <Button variant="ghost" size="sm" className="gap-1" aria-disabled={purging}>
         {purging && <Spinner />}
         {purging ? t('notes.emptyingTrash') : t('notes.emptyTrash')}
       </Button>

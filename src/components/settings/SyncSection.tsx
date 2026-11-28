@@ -82,7 +82,7 @@ export function SyncSection() {
           variant="outline"
           size="sm"
           className="min-h-11 gap-1"
-          disabled={status === 'syncing'}
+          aria-disabled={status === 'syncing'}
           onClick={() => void press()}
         >
           {status === 'syncing' && <Spinner />}

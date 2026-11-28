@@ -93,6 +93,8 @@ The rules of the Tour are in the root `CLAUDE.md`, Onboarding.
 - The Tour never navigates, so any change of location ends it.
 - `driver.js` only measures a rect, cuts a hole and places a box; everything read or pressed is `components/tour/TourPopover.tsx`, portalled into it.
   Driver measures that box once, so the provider waits for the popover to render the step and for the fonts before handing it over.
+- A step stays busy until driver has drawn its box (`onPopoverRender`), after the fade, because the box is hidden meanwhile and focus is on `body`.
+  Driver then focuses the box's first button, Skip, so `onPopoverRender` puts focus back on the button the step change was pressed from (Next when Back is gone on step 1); a second Enter must never end the Tour.
 
 ## `themeProvider.tsx`
 

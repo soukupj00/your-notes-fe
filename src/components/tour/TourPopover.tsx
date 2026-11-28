@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button.tsx';
 /** One Tour runs at a time, so its popover's ids can be fixed. */
 export const TOUR_TITLE_ID = 'tour-step-title';
 export const TOUR_BODY_ID = 'tour-step-body';
+export const TOUR_NEXT_ID = 'tour-step-next';
 
 /**
  * The Tour's popover, as React rather than as strings handed to `driver.js`.
@@ -78,7 +79,13 @@ export function TourPopover({
 
       <div className="flex items-center justify-between gap-2">
         {/* Skip keeps the left edge on every step, so the way out never moves. */}
-        <Button type="button" variant="ghost" className="min-h-11" disabled={busy} onClick={onSkip}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="min-h-11"
+          aria-disabled={busy}
+          onClick={onSkip}
+        >
           {t('onboarding.buttons.skip')}
         </Button>
 
@@ -91,13 +98,19 @@ export function TourPopover({
               type="button"
               variant="outline"
               className="min-h-11"
-              disabled={busy}
+              aria-disabled={busy}
               onClick={onBack}
             >
               {t('onboarding.buttons.back')}
             </Button>
           )}
-          <Button type="button" className="min-h-11" disabled={busy} onClick={onNext}>
+          <Button
+            id={TOUR_NEXT_ID}
+            type="button"
+            className="min-h-11"
+            aria-disabled={busy}
+            onClick={onNext}
+          >
             {t(isLast ? 'onboarding.buttons.done' : 'onboarding.buttons.next')}
           </Button>
         </div>

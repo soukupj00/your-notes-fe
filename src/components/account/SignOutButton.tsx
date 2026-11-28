@@ -55,7 +55,7 @@ export function SignOutButton() {
         variant="outline"
         size="sm"
         className="min-h-11"
-        disabled={busy}
+        aria-disabled={busy}
         onClick={() => setDialog(sync.pending > 0 ? 'blocked' : 'confirm')}
       >
         {t('account.section.signOut')}
@@ -90,7 +90,7 @@ export function SignOutButton() {
             <Button variant="outline" onClick={() => setDialog(null)}>
               {t('account.section.close')}
             </Button>
-            <Button variant="outline" disabled={busy} onClick={() => void backup.save()}>
+            <Button variant="outline" aria-disabled={busy} onClick={() => void backup.save()}>
               {t('account.section.saveBackup')}
             </Button>
             <Button
