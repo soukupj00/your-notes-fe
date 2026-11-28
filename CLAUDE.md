@@ -325,7 +325,7 @@ Red → green → refactor, applied per layer ([ADR 0003](./docs/adr/0003-testin
 - **A user-started call that toasts its outcome:** `useAction()` gives `busy` and `run(act, { success, failure })`.
 - **A lifecycle move (pin, archive, trash, restore):** `useUndoableLifecycle()`, which toasts its undo; the Card and the open Note both go through it.
 - **Tailwind v4:** CSS-based config in `globals.css`, no `tailwind.config.js`.
-  `cn` (`lib/utils.ts`) is told the app's own type sizes, so a new `--text-*` token joins its list there; unlisted, `cn` takes it for a colour and drops it.
+  `cn` (`lib/utils.ts`) is told the app's own type sizes, shadows and radii, so a new `--text-*`, `--shadow-*` or `--radius-*` token joins its list there; `utils.test.ts` fails until it does.
 - **Browser support:** anything a feature depends on must be Baseline Widely available.
   A Newly available feature is used only as progressive enhancement that degrades harmlessly, with no fallback code or polyfill.
   The targets are Safari on iOS (the installed app), Chrome and Edge, and Firefox in a tab.

@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cn, stripHtml } from './utils';
 
@@ -22,12 +24,39 @@ describe('stripHtml', () => {
   });
 });
 
+/** Read from disk: Vitest runs with `css: false` (see `globals.test.ts`). */
+const THEME = readFileSync('src/styles/globals.css', 'utf8').match(/@theme \{([^}]*)\}/)?.[1] ?? '';
+const tokens = (namespace: string) =>
+  [...THEME.matchAll(new RegExp(`--${namespace}-([a-z-]+?):`, 'g'))]
+    .map((match) => match[1])
+    .filter((name) => !name.includes('--'));
+
 describe('cn', () => {
-  it.each(['title', 'body', 'label'])('keeps text-%s next to a colour', (size) => {
-    expect(cn(`text-${size}`, 'text-muted-foreground')).toBe(`text-${size} text-muted-foreground`);
+  it('finds the theme tokens it checks', () => {
+    expect(['text', 'shadow', 'radius'].map((namespace) => tokens(namespace).length)).not.toContain(
+      0
+    );
   });
 
-  it.each(['title', 'body', 'label'])('lets a later text-%s replace another size', (size) => {
-    expect(cn('text-sm', `text-${size}`)).toBe(`text-${size}`);
+  it.each(tokens('text'))(
+    'keeps text-%s next to a colour, and it replaces a stock size',
+    (name) => {
+      expect(cn(`text-${name}`, 'text-muted-foreground')).toBe(
+        `text-${name} text-muted-foreground`
+      );
+      expect(cn('text-sm', `text-${name}`)).toBe(`text-${name}`);
+    }
+  );
+
+  it.each(tokens('shadow'))(
+    'keeps shadow-%s next to a colour, and it replaces a stock shadow',
+    (name) => {
+      expect(cn(`shadow-${name}`, 'shadow-primary')).toBe(`shadow-${name} shadow-primary`);
+      expect(cn('shadow-xs', `shadow-${name}`)).toBe(`shadow-${name}`);
+    }
+  );
+
+  it.each(tokens('radius'))('lets rounded-%s replace a stock radius', (name) => {
+    expect(cn('rounded-md', `rounded-${name}`)).toBe(`rounded-${name}`);
   });
 });
