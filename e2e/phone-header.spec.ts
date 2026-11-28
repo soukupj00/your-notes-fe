@@ -89,3 +89,14 @@ test('on a phone the header keeps one height from page to page', async ({ page, 
   }
   expect([...heights]).toHaveLength(1);
 });
+
+// Safari on iOS zooms the page when a field under 16px takes focus, and stays zoomed.
+test('on a phone the search field is 16px', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the field drops to 14px from the md breakpoint up');
+  await skipTour(page);
+  await page.goto('/');
+  await expect(page.getByRole('searchbox', { name: 'Search notes' })).toHaveCSS(
+    'font-size',
+    '16px'
+  );
+});

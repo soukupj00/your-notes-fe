@@ -1,4 +1,3 @@
-import { clsx } from 'clsx';
 import { Check } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useCallback } from 'react';
@@ -8,6 +7,7 @@ import { useNoteSearchState } from '@/hooks/useNoteSearchState.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
 import { resolveTransition } from '@/lib/motion.ts';
 import { noteColorAttrs } from '@/lib/note-colors.ts';
+import { cn } from '@/lib/utils';
 
 /**
  * Shown only once a search is under way, so an untouched feed is not fronted by pills.
@@ -38,7 +38,7 @@ export function TagFilterBar() {
       {/* Below `sm:` the row bleeds through the page gutter `layout.tsx` sets; keep the two in step. */}
       <ul
         ref={revealFirstSelected}
-        className={clsx(
+        className={cn(
           'filter-row flex flex-wrap items-center gap-1.5',
           'max-sm:-my-1 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:py-1 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden',
           'max-sm:-mr-[calc(1rem+var(--safe-right))] max-sm:-ml-[calc(1rem+var(--safe-left))] max-sm:pr-[calc(1rem+var(--safe-right))] max-sm:pl-[calc(1rem+var(--safe-left))]',
@@ -55,9 +55,7 @@ export function TagFilterBar() {
                 aria-pressed={selected}
                 onClick={() => toggleTag(tag.id)}
                 {...noteColorAttrs(tag.color)}
-                // `clsx`, not `cn`: tailwind-merge reads `text-label` as a colour and drops it
-                // next to `text-note-on-chip`, taking the 11px size with it.
-                className={clsx(
+                className={cn(
                   'flex min-h-11 max-w-full items-center gap-1 rounded-full bg-note-chip px-3 py-1 text-label text-note-on-chip uppercase transition-shadow',
                   'hover:shadow-rest',
                   // A ring, not opacity: a dimmed pill reads as disabled, the opposite state.

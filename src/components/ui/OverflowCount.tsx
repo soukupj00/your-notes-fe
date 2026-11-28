@@ -1,13 +1,10 @@
-import { clsx } from 'clsx';
+import { cn } from '@/lib/utils';
 
-/**
- * The one `+N` chip for labels and attachments alike (DESIGN.md → Chips).
- * `clsx`, not `cn`: tailwind-merge reads `text-label` as a colour and drops it.
- */
+/** The one `+N` chip for labels and attachments alike (DESIGN.md → Chips). */
 export function OverflowCount({ count, className }: { count: number; className?: string }) {
   return (
     <span
-      className={clsx(
+      className={cn(
         'rounded-full bg-note-chip px-2.5 py-1 text-label text-note-on-chip tabular-nums',
         className
       )}

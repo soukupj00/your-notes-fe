@@ -1,5 +1,17 @@
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+// The app's own `@theme` sizes, shadows and radii (globals.css): unlisted, tailwind-merge keeps a
+// stock class beside them or drops them as colours. `utils.test.ts` holds this list to the stylesheet.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ['title', 'body', 'label'],
+      shadow: ['rest', 'lift', 'note', 'note-lift'],
+      radius: ['card', 'control'],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
