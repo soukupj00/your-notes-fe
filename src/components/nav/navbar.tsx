@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LocaleFlag } from '@/components/LocaleFlag.tsx';
 import { BackButton } from '@/components/nav/BackButton.tsx';
 import { publishNavHeight } from '@/components/nav/navHeight.ts';
-import { useTopbar } from '@/components/nav/useTopbar.ts';
+import { type ResolvedTopbar, useTopbar } from '@/components/nav/useTopbar.ts';
 import { SearchInput } from '@/components/searchInput.tsx';
 import { ThemeModeToggleButton } from '@/components/themeModeToggleButton';
 import { AppBar } from '@/components/ui/AppBar.tsx';
@@ -22,6 +22,7 @@ import { IconTooltip } from '@/components/ui/tooltip.tsx';
 import { useIsFeedRoute } from '@/hooks/useNoteSearchState.ts';
 import { CHROME_ICON_BUTTON } from '@/lib/chrome-controls.ts';
 import { listLocales } from '@/lib/locales.ts';
+import { noteColorAttrs } from '@/lib/note-colors.ts';
 
 function Navbar() {
   const { t, i18n } = useTranslation();
@@ -104,6 +105,8 @@ function Navbar() {
           (`topbar.ts`). */}
       <div className="sm:hidden">
         <AppBar
+          // One height on every page, with room for a feed's legend, so the bar never jumps.
+          className="min-h-17.5 py-3"
           left={
             topbar.kind === 'destination' ? (
               <SidebarTrigger />
@@ -111,13 +114,23 @@ function Navbar() {
               <BackButton fallback={topbar.parent} />
             )
           }
-          // With a title, search drops to its own row rather than squeeze between
-          // two 44px controls.
+          // A feed keeps one row like the Feed's; its title rides on the search box's edge.
           center={
-            topbar.title ? (
-              <span className="truncate font-medium text-title">{topbar.title}</span>
+            searchable ? (
+              <SearchInput
+                scope={
+                  topbar.title && (
+                    <>
+                      <TopbarGlyph glyph={topbar.glyph} />
+                      <span className="truncate">{topbar.title}</span>
+                    </>
+                  )
+                }
+              />
             ) : (
-              searchable && <SearchInput />
+              topbar.title && (
+                <span className="truncate font-medium text-title">{topbar.title}</span>
+              )
             )
           }
           right={
@@ -130,13 +143,20 @@ function Navbar() {
             )
           }
         />
-        {topbar.title && searchable && (
-          <div className="px-4 pb-2">
-            <SearchInput />
-          </div>
-        )}
       </div>
     </header>
+  );
+}
+
+function TopbarGlyph({ glyph }: { glyph: ResolvedTopbar['glyph'] }) {
+  if (!glyph) return null;
+  if ('icon' in glyph) return <glyph.icon aria-hidden />;
+  return (
+    <span
+      {...noteColorAttrs(glyph.tagColor)}
+      className="size-3 shrink-0 rounded-full border border-input bg-note-swatch-ring"
+      aria-hidden
+    />
   );
 }
 
