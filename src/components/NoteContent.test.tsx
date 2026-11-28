@@ -89,6 +89,18 @@ describe('NoteContent layout', () => {
   });
 });
 
+describe('NoteContent loading', () => {
+  // A region that is busy from mount to unmount can never speak (S10).
+  it('shows the loading line without making it a status region', () => {
+    notesState.loading = true;
+    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} />);
+
+    const line = screen.getByText('notes.loading');
+    expect(line.closest('[role="status"]')).toBeNull();
+    expect(line.closest('[aria-busy]')).toBeNull();
+  });
+});
+
 // Each view says what *it* is empty of: "No notes yet" is the wrong sentence
 // for an empty trash or a label nothing is filed under.
 describe('NoteContent empty states', () => {

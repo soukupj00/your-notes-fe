@@ -29,11 +29,7 @@ export function NoteContent({
 
   if (loading) {
     return (
-      <div
-        className="appear-late flex items-center justify-center gap-2 py-12"
-        role="status"
-        aria-busy
-      >
+      <div className="appear-late flex items-center justify-center gap-2 py-12">
         <Spinner className="size-5" />
         <span>{t('notes.loading')}</span>
       </div>

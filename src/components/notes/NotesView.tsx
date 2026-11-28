@@ -113,7 +113,7 @@ export function NotesView({
                 className="flex items-center justify-center"
               >
                 <DialogTitle className="sr-only">{t('notes.loadingEditor')}</DialogTitle>
-                <div className="flex items-center gap-2" role="status" aria-busy>
+                <div className="flex items-center gap-2">
                   <Spinner className="size-6" />
                   <span>{t('notes.loadingEditor')}</span>
                 </div>
