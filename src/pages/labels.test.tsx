@@ -209,6 +209,109 @@ describe('merging', () => {
   });
 });
 
+describe('focus after a label leaves', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const rowOf = async (name: string) => {
+    const row = (await screen.findByRole('textbox', { name: `labels.rename:${name}` })).closest(
+      'li'
+    );
+    if (!row) throw new Error(`label row ${name} not found`);
+    return row;
+  };
+
+  async function confirmIn(confirm: string) {
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: confirm }));
+  }
+
+  async function remove(name: string) {
+    await userEvent.click(
+      within(await rowOf(name)).getByRole('button', { name: `labels.delete:${name}` })
+    );
+    await confirmIn('labels.confirmDelete.confirm');
+  }
+
+  async function mergeInto(name: string, target: string) {
+    await userEvent.click(
+      within(await rowOf(name)).getByRole('button', { name: `labels.mergeInto:${name}` })
+    );
+    await userEvent.click(await screen.findByRole('menuitem', { name: target }));
+    await confirmIn('labels.confirmMerge.confirm');
+  }
+
+  it.each([
+    {
+      act: 'deleting a middle label',
+      labels: ['Alpha', 'Beta', 'Gamma'],
+      leave: () => remove('Beta'),
+      lands: 'labels.dragHandle:Gamma',
+    },
+    {
+      act: 'deleting the last label',
+      labels: ['Alpha', 'Beta'],
+      leave: () => remove('Beta'),
+      lands: 'labels.dragHandle:Alpha',
+    },
+    {
+      act: 'merging a label',
+      labels: ['Alpha', 'Beta', 'Gamma'],
+      leave: () => mergeInto('Alpha', 'Gamma'),
+      lands: 'labels.dragHandle:Beta',
+    },
+    {
+      act: 'deleting the only label with a mouse at hand',
+      labels: ['Alpha'],
+      leave: () => remove('Alpha'),
+      lands: 'labels.namePlaceholder',
+      fine: true,
+    },
+    {
+      act: 'deleting the only label on a touch screen',
+      labels: ['Alpha'],
+      leave: () => remove('Alpha'),
+      lands: 'nav.labels',
+    },
+  ])('$act hands focus to $lands', async ({ labels, leave, lands, fine = false }) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('pointer: fine') ? fine : false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    for (const [i, name] of labels.entries()) await putTag(`t${i}`, name);
+    render(<LabelsPage />);
+
+    await leave();
+
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(lands));
+  });
+
+  it('leaves focus alone when the user has moved it before the label goes', async () => {
+    await putTag('t1', 'Alpha');
+    await putTag('t2', 'Beta');
+    const merge = testStore.tags.merge.bind(testStore.tags);
+    let finish = () => {};
+    vi.spyOn(testStore.tags, 'merge').mockImplementationOnce(
+      (...args) => new Promise((done) => (finish = () => done(merge(...args))))
+    );
+    render(<LabelsPage />);
+
+    await mergeInto('Alpha', 'Beta');
+    const field = screen.getByRole('textbox', { name: 'labels.namePlaceholder' });
+    field.focus();
+    finish();
+
+    await waitFor(() =>
+      expect(screen.queryByRole('textbox', { name: 'labels.rename:Alpha' })).toBeNull()
+    );
+    expect(document.activeElement).toBe(field);
+  });
+});
+
 describe('label order', () => {
   it('every row has a drag handle named after its label', async () => {
     await putTag('t1', 'Beta');

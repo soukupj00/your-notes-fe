@@ -23,6 +23,7 @@ import { IconTooltip } from '@/components/ui/tooltip.tsx';
 import { useTagActions } from '@/hooks/data/useTagActions.ts';
 import { useTagNoteCounts } from '@/hooks/data/useTagNoteCounts.ts';
 import { useTags } from '@/hooks/data/useTags.ts';
+import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
 import { isComposing } from '@/lib/ime.ts';
 import type { ArrangeKind } from '@/lib/label-order.ts';
@@ -35,7 +36,13 @@ const ARRANGE_KINDS: ArrangeKind[] = ['az', 'za', 'newest', 'oldest'];
 const HIGHLIGHT_MS = 2000;
 
 /** New-label row: the only place a label is created without going through a note. */
-function CreateLabelRow({ onCreated }: { onCreated: (tag: Tag) => void }) {
+function CreateLabelRow({
+  onCreated,
+  fieldRef,
+}: {
+  onCreated: (tag: Tag) => void;
+  fieldRef: React.Ref<HTMLInputElement>;
+}) {
   const { t } = useTranslation();
   const { createTag } = useTagActions();
   const [name, setName] = useState('');
@@ -50,6 +57,7 @@ function CreateLabelRow({ onCreated }: { onCreated: (tag: Tag) => void }) {
   return (
     <form onSubmit={submit} className="mb-4 flex items-center gap-2">
       <Input
+        ref={fieldRef}
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder={t('labels.namePlaceholder')}
@@ -106,10 +114,12 @@ interface LabelRowProps {
   tags: Tag[];
   noteCount: number;
   justCreated: boolean;
+  /** Called as a delete or merge is confirmed; the act it returns undoes that on a failure. */
+  onLeave: () => () => void;
 }
 
 /** One label: drag handle, colour, inline rename, note count, merge-into, delete. */
-function LabelRow({ tag, tags, noteCount, justCreated }: LabelRowProps) {
+function LabelRow({ tag, tags, noteCount, justCreated, onLeave }: LabelRowProps) {
   const { t } = useTranslation();
   const { updateTag, deleteTag, mergeTags } = useTagActions();
   const reducedMotion = useReducedMotion();
@@ -141,7 +151,11 @@ function LabelRow({ tag, tags, noteCount, justCreated }: LabelRowProps) {
   };
 
   return (
-    <li ref={scrollIntoViewIfNew} data-just-created={justCreated || undefined}>
+    <li
+      ref={scrollIntoViewIfNew}
+      data-label-id={tag.id}
+      data-just-created={justCreated || undefined}
+    >
       <SortableRow
         id={tag.id}
         handleLabel={t('labels.dragHandle', { name: tag.name })}
@@ -221,7 +235,13 @@ function LabelRow({ tag, tags, noteCount, justCreated }: LabelRowProps) {
         )}
 
         <ConfirmDeleteButton
-          onConfirm={() => void deleteTag(tag.id)}
+          onConfirm={() => {
+            const stay = onLeave();
+            deleteTag(tag.id).catch((error: unknown) => {
+              stay();
+              throw error;
+            });
+          }}
           label={t('labels.delete', { name: tag.name })}
           title={t('labels.confirmDelete.title')}
           description={t('labels.confirmDelete.description')}
@@ -246,13 +266,57 @@ function LabelRow({ tag, tags, noteCount, justCreated }: LabelRowProps) {
           cancelLabel={t('labels.confirmMerge.cancel')}
           onConfirm={() => {
             if (!mergeTarget) return;
+            const stay = onLeave();
             setMerging(true);
-            void mergeTags(tag.id, mergeTarget.id).finally(() => setMerging(false));
+            mergeTags(tag.id, mergeTarget.id)
+              .catch((error: unknown) => {
+                stay();
+                throw error;
+              })
+              .finally(() => setMerging(false));
           }}
         />
       </SortableRow>
     </li>
   );
+}
+
+/**
+ * Focus goes to the row after a label that leaves while it holds focus, else the row before, else
+ * the new-label field, or the heading where that would raise a software keyboard; without this
+ * Chrome drops focus to `body` with the row.
+ */
+function useFocusAfterLeave(liveTags: Tag[]) {
+  const keyboard = useKeyboardAffordances();
+  const newLabelField = useRef<HTMLInputElement>(null);
+  const leaving = useRef<{ id: string; neighbours: string[] } | null>(null);
+
+  const rememberLeaving = (tags: Tag[], id: string) => {
+    const at = tags.findIndex((tag) => tag.id === id);
+    const neighbours = [tags[at + 1], tags[at - 1]].flatMap((tag) => (tag ? [tag.id] : []));
+    const left = { id, neighbours };
+    leaving.current = left;
+    return () => {
+      if (leaving.current === left) leaving.current = null;
+    };
+  };
+
+  useEffect(() => {
+    const left = leaving.current;
+    if (!left || liveTags.some((tag) => tag.id === left.id)) return;
+    leaving.current = null;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const neighbour = left.neighbours.find((id) => liveTags.some((tag) => tag.id === id));
+    const handle = neighbour
+      ? document.querySelector<HTMLElement>(
+          `[data-label-id="${CSS.escape(neighbour)}"] [data-slot="sortable-handle"]`
+        )
+      : null;
+    const fallback = keyboard ? newLabelField.current : document.querySelector<HTMLElement>('h1');
+    (handle ?? fallback)?.focus();
+  }, [liveTags, keyboard]);
+
+  return { newLabelField, rememberLeaving };
 }
 
 /** Manage-labels view (`/labels`): create, order, rename, colour, merge, delete. */
@@ -276,6 +340,8 @@ export default function LabelsPage() {
 
   useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
+  const { newLabelField, rememberLeaving } = useFocusAfterLeave(liveTags);
+
   const highlight = (tag: Tag) => {
     setJustCreated(tag.id);
     clearTimeout(highlightTimer.current);
@@ -286,7 +352,7 @@ export default function LabelsPage() {
     <div className="mx-auto max-w-2xl">
       <PageHeading>{t('nav.labels')}</PageHeading>
 
-      <CreateLabelRow onCreated={highlight} />
+      <CreateLabelRow onCreated={highlight} fieldRef={newLabelField} />
 
       {tags.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t('labels.empty')}</p>
@@ -309,6 +375,7 @@ export default function LabelsPage() {
                   tags={tags}
                   noteCount={noteCounts[tag.id] ?? 0}
                   justCreated={tag.id === justCreated}
+                  onLeave={() => rememberLeaving(tags, tag.id)}
                 />
               ))}
             </ul>
