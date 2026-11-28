@@ -198,6 +198,9 @@ A button busy with its own press is `aria-disabled`, never `disabled`, which sen
 Only the click is refused, so a Radix trigger that opens on pointer down (a dropdown menu) keeps `disabled`.
 `disabled` stays for a button unavailable for another reason (no date picked, the Tour already running).
 While a Note's dialog hides the page, `NotesView` holds focus off the page until the dialog takes it, and hands it back to the opener on close (`useOpenerFocus`): Chrome ignores an `aria-hidden` set over focus for the rest of the page load.
+A Card that leaves its view while it holds focus (its own controls, a dialog it opened, or the open button the closing Note handed focus back to) passes focus to the Card that followed it, else the one before it, else the view's heading (`useFocusAfterLeave`).
+It acts on the Card's removal, which comes after its exit ends, and only when focus fell to `body`, so a Note moved by a Sync or another tab takes no focus.
+When the Card is gone before the Note's dialog closes, `useOpenerFocus` applies the same rule to the Cards that were beside the opener.
 
 ### Tags (`src/components/tags/`, `src/pages/labels.tsx`)
 

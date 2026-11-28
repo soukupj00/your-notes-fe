@@ -1,12 +1,15 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useCallback, useLayoutEffect, useRef } from 'react';
+import { cardsAround, focusFirstCard } from '@/components/notes/useFocusAfterLeave.ts';
 
 /**
  * Holds focus off the page while a Note's dialog, or the loading fallback, hides it, and hands
  * focus back to the opener on close. Radix hides the page before it moves focus in, and Chrome
- * ignores an aria-hidden set over focus for the rest of the page load.
+ * ignores an aria-hidden set over focus for the rest of the page load. An opener that has left
+ * since, such as an archived Note's Card, hands it to a Card that was beside it, else `headingRef`.
  */
-export function useOpenerFocus(open: boolean) {
+export function useOpenerFocus(open: boolean, headingRef: RefObject<HTMLElement | null>) {
   const openerRef = useRef<HTMLElement | null>(null);
+  const neighboursRef = useRef<string[]>([]);
   const openRef = useRef(open);
 
   useLayoutEffect(() => {
@@ -17,6 +20,7 @@ export function useOpenerFocus(open: boolean) {
     const holdOff = (element: EventTarget | null) => {
       if (!(element instanceof HTMLElement) || element === document.body) return;
       openerRef.current = element;
+      neighboursRef.current = cardsAround(element);
       element.blur();
     };
     // A menu that opened the Note hands focus back to its trigger a task after it closes.
@@ -31,8 +35,11 @@ export function useOpenerFocus(open: boolean) {
 
   // The loading fallback also "closes" as the editor replaces it, with the Note still open.
   return useCallback(() => {
-    if (!openRef.current) openerRef.current?.focus({ preventScroll: true });
-  }, []);
+    const opener = openerRef.current;
+    if (openRef.current || !opener) return;
+    if (opener.isConnected) opener.focus({ preventScroll: true });
+    else if (!focusFirstCard(neighboursRef.current)) headingRef.current?.focus();
+  }, [headingRef]);
 }
 
 /** Not `role=dialog`: the dial's menu is one, and it holds focus as the Note opens. */

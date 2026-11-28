@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FEED_ANNOUNCE_DELAY_MS } from '@/components/notes/useFeedAnnouncement.ts';
 import type { NoteFeedScope } from '@/hooks/data/useNoteFeed.ts';
@@ -83,7 +84,7 @@ afterEach(() => {
 describe('NoteContent layout', () => {
   it('uses Masonry by default', () => {
     notesState.notes = [note('a'), note('b')];
-    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} />);
+    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} headingRef={createRef()} />);
 
     expect(screen.getByTestId('note-feed')).toHaveAttribute('data-layout', 'masonry');
   });
@@ -91,7 +92,7 @@ describe('NoteContent layout', () => {
   it('passes the Stack choice to the same feed', () => {
     notesState.notes = [note('a'), note('b')];
     viewModeState.viewMode = 'stack';
-    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} />);
+    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} headingRef={createRef()} />);
 
     expect(screen.getByTestId('note-feed')).toHaveAttribute('data-layout', 'stack');
   });
@@ -99,7 +100,7 @@ describe('NoteContent layout', () => {
   it('renders one card per note regardless of layout', () => {
     notesState.notes = [note('a'), note('b'), note('c')];
     viewModeState.viewMode = 'stack';
-    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} />);
+    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} headingRef={createRef()} />);
     expect(screen.getAllByTestId('note-card')).toHaveLength(3);
   });
 });
@@ -108,7 +109,7 @@ describe('NoteContent loading', () => {
   // A region that is busy from mount to unmount can never speak (S10).
   it('shows the loading line without making it a status region', () => {
     notesState.loading = true;
-    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} />);
+    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} headingRef={createRef()} />);
 
     const line = screen.getByText('notes.loading');
     expect(line.closest('[role="status"]')).toBeNull();
@@ -125,20 +126,22 @@ describe('NoteContent empty states', () => {
     [{ state: 'trashed' } as const, 'notes.empty.trashed.title'],
     [{ state: 'active', tagId: 'tag-1' } as const, 'notes.empty.tag.title'],
   ])('describes an empty %o feed with its own copy', (scope, key) => {
-    render(<NoteContent scope={scope} onSelect={vi.fn()} />);
+    render(<NoteContent scope={scope} onSelect={vi.fn()} headingRef={createRef()} />);
     expect(screen.getByText(key)).toBeInTheDocument();
   });
 
   it('reports a filtered-to-nothing feed separately from an empty one', () => {
     notesState.query = 'nothing matches this';
-    render(<NoteContent scope={{ state: 'trashed' }} onSelect={vi.fn()} />);
+    render(
+      <NoteContent scope={{ state: 'trashed' }} onSelect={vi.fn()} headingRef={createRef()} />
+    );
 
     expect(screen.getByText('notes.empty.filtered.title')).toBeInTheDocument();
     expect(screen.queryByText('notes.empty.trashed.title')).not.toBeInTheDocument();
   });
 
   it('points an empty Feed at the capture surface this width shows', () => {
-    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} />);
+    render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} headingRef={createRef()} />);
 
     expect(screen.getByText('notes.empty.active.subtitle')).toHaveClass('sm:hidden');
     expect(screen.getByText('notes.empty.active.subtitleWide')).toHaveClass('hidden', 'sm:block');
@@ -154,10 +157,10 @@ describe('NoteContent announcements', () => {
     vi.useFakeTimers();
     notesState.notes = feed;
     let props: Props = { scope: { state: 'active' }, ...initial };
-    const view = render(<NoteContent {...props} onSelect={vi.fn()} />);
+    const view = render(<NoteContent {...props} onSelect={vi.fn()} headingRef={createRef()} />);
     const rerender = (next: Partial<Props> = {}) => {
       props = { ...props, ...next };
-      view.rerender(<NoteContent {...props} onSelect={vi.fn()} />);
+      view.rerender(<NoteContent {...props} onSelect={vi.fn()} headingRef={createRef()} />);
     };
     const wait = (ms: number) =>
       act(() => {

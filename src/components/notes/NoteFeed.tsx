@@ -1,6 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
-import { useMemo } from 'react';
+import { type RefObject, useMemo } from 'react';
 import { NoteCard } from '@/components/cards/NoteCard.tsx';
+import { useFocusAfterLeave } from '@/components/notes/useFocusAfterLeave.ts';
 import type { ViewMode } from '@/context/viewModeProvider.tsx';
 import { useAttachmentsByNote } from '@/hooks/data/useNoteAttachments.ts';
 import { useNoteFeedLayout } from '@/hooks/useNoteFeedLayout.ts';
@@ -14,13 +15,15 @@ type NoteFeedProps = {
   mode: ViewMode;
   label: string;
   onSelect: (id: string, intent?: Intent) => void;
+  /** Takes focus when a Card leaves with no Card left to take it. */
+  headingRef: RefObject<HTMLElement | null>;
 };
 
 /**
  * One placement path for Masonry and Stack (DESIGN.md, Layout): only each card's x/y/width
  * target changes, so DOM order stays reading order through every switch.
  */
-export function NoteFeed({ notes, mode, label, onSelect }: NoteFeedProps) {
+export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedProps) {
   const ids = useMemo(() => notes.map((note) => note.id), [notes]);
   // One query for the whole wall. Each note keeps its Map identity across refires, so a write
   // to one note does not re-mint every other card's thumbnails.
@@ -29,6 +32,7 @@ export function NoteFeed({ notes, mode, label, onSelect }: NoteFeedProps) {
   const { containerRef, layout, ready } = useNoteFeedLayout(mode, ids);
   const layoutTransition = resolveTransition(reducedMotion);
   const presenceTransition = resolveTransition(reducedMotion, PRESENCE_TRANSITION);
+  const cardFocusHandlers = useFocusAfterLeave(containerRef, ids, headingRef);
 
   return (
     <m.ul
@@ -63,6 +67,7 @@ export function NoteFeed({ notes, mode, label, onSelect }: NoteFeedProps) {
               <li
                 key={note.id}
                 data-note-feed-id={note.id}
+                {...cardFocusHandlers(note.id)}
                 aria-hidden
                 className="invisible absolute top-0 left-0"
                 style={{ width: layout.itemWidth || '100%' }}
@@ -78,6 +83,7 @@ export function NoteFeed({ notes, mode, label, onSelect }: NoteFeedProps) {
             <m.li
               key={note.id}
               data-note-feed-id={note.id}
+              {...cardFocusHandlers(note.id)}
               initial={{
                 x: placement.x,
                 y: placement.y,
