@@ -14,9 +14,11 @@ vi.mock('@excalidraw/excalidraw', () => ({
   Excalidraw: ({
     excalidrawAPI,
     onChange,
+    langCode,
   }: {
     excalidrawAPI?: (api: unknown) => void;
     onChange?: (els: unknown[], app: unknown, files: unknown) => void;
+    langCode?: string;
   }) => {
     excalidrawAPI?.({
       getSceneElements: () => mockState.elements,
@@ -25,6 +27,7 @@ vi.mock('@excalidraw/excalidraw', () => ({
     });
     return (
       <>
+        <output data-testid="canvas-language">{langCode ?? 'unset'}</output>
         <button
           type="button"
           data-testid="draw"
@@ -87,6 +90,7 @@ async function setup(overrides: Partial<Parameters<typeof ExcalidrawDialog>[0]> 
     onClose,
     onDelete,
     t,
+    locale: 'en',
     ...overrides,
   };
   const { router } = await renderInRouter(<ExcalidrawDialog {...props} />);
@@ -103,6 +107,14 @@ describe('ExcalidrawDialog', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'editor.excalidraw.title' });
     expect(dialog).not.toHaveAttribute('aria-describedby');
+  });
+
+  it.each([
+    ['en', 'en'],
+    ['cs', 'cs-CZ'],
+  ])('draws the canvas in the app language %s as %s', async (locale, langCode) => {
+    await setup({ locale });
+    expect(screen.getByTestId('canvas-language')).toHaveTextContent(langCode);
   });
 
   it('disables Save when the scene is empty and shows the shared Save icon', async () => {

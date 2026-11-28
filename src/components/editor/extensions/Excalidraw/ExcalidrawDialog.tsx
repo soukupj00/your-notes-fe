@@ -59,6 +59,7 @@ export interface ExcalidrawDialogProps {
   /** Discard + close (the parent owns `open`). */
   onClose: () => void;
   t: TFunction;
+  locale: string;
 }
 
 /** The one shared drawing surface; the node view is only a preview that opens it.
@@ -72,6 +73,7 @@ export function ExcalidrawDialog({
   onDelete,
   onClose,
   t,
+  locale,
 }: ExcalidrawDialogProps) {
   const apiRef = useRef<ExcalidrawApi | null>(null);
   const initialFingerprintRef = useRef(
@@ -233,6 +235,9 @@ export function ExcalidrawDialog({
             className="min-h-0 flex-1 overflow-hidden [color-scheme:light]"
           >
             <Excalidraw
+              // A language added here also joins `REACHABLE_EXCALIDRAW_LOCALES` in
+              // `vite.config.ts`, or it is missing offline.
+              langCode={locale === 'cs' ? 'cs-CZ' : 'en'}
               initialData={initialScene as never}
               excalidrawAPI={(api: unknown) => {
                 apiRef.current = api as ExcalidrawApi;
