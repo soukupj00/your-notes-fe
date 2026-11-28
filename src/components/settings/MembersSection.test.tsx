@@ -67,6 +67,17 @@ describe('Members', () => {
     );
   });
 
+  it("lets the Owner see the member's new password while typing it", async () => {
+    mount('owner', async () => [OWNER, BOB]);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'account.members.resetNamed' })
+    );
+    const password = await screen.findByLabelText('account.members.newPassword');
+    await userEvent.click(screen.getByRole('button', { name: 'account.showPassword' }));
+    expect(password).toHaveAttribute('type', 'text');
+  });
+
   it('still offers Invite when the accounts cannot be read, and says so', async () => {
     const error = vi.spyOn(toast, 'error');
     mount('owner', async () => {

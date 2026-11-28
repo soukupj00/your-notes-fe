@@ -711,6 +711,7 @@
     "usernameHint": "Bez mezer.",
     "password": "Heslo",
     "passwordHint": "Alespoň 8 znaků.",
+    "showPassword": "Zobrazit heslo",
     "cancel": "Zrušit",
     "errors": {
       "wrongCredentials": "Uživatelské jméno nebo heslo nesouhlasí.",

@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Field, useAccountSubmit } from '@/components/account/AccountForm.tsx';
+import { PasswordField, useAccountSubmit } from '@/components/account/AccountForm.tsx';
 import { PairingLinkButton } from '@/components/account/PairingLinkButton.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import {
@@ -62,10 +62,9 @@ function ResetPasswordButton({ member }: { member: Member }) {
             <DialogDescription>{t('account.members.resetDescription')}</DialogDescription>
           </DialogHeader>
           <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-            <Field
+            <PasswordField
               label={t('account.members.newPassword')}
               hint={t('account.passwordHint')}
-              type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="new-password"
