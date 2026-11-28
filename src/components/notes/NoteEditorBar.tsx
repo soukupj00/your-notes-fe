@@ -53,52 +53,50 @@ export function NoteEditorBar({
   const shareable = state !== 'trashed';
 
   return (
-    /* Two columns, so adding a label never moves the controls; on a narrow phone the controls
-       wrap below the labels' fixed basis instead of squeezing them. */
-    <div data-slot="note-editor-bar" className="flex flex-wrap items-start gap-2">
-      <NoteTagsBar draft={draft} className="min-w-0 flex-1 basis-32" />
+    <div data-slot="note-editor-bar">
+      <NoteTagsBar draft={draft}>
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          {shareable && <ShareButton draft={draft} className={barButton} />}
 
-      <div className="ml-auto flex shrink-0 items-center gap-0.5">
-        {shareable && <ShareButton draft={draft} className={barButton} />}
+          <ReminderButton
+            reminder={reminder}
+            onSet={onReminderSet}
+            onClear={onReminderClear}
+            className={barButton}
+          />
 
-        <ReminderButton
-          reminder={reminder}
-          onSet={onReminderSet}
-          onClear={onReminderClear}
-          className={barButton}
-        />
+          <NoteColorButton value={color} onChange={onColorChange} className={barButton} />
 
-        <NoteColorButton value={color} onChange={onColorChange} className={barButton} />
+          {pinnable && (
+            <IconTooltip label={t(pinned ? 'notes.unpin' : 'notes.pin')}>
+              <button
+                type="button"
+                // A toggle keeps one name and `aria-pressed` says the state; only the tooltip
+                // names the next act, as the description.
+                aria-label={t('notes.pin')}
+                aria-pressed={pinned}
+                onClick={onPinToggle}
+                className={cn(
+                  barButton,
+                  // Pinned is chrome, so it takes the accent, like the card's pin.
+                  pinned &&
+                    'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
+                )}
+              >
+                <Pin className={cn('size-4', pinned && 'fill-current')} aria-hidden />
+              </button>
+            </IconTooltip>
+          )}
 
-        {pinnable && (
-          <IconTooltip label={t(pinned ? 'notes.unpin' : 'notes.pin')}>
-            <button
-              type="button"
-              // A toggle keeps one name and `aria-pressed` says the state; only the tooltip
-              // names the next act, as the description.
-              aria-label={t('notes.pin')}
-              aria-pressed={pinned}
-              onClick={onPinToggle}
-              className={cn(
-                barButton,
-                // Pinned is chrome, so it takes the accent, like the card's pin.
-                pinned &&
-                  'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-              )}
-            >
-              <Pin className={cn('size-4', pinned && 'fill-current')} aria-hidden />
-            </button>
-          </IconTooltip>
-        )}
-
-        <LifecycleButtons
-          state={state}
-          onArchive={onArchive}
-          onRestore={onRestore}
-          onTrash={onTrash}
-          className={barButton}
-        />
-      </div>
+          <LifecycleButtons
+            state={state}
+            onArchive={onArchive}
+            onRestore={onRestore}
+            onTrash={onTrash}
+            className={barButton}
+          />
+        </div>
+      </NoteTagsBar>
     </div>
   );
 }

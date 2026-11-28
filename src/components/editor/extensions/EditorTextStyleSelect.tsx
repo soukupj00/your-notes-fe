@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { type IconName, icons } from '@/components/icons';
+import { useOnToolbarRow } from '@/components/ui/ActionButton.tsx';
 import {
   Select,
   SelectContent,
@@ -8,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger, useTooltipFloor } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import type { TFunction } from './button-types';
 
 type EditorTextStyleVariant = 'fontFamily' | 'fontSize';
@@ -95,6 +97,7 @@ export function EditorTextStyleSelect({ editor, tooltip, t, variant }: EditorTex
   const Icon = icons[ICONS[variant]];
   const current = options.find((option) => option.value === (currentValue || DEFAULT_VALUE));
   const floor = useTooltipFloor();
+  const onToolbarRow = useOnToolbarRow();
 
   return (
     <Select
@@ -106,7 +109,10 @@ export function EditorTextStyleSelect({ editor, tooltip, t, variant }: EditorTex
           <SelectTrigger
             aria-label={tooltip}
             size="sm"
-            className="h-8 w-auto min-w-0 gap-1 px-2 text-xs"
+            className={cn(
+              'h-8 w-auto min-w-0 gap-1 px-2 text-xs',
+              onToolbarRow && 'touch-slot mx-0.5 coarse:before:-inset-x-1'
+            )}
           >
             {/* The icon, not the tooltip, is what says which select this is.
                 A tooltip cannot: there is no hover on a touch screen. */}

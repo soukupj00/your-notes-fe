@@ -268,6 +268,11 @@ Mobile is the primary device, so the scarce axis is horizontal. Any card anatomy
 
 **The 44px Touch Rule.** Every interactive control is at least 44x44px in touch mode. The prototype currently fails this everywhere except the FAB - pin is 27px, card and topbar action buttons are 30px, and checklist boxes are 15px. Padding may be invisible, but it must be there. This is the second thing to fix in the redesign.
 One recorded exception, measured on 2026-09-09: the Checklist box is 16x16 (the Card rail's icon size) with a hit box of exactly its own size, on both the Card and the Editor; on the Card the item's words are the other half of the control. A 44px hit box anchored at the row's edge overlapped the first letters of the item, so a tap meant to place the caret ticked the box instead, and a 32px box read as too large beside the text. If mis-taps show up, grow the visible box; never restore an invisible halo over the text.
+A second, decided on 2026-11-28: the ✕ on a label pill is a 20px disc whose hit box on a coarse pointer is 44px wide but only 24px tall, about the pill's own height.
+The pills scroll on one line between the Note's text and its controls; a centred 44px halo would reach over the text above, and while the pills still wrapped it let the next row's ✕ take a tap on a visible ✕.
+On a coarse pointer the pills sit 8px apart, so each ✕'s hit box ends where the next pill begins.
+A third, decided the same day: the editor toolbar is a dense bar whose controls keep their drawn 32px with 2px gaps, and on a coarse pointer each hit box is 44px tall and as wide as its slot (`.touch-slot`).
+A bar of 44px buttons spread wide was harder to work through; slot-wide hit boxes never overlap, so a tap on a visible control is always its own.
 
 **The One-Density-Bundle Rule.** Compact density is one control that moves type and rhythm together, not a spacing control plus a font-size control.
 Shrinking the gap while keeping 1.04rem titles gives a denser wall of cards that are each still the same size, which is not what "more wall at once" means.

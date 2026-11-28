@@ -89,13 +89,17 @@ Wide wraps.
 - The default is undo, redo and four collapsed families.
   Undo and redo are real buttons because a phone has no Ctrl+Z.
   Colour, block, align, font and the `⚙` are off, and stay reachable through the slash menu, a shortcut, or by switching them on.
-- That is six slots, which is what fits a 360px phone (`COMPACT_FOLD_SLOTS` in `foldMarker.ts`).
-  The sheet leaves 328px, and under the 44px Touch Rule with 4px gaps six buttons need 284px and a seventh 332px.
+- The bar is dense: each control keeps its drawn 32px with 2px gaps, packed from the left so undo lines up with the content above it.
+  A font select, the one bordered control, keeps 2px more each side, which its hit box takes in (measured from inside its 1px border).
+  On a coarse pointer each hit box is 44px tall and as wide as its slot (`.touch-slot`, DESIGN.md's Touch Rule), so neighbours never take each other's taps.
+- About nine slots fit a 360px phone (`COMPACT_FOLD_SLOTS` in `foldMarker.ts`): the bar has 336px (the sheet's 328px plus the 8px it pulls left) and a button with its gap takes 34px.
+  The marker counts every slot as a button; a collapsed family's trigger (46px) and a font select are wider, so a Layout of those folds sooner than it shows.
   It is a marker, not a limit: going past it is allowed, and Settings shows it so the user configures against the real constraint.
-- A bar that fits spreads across its width (`justify-between`), which does nothing once it overflows.
 - **The first family is pinned only while the row scrolls**, and that cannot oscillate: unpinning only makes the row narrower.
   This holds only because the pin's wrapper costs zero width.
   With any padding, a row that just fits would overflow once pinned, unpin, fit again, and so latch.
+  Once the row has scrolled, its start fades just right of the pin rather than at the bar's edge, which would dim the pin; the fade is positioned out of the flow, so it costs no width either.
+  The pin's 1px shadow in the surface colour is not decoration: at a fractional pixel ratio Chrome leaves a device-pixel sliver of the scrolled row showing at the pin's edge.
 
 ## Content styling
 

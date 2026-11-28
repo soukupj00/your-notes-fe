@@ -31,7 +31,7 @@ export function TagPills({ tags, onRemove, maxVisible, className }: TagPillsProp
           {...noteColorAttrs(tag.color)}
           /* `min-w-0` is load-bearing: without it the flex item will not shrink, `truncate`
              never engages, and one long label runs past the card's edge. */
-          className="flex min-w-0 max-w-full items-center gap-1 rounded-full bg-note-chip py-1 pr-2 pl-2.5 text-label text-note-on-chip uppercase"
+          className="flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-note-chip py-1 pr-2 pl-2.5 text-label text-note-on-chip uppercase"
         >
           {/* Pulls back the tracking CSS adds after the last glyph, which looked lopsided. */}
           <span className="-me-[0.1em] truncate">{tag.name}</span>
@@ -44,7 +44,9 @@ export function TagPills({ tags, onRemove, maxVisible, className }: TagPillsProp
                 e.stopPropagation();
                 onRemove(tag);
               }}
-              className="rounded-full text-muted-foreground hover:text-foreground"
+              /* On a coarse pointer the halo is 44px wide but only line-tall: a taller one would
+                 reach over the Note's text above (DESIGN.md, Touch Rule). */
+              className="relative -m-1 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground coarse:before:absolute coarse:before:-inset-x-3 coarse:before:-inset-y-0.5 coarse:before:content-[''] hover:bg-foreground/10 hover:text-foreground"
             >
               <X className="size-3" aria-hidden />
             </button>

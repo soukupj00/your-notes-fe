@@ -255,7 +255,7 @@ function FamilyRow({ family, name, onOpen, onToggle, onCollapse }: FamilyRowProp
       {registryFamily?.collapsible ? (
         <Toggle
           size="sm"
-          className="touch-target size-11"
+          className="size-11"
           pressed={family.collapsed}
           onPressedChange={onCollapse}
           aria-label={t('settings.toolbar.family.collapse', { name })}

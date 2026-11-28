@@ -42,3 +42,10 @@ Cena se platí v testech: jsdom nevyhodnocuje žádné media query, takže nasta
 
 Dotykový tablet v pouzdře s klávesnicí má hrubý ukazatel a všechny klávesy, takže ovládací prvky pro klávesnici teď následují i hardwarovou klávesu stisknutou v této relaci ([ADR 0028](./0028-a-hardware-key-earns-keyboard-affordances.md)).
 Šířka dál nikdy nezastupuje ani jedno a šířková třída klávesnici nečte.
+
+## Doplněno 2026-11-28
+
+Ovládací prvky úzkého rozvržení už nemají po 44px.
+Lišta 44px tlačítek roztažených do šířky se procházela hůř než hustá, takže každý prvek si nechává nakreslených 32px a 2px mezery a pro hrubý ukazatel má oblast zásahu 44px vysokou a širokou jako svůj slot (`.touch-slot`, pravidlo 44px pro dotyk z DESIGN.md).
+Na 360px telefon se teď vejde asi devět slotů místo šesti; výchozí rozvržení si svých šest nechává.
+Pravidlo lišty „jeden řádek, nikdy nezalamovat“ se nemění a dál je to fakt o ukazateli.

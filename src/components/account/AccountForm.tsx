@@ -7,7 +7,6 @@ import { Spinner } from '@/components/ui/Spinner.tsx';
 import { DeviceName, Password, Username } from '@/contract/index.ts';
 import { ProblemError } from '@/data/http/hal.ts';
 import { platformOf } from '@/lib/deviceName.ts';
-import { cn } from '@/lib/utils';
 
 export type AccountValues = { username: string; password: string; deviceName: string };
 
@@ -65,7 +64,7 @@ function Field({ label, hint, end, className, ...input }: FieldProps & { end?: R
       <div className="relative">
         <Input
           id={id}
-          className={cn('touch-target', className)}
+          className={className}
           aria-describedby={hint ? `${id}-hint` : undefined}
           required
           {...input}

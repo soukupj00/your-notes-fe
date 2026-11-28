@@ -125,7 +125,7 @@ export function AudioNodeView(props: ReactNodeViewProps) {
           onClick={toggle}
           disabled={state.status !== 'ready'}
           aria-label={deps.t(playing ? 'editor.audio.pause' : 'editor.audio.play', { name })}
-          className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:hover:bg-primary"
+          className="touch-target flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:hover:bg-primary"
         >
           {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
         </button>
@@ -137,7 +137,11 @@ export function AudioNodeView(props: ReactNodeViewProps) {
           step={0.1}
           onChange={(e) => seek(Number(e.target.value))}
           aria-label={deps.t('editor.audio.seek', { name })}
-          className="h-1 flex-1 accent-primary"
+          aria-valuetext={deps.t('editor.audio.position', {
+            current: formatElapsed(current),
+            total: formatElapsed(total),
+          })}
+          className="coarse:h-11 h-1 flex-1 accent-primary"
         />
         <span className="text-muted-foreground text-xs tabular-nums">
           {formatElapsed(current)} / {formatElapsed(total)}

@@ -34,6 +34,18 @@ ToggleLookButton.displayName = 'ToggleLookButton';
 
 export const MenuRowLabelProvider = MenuRowLabelContext.Provider;
 
+/** Set by the editor toolbar around its own row; its menus' rows are not on it. */
+const ToolbarRowContext = React.createContext(false);
+
+export const ToolbarRowProvider = ToolbarRowContext.Provider;
+
+/** On the toolbar's row a control keeps its drawn size and takes `.touch-slot` (DESIGN.md). */
+export function useOnToolbarRow(): boolean {
+  const onRow = React.useContext(ToolbarRowContext);
+  const menuRowLabel = React.useContext(MenuRowLabelContext);
+  return onRow && menuRowLabel === null;
+}
+
 export interface ActionButtonProps {
   disabled?: boolean;
   shortcutKeys?: string[];
@@ -81,6 +93,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     const active = isActive?.() ?? false;
     const looksLikeToggle = toggle || toggleLook;
     const menuRowLabel = React.useContext(MenuRowLabelContext);
+    const onToolbarRow = useOnToolbarRow();
     // Without a keyboard a shortcut is noise in the one place the user reads the
     // button's name, so it is hidden (ADR 0028).
     const keyboard = useKeyboardAffordances();
@@ -114,7 +127,10 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
               'hover:bg-muted hover:text-foreground',
               activeToggle,
               // Before `className`, so a caller can still override the menu-row shape.
-              menuRowLabel !== null && 'h-9 w-full justify-start gap-2 px-2.5',
+              menuRowLabel !== null && 'h-9 coarse:min-h-11 w-full justify-start gap-2 px-2.5',
+              onToolbarRow && 'touch-slot',
+              // Not `.touch-target`: the toggle's `min-w-8` is a utility and outranks that rule.
+              menuRowLabel === null && !onToolbarRow && 'coarse:min-h-11 coarse:min-w-11',
               className
             )}
             {...rest}

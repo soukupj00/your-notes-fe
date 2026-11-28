@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Editor } from '@tiptap/core';
 import Document from '@tiptap/extension-document';
@@ -188,19 +188,25 @@ describe('EditorToolbar', () => {
       const pin = bar.querySelector('[data-pinned]');
       // Padding here would latch the pin on: a bar that fit unpinned would overflow
       // because it pinned. The wrapper must measure exactly what its buttons measure.
-      expect(pin?.className).toContain('gap-1');
+      expect(pin?.className).toContain('gap-0.5');
       expect(pin?.className).not.toMatch(/(^|\s)-?p[xlrtby]?-/);
     } finally {
       restore();
     }
   });
 
-  it('never fades the edge the pinned family sits on', () => {
+  it('fades the start after the pinned family, never over it, once the row has scrolled', () => {
     const restore = stubOverflow({ scrollWidth: 500, clientWidth: 312 });
     try {
       setViewport(360);
       renderToolbar(LAYOUT);
-      expect(screen.getByTestId('editor-toolbar').dataset.overflowStart).toBeUndefined();
+      const bar = screen.getByTestId('editor-toolbar');
+      expect(bar.querySelector('[data-edge-fade]')).toBeNull();
+
+      bar.scrollLeft = 80;
+      fireEvent.scroll(bar);
+      expect(bar.dataset.overflowStart).toBeUndefined();
+      expect(bar.querySelector('[data-pinned] > [data-edge-fade]')).not.toBeNull();
     } finally {
       restore();
     }
@@ -222,10 +228,10 @@ describe('EditorToolbar', () => {
     // this bar may not do, so it scrolls instead of wrapping.
     expect(compact.className).not.toContain('flex-wrap');
     expect(compact.className).toContain('overflow-x-auto');
-    // Spread across the width it has rather than bunched at the left edge.
-    // Safe to apply unconditionally: there is no free space to distribute on a
-    // bar that overflows, so this is inert exactly when it would be wrong.
-    expect(compact.className).toContain('justify-between');
+    // Packed from the left at the gap `.touch-slot` splits, so undo lines up with the
+    // content above it (DESIGN.md, Touch Rule).
+    expect(compact.className).toContain('gap-0.5');
+    expect(compact.className).not.toContain('justify-between');
   });
 });
 

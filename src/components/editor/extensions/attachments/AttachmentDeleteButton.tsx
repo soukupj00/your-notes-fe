@@ -1,4 +1,5 @@
 import { ConfirmDeleteButton as BaseConfirmDeleteButton } from '@/components/ui/ConfirmDeleteButton';
+import { cn } from '@/lib/utils';
 import type { TFunction } from '../button-types';
 
 export interface AttachmentDeleteButtonProps {
@@ -24,11 +25,11 @@ export function AttachmentDeleteButton({
       description={t('attachments.confirmDelete.description')}
       confirmLabel={t('attachments.confirmDelete.confirm')}
       cancelLabel={t('attachments.confirmDelete.cancel')}
-      triggerClassName={
-        overlay
-          ? 'size-9 bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:text-destructive-foreground'
-          : undefined
-      }
+      triggerClassName={cn(
+        'touch-reach',
+        overlay &&
+          'size-9 bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:text-destructive-foreground'
+      )}
       iconClassName={overlay ? 'size-5' : undefined}
     />
   );

@@ -36,7 +36,7 @@ function Swatch({ color, selected, onSelect }: SwatchProps) {
           aria-pressed={selected}
           onClick={() => onSelect(color.cssValue)}
           className={cn(
-            'relative size-6 overflow-hidden rounded-md border border-border transition-shadow',
+            'relative coarse:size-11 size-6 overflow-hidden rounded-md border border-border transition-shadow',
             'hover:ring-2 hover:ring-ring/50 hover:ring-offset-1 hover:ring-offset-background',
             // Ink, not the accent, so it stays apart from the focus outline.
             selected && 'ring-2 ring-foreground'

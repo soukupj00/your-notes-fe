@@ -33,7 +33,7 @@ export function FileNodeView(props: ReactNodeViewProps) {
             aria-label={deps.t('editor.file.open', {
               name: attachmentLabelName('file', state.attachment, deps),
             })}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="touch-target flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <DownloadIcon className="size-4" />
           </a>
