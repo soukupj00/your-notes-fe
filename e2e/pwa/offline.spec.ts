@@ -125,3 +125,13 @@ test('a Drawing opens offline though it never opened online', async ({ page, con
   await context.setOffline(true);
   await drawText(page, 'Offline');
 });
+
+test("a Czech Drawing opens offline in Excalidraw's Czech", async ({ page, context }) => {
+  await page.addInitScript(`localStorage.setItem('i18nextLng', 'cs')`);
+  await page.goto('/');
+  await untilControlled(page);
+
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Kresba', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Přiblížit', exact: true })).toBeVisible();
+});

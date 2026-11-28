@@ -109,7 +109,7 @@ export function ExcalidrawDialogHost({
   );
 
   if (!drawing.open) return null;
-  const { t } = getDeps();
+  const { t, locale } = getDeps();
 
   return (
     <Suspense
@@ -132,6 +132,7 @@ export function ExcalidrawDialogHost({
         onDelete={drawing.onDelete}
         onClose={onClose}
         t={t}
+        locale={locale}
       />
     </Suspense>
   );

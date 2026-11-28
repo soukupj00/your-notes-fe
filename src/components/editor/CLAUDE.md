@@ -204,6 +204,8 @@ All five kinds (image, audio, video, file, Excalidraw) are custom nodes from one
 - **Excalidraw's fonts come from this origin**, under `/assets/excalidraw/fonts/`: `vite.config.ts` serves them in dev and copies them into the build, and `EXCALIDRAW_ASSET_PATH` points there.
   Left to itself Excalidraw fetches them from esm.sh, a runtime request to a third party (NFR2), and offline a Drawing's text loses its font.
   The build also drops esm.sh from each font's fallback list, which the Content Security Policy would otherwise report on every open; the build fails if that code moves in an upgrade.
+- **The Drawing speaks the app's language**: `ExcalidrawDialog` turns the Locale into Excalidraw's `langCode` (`cs` is `cs-CZ`), which is the only way Excalidraw takes one.
+  Excalidraw's own Czech leaves some strings empty, such as "More tools", and shows those in English.
 - **Of Excalidraw's language chunks only Czech is precached** (`vite.config.ts`, judged by the modules a chunk holds); its English is bundled.
   A `langCode` for any other language must be added there too, or offline the Drawing falls back to English with a console error.
 - **Mermaid's diagram types are not precached** (`vite.config.ts`, the chunks only Mermaid's own dynamic imports reach); the worker caches each on first use, so offline a type never used online shows Excalidraw's load error in the tool.
