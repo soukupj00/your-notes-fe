@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.tsx';
 
+/** One Tour runs at a time, so its popover's ids can be fixed. */
+export const TOUR_TITLE_ID = 'tour-step-title';
+export const TOUR_BODY_ID = 'tour-step-body';
+
 /**
  * The Tour's popover, as React rather than as strings handed to `driver.js`.
  *
@@ -62,12 +66,14 @@ export function TourPopover({
         <p className="text-label text-muted-foreground uppercase">
           {t('onboarding.progress', { current: index + 1, total })}
         </p>
-        <h2 className="font-display text-foreground text-title">
+        <h2 id={TOUR_TITLE_ID} className="font-display text-foreground text-title">
           {t(`onboarding.steps.${stepKey}.title`)}
         </h2>
         {/* No interpolation: a key named in the copy reached devices with no
             modifier key to press (ADR 0016), and a clause cannot be hidden like a hint chip. */}
-        <p className="text-body text-muted-foreground">{t(`onboarding.steps.${stepKey}.body`)}</p>
+        <p id={TOUR_BODY_ID} className="text-body text-muted-foreground">
+          {t(`onboarding.steps.${stepKey}.body`)}
+        </p>
       </div>
 
       <div className="flex items-center justify-between gap-2">

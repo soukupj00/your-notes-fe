@@ -29,6 +29,10 @@ async function seenWelcome(page: Page) {
 async function expectStep(page: Page, step: number) {
   await expect(popover(page)).toContainText(`Step ${step} of ${STEP_TITLES.length}`);
   await expect(popover(page).getByRole('heading')).toHaveText(STEP_TITLES[step - 1]);
+  const body = await popover(page).locator('h2 + p').innerText();
+  await expect(
+    page.getByRole('dialog', { name: STEP_TITLES[step - 1] })
+  ).toHaveAccessibleDescription(body);
   await expect(page).toHaveURL(/\/settings$/);
 }
 
