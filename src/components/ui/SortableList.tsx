@@ -120,6 +120,7 @@ export function SortableRow({
     >
       <button
         type="button"
+        data-slot="sortable-handle"
         aria-label={handleLabel}
         // `touch-none` is required rather than cosmetic: without it the browser
         // claims the gesture for scrolling and the pointer sensor never fires.
