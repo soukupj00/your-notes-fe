@@ -103,6 +103,15 @@ describe('nav shell contents', () => {
 });
 
 describe('landmarks', () => {
+  it('makes the content the main and the navbar the banner', async () => {
+    renderRoute('/');
+    await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
+
+    expect(screen.getByRole('main')).toBe(document.getElementById('main-content'));
+    expect(screen.getByRole('main')).not.toContainElement(screen.getByRole('banner'));
+    expect(within(screen.getByRole('banner')).getAllByRole('searchbox')).toHaveLength(2);
+  });
+
   // jsdom knows no `<search>` role, so the landmark itself is `e2e/landmarks.spec.ts`'s.
   it('names each search box by its label, inside a `<search>`', async () => {
     renderRoute('/');
