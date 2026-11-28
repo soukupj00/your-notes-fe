@@ -45,7 +45,7 @@ export function NotesView({
   // The Feed is the app's home, so it carries the app's name alone.
   useDocumentTitle(scope.state === 'active' && !scope.tagId ? undefined : title);
   const { openNoteId, opened, openNote, closeNote, dismissMissingNote } = useOpenNote();
-  const returnFocus = useOpenerFocus(Boolean(openNoteId));
+  const returnFocus = useOpenerFocus(Boolean(openNoteId), headingRef);
   // A Start begins a draft, a Card opens its Note; either may carry an Intent.
   const start = (intent?: Intent) => openNote(null, intent);
   const newNoteKey = useShortcuts().bindings['new-note'];
@@ -96,7 +96,12 @@ export function NotesView({
 
       <TagFilterBar />
 
-      <NoteContent scope={scope} openNoteId={openNoteId ?? undefined} onSelect={openNote} />
+      <NoteContent
+        scope={scope}
+        openNoteId={openNoteId ?? undefined}
+        onSelect={openNote}
+        headingRef={headingRef}
+      />
 
       {showCapture && <QuickCaptureBar onStart={start} />}
 

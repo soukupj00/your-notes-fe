@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NoteFeed } from '@/components/notes/NoteFeed.tsx';
 import { useFeedAnnouncement } from '@/components/notes/useFeedAnnouncement.ts';
@@ -19,11 +20,13 @@ export function NoteContent({
   scope,
   openNoteId,
   onSelect,
+  headingRef,
 }: {
   scope: NoteFeedScope;
   /** The Note open in the editor; when it closes, that Note takes its sorted place. */
   openNoteId?: string;
   onSelect: (id: string, intent?: Intent) => void;
+  headingRef: RefObject<HTMLElement | null>;
 }) {
   const { search } = useNoteSearchState();
   const { notes, loading } = useNoteFeed(scope, search, openNoteId);
@@ -46,7 +49,13 @@ export function NoteContent({
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <FeedBody notes={notes} loading={loading} emptyKey={emptyKey} onSelect={onSelect} />
+      <FeedBody
+        notes={notes}
+        loading={loading}
+        emptyKey={emptyKey}
+        onSelect={onSelect}
+        headingRef={headingRef}
+      />
     </>
   );
 }
@@ -56,11 +65,13 @@ function FeedBody({
   loading,
   emptyKey,
   onSelect,
+  headingRef,
 }: {
   notes: Note[];
   loading: boolean;
   emptyKey: string;
   onSelect: (id: string, intent?: Intent) => void;
+  headingRef: RefObject<HTMLElement | null>;
 }) {
   const { viewMode } = useViewMode();
   const { t } = useTranslation();
@@ -93,5 +104,13 @@ function FeedBody({
     );
   }
 
-  return <NoteFeed notes={notes} mode={viewMode} label={t('notes.feed')} onSelect={onSelect} />;
+  return (
+    <NoteFeed
+      notes={notes}
+      mode={viewMode}
+      label={t('notes.feed')}
+      onSelect={onSelect}
+      headingRef={headingRef}
+    />
+  );
 }
