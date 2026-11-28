@@ -7,8 +7,8 @@ import { skipTour } from './helpers';
 const COUNT_LOADING_FRAMES = `
   window.loadingFrames = 0;
   const tick = () => {
-    const status = document.querySelector('main [role="status"][aria-busy]');
-    if (status && Number(getComputedStyle(status).opacity) > 0) window.loadingFrames += 1;
+    const line = document.querySelector('main .appear-late');
+    if (line && Number(getComputedStyle(line).opacity) > 0) window.loadingFrames += 1;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -30,7 +30,7 @@ test('switching between Notes, Archive and Trash paints no loading line', async 
 
   for (const name of ['Archive', 'Trash', 'Notes']) {
     await page.getByRole('link', { name, exact: true }).click();
-    await expect(page.locator('main [role="status"][aria-busy]')).toHaveCount(0);
+    await expect(page.getByText('Loading notes…')).toHaveCount(0);
     await page.waitForTimeout(100);
   }
 

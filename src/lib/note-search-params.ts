@@ -40,6 +40,16 @@ export const DEFAULT_NOTE_SEARCH: ResolvedNoteSearch = {
   tags: [],
 };
 
+/** True when a search or a label narrows the feed, which then has its own empty state. */
+export function isFiltered(search: ResolvedNoteSearch): boolean {
+  return search.q.trim().length > 0 || search.tags.length > 0;
+}
+
+/** Ascending is oldest first for a date but A to Z for a title, so the words follow the field. */
+export function sortOrderKey(sort: NoteSortField, dir: NoteSortDirection): string {
+  return `notes.sort.dir.${sort === 'title' ? 'title' : 'date'}.${dir}`;
+}
+
 /** URL shape → feed shape. The single place the defaults are applied. */
 export function resolveNoteSearch(params: NoteSearchParams | undefined): ResolvedNoteSearch {
   return {
