@@ -83,6 +83,9 @@
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
 
+    --page-gutter-left: calc(1rem + var(--safe-left));
+    --page-gutter-right: calc(1rem + var(--safe-right));
+
     /* The software keyboard's cover, written by `useKeyboardInset`. 0 where
        `interactive-widget=resizes-content` is honoured (Chrome/Android); the keyboard's
        height on iOS Safari, which draws it over the page. */
@@ -1025,7 +1028,12 @@
 /* biome-ignore-end lint/complexity/noImportantStyles: end of the killswitch */
 
 /* The phone's label filter row fades an edge only while labels hide past it (DESIGN.md Chips).
-   Guarded because without a timeline the keyframes run once and stick on their last frame. */
+   Its scroll padding reads the same widths, so a pill scrolled into view stops clear of the fade. */
+.filter-row {
+  --filter-fade-left: calc(2.5rem + var(--safe-left));
+  --filter-fade-right: calc(2.5rem + var(--safe-right));
+}
+
 @property --filter-fade-start {
   syntax: "<length>";
   inherits: false;
@@ -1038,6 +1046,7 @@
   initial-value: 0px;
 }
 
+/* Guarded because without a timeline the keyframes run once and stick on their last frame. */
 @supports (animation-timeline: scroll()) {
   @keyframes filter-row-fade {
     0% {
@@ -1057,8 +1066,6 @@
 
   @media (width < 40rem) {
     .filter-row {
-      --filter-fade-left: calc(2.5rem + var(--safe-left));
-      --filter-fade-right: calc(2.5rem + var(--safe-right));
       animation: filter-row-fade linear both;
       animation-timeline: scroll(self inline);
       mask-image: linear-gradient(

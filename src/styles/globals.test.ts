@@ -232,16 +232,27 @@ describe('safe-area insets', () => {
       // inset" and checking those cannot see the failure it exists for: a
       // `pb-[var(--safe-bottom)]` that lost its `calc` is not a calc, so it
       // drops out of the set and the remaining ones pass. Every *use* has to be
-      // accounted for, not every calc.
-      const uses = (source.match(/var\(--safe-/g) ?? []).length;
+      // accounted for, not every calc. `\(--safe-` also catches the bare
+      // `pl-(--safe-left)` shorthand.
+      const uses = (source.match(/\(--safe-/g) ?? []).length;
       const covered = calcs
         .filter((calc) => /\d(?:\.\d+)?rem/.test(calc))
-        // Order-independent: `calc(1rem+var(--safe-left))` and
+        // Order-independent: `calc(1.5rem+var(--safe-bottom))` and
         // `calc(var(--safe-bottom)+1.5rem)` are both fine.
         .reduce((total, calc) => total + (calc.match(/var\(--safe-/g) ?? []).length, 0);
 
       expect(uses).toBeGreaterThan(0);
       expect(covered).toBe(uses);
+    }
+  });
+
+  it('builds the page gutter from the design spacing plus the inset', () => {
+    for (const side of ['left', 'right']) {
+      expect(CSS).toMatch(
+        new RegExp(
+          `--page-gutter-${side}:\\s*calc\\(\\d+(?:\\.\\d+)?rem \\+ var\\(--safe-${side}\\)\\)`
+        )
+      );
     }
   });
 });

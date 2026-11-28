@@ -175,6 +175,7 @@ It and the search key are matched by `isAppShortcut` (`lib/app-shortcut.ts`) on 
 **Insets.**
 The four safe-area insets are named once in `globals.css` (`--safe-top` and friends) and are always added to the design's own spacing, never substituted for it.
 They need `viewport-fit=cover` in `index.html`; to see a phone's insets on a desktop, override the four variables on `:root`.
+The page's side gutter, 1rem plus the inset, is `--page-gutter-left` and `--page-gutter-right`: the feed, the floating bar and the phone's Note sheet sit inside it, and the phone's label filter row bleeds through it to the screen edge.
 The software keyboard is `--keyboard-inset`, published by `useKeyboardInset` from `window.visualViewport`, because iOS draws the keyboard over the page instead of resizing it.
 It is a CSS variable rather than React state so the editor does not re-render on every frame of the keyboard's slide.
 A view's floating action sits at the distance in `floatingBottomBar.ts`, shared with the speed dial because both land in that corner.

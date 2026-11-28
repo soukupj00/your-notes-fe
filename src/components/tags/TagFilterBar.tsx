@@ -35,14 +35,13 @@ export function TagFilterBar() {
   return (
     <div className="mb-4">
       <p className="mb-1 text-muted-foreground text-xs">{t('notes.filters.byLabel')}</p>
-      {/* Below `sm:` the row bleeds through the page gutter `layout.tsx` sets; keep the two in step. */}
       <ul
         ref={revealFirstSelected}
         className={cn(
           'filter-row flex flex-wrap items-center gap-1.5',
           'max-sm:-my-1 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:py-1 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden',
-          'max-sm:-mr-[calc(1rem+var(--safe-right))] max-sm:-ml-[calc(1rem+var(--safe-left))] max-sm:pr-[calc(1rem+var(--safe-right))] max-sm:pl-[calc(1rem+var(--safe-left))]',
-          'max-sm:scroll-pr-[calc(2.5rem+var(--safe-right))] max-sm:scroll-pl-[calc(2.5rem+var(--safe-left))]'
+          'max-sm:-mr-(--page-gutter-right) max-sm:-ml-(--page-gutter-left) max-sm:pr-(--page-gutter-right) max-sm:pl-(--page-gutter-left)',
+          'max-sm:scroll-pr-(--filter-fade-right) max-sm:scroll-pl-(--filter-fade-left)'
         )}
         aria-label={t('notes.filters.byLabel')}
       >
