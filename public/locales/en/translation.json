@@ -506,6 +506,7 @@
       "savedHint": "Saved on this device"
     },
     "searchPlaceholder": "Search",
+    "searchLabel": "Search notes",
     "trashNotice": "Notes in the trash are deleted after {{days}} days.",
     "sort": {
       "label": "Sort notes",

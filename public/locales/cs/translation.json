@@ -514,6 +514,7 @@
       "savedHint": "Uloženo v tomto zařízení"
     },
     "searchPlaceholder": "Hledat",
+    "searchLabel": "Hledat v poznámkách",
     "trashNotice": "Poznámky v koši se po {{days}} dnech smažou.",
     "sort": {
       "label": "Seřadit poznámky",

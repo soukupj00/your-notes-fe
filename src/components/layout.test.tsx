@@ -102,6 +102,18 @@ describe('nav shell contents', () => {
   });
 });
 
+describe('landmarks', () => {
+  // jsdom knows no `<search>` role, so the landmark itself is `e2e/landmarks.spec.ts`'s.
+  it('names each search box by its label, inside a `<search>`', async () => {
+    renderRoute('/');
+
+    // jsdom applies no CSS, so the desktop row and the phone bar both render a box.
+    const boxes = await screen.findAllByRole('searchbox', { name: 'notes.searchLabel' });
+    expect(boxes).toHaveLength(2);
+    for (const box of boxes) expect(box.closest('search')).not.toBeNull();
+  });
+});
+
 // The sidebar lists every destination *and* every label, so without this a
 // keyboard user tabs through the whole nav on every single page.
 describe('skip to content', () => {
