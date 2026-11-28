@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
 import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
 
 /**
- * A page's `h1` and its focus target on arrival. Below `sm:` the topbar carries the title, but the
- * heading stays in the DOM: a title in the bar would move focus above `#main-content` and strand
- * the skip link.
+ * A page's `h1`, its focus target on arrival and its document title. Below `sm:` the topbar carries
+ * the title, but the heading stays in the DOM: a title in the bar would move focus above
+ * `#main-content` and strand the skip link.
  */
-export function PageHeading({ children }: { children: ReactNode }) {
+export function PageHeading({ children }: { children: string }) {
   const ref = useFocusOnMount<HTMLHeadingElement>();
+  useDocumentTitle(children);
   return (
     <h1
       ref={ref}

@@ -1,6 +1,6 @@
 # 0010 - shadcn `Sidebar` jako navigační kostra
 
-- Stav: přijato, doplněno 2026-10-21 (sbalená lišta ukazuje štítky) a 2026-11-24 (zavírací tlačítko zásuvky, zavření při navigaci, návrat fokusu)
+- Stav: přijato, doplněno 2026-10-21 (sbalená lišta ukazuje štítky), 2026-11-24 (zavírací tlačítko zásuvky, zavření při navigaci, návrat fokusu) a 2026-11-28 (obsah je `main`)
 - Datum: 2026-07-29
 
 ## Kontext
@@ -19,7 +19,7 @@ Vendorovaný `Sidebar` se přijímá jako navigační kostra, a to celý, nikoli
 
 **Tvar kostry.** `SidebarProvider` obaluje `<Sidebar collapsible="icon">` a `<SidebarInset>` jako sourozence.
 Postranní panel má plnou výšku a patří mu levý horní roh; `Navbar` se přesouvá *dovnitř* `SidebarInset` jako jeho řádek záhlaví a přichází o logo (to se stěhuje do `SidebarHeader`) i o slot `leading` pro hamburger (nahrazuje ho `SidebarTrigger`).
-Náš `<main>` odpadá, protože `SidebarInset` už jeden vykresluje a dva landmarky `main` jsou porušením přístupnosti.
+Náš `<main>` odpadá, protože `SidebarInset` už jeden vykresluje a dva landmarky `main` jsou porušením přístupnosti; doplněno 2026-11-28 níže.
 
 **Sbalená lišta ukazuje jen cíle navigace.** Čtyři `NAV_ITEMS` se sbalí do lišty široké `4rem` s tooltipy; seznam štítků je ve sbaleném stavu skrytý.
 Lišta zůstává dost široká pro symetrické okraje položek `px-4` a nechává viditelný textový logotyp (wordmark), dokud ho nenahradí plánovaná značka loga.
@@ -34,7 +34,7 @@ Na mobilu toto kolečko otevírá rychlá nastavení s odkazem „Všechna nasta
 
 **Barevné tokeny postranního panelu jsou aliasy stávajících sémantických tokenů**, místo aby zaváděly druhou paletu.
 
-**Osm záměrných úprav vendorovaných souborů**, každá s krátkým komentářem přímo na místě:
+**Devět záměrných úprav vendorovaných souborů**, každá s krátkým komentářem přímo na místě:
 
 1. Zápis `document.cookie` v `setOpen` je smazán.
 2. Posluchač události keydown na window pro `Cmd/Ctrl+B` je smazán.
@@ -44,6 +44,7 @@ Na mobilu toto kolečko otevírá rychlá nastavení s odkazem „Všechna nasta
 6. (V `use-mobile.tsx`, ne v `sidebar.tsx`) `MOBILE_BREAKPOINT` 768 → 640.
 7. Mobilní zásuvka zabírá 70 % šířky viewportu a odstraňuje zděděný pravý okraj a obrys fokusu; křížek `Sheet` si ponechává, v řádku loga.
 8. (V `sheet.tsx`) Křížek je 32px kotouč z `dialog.tsx` s 44px plochou pro dotyk a jeho obrys zaměření se ukazuje jen při `focus-visible`.
+9. `SidebarInset` vykresluje `div`, ne `main`; doplněno 2026-11-28.
 
 Zaznamenání těchto úprav je hlavní důvod, proč tento ADR existuje.
 Budoucí čtenář najde vendorovaný soubor, v němž jsou smazané části, a bude rozumně předpokládat, že jde o omyly, nebo je „opraví“ opětovným spuštěním `shadcn add --overwrite`.
@@ -140,3 +141,8 @@ Zpět dál naviguje; záznam v historii, díky němuž by Zpět zavřelo jen zá
 Zavření bez navigace (Esc, pozadí, křížek) teď vrací fokus tam, kde byl při otevření zásuvky, u uživatele klávesnice na spouštěcí prvek.
 Radix vrací fokus jen na `Dialog.Trigger` a hamburger je obyčejné tlačítko mimo `Sheet`, takže si zásuvka otevírající prvek zapamatuje sama a při zavření ho obnoví.
 Zavření způsobené navigací nic neobnovuje, takže nadpis cíle si ponechá fokus, který mu dá `useFocusOnMount`.
+
+## Doplněno 2026-11-28: obsah je `main`
+
+`SidebarInset` obsahoval kromě obsahu i navbar, takže jako `main` stránky pohltil jeho `header`: `header` uvnitř `main` není `banner`, aplikace tak žádný neměla a skok čtečky obrazovky na hlavní obsah přistál na vyhledávacím poli a tlačítkách záhlaví.
+`SidebarInset` teď vykresluje `div` a jediným `main` je `#main-content` kostry, cíl odkazu pro přeskočení.

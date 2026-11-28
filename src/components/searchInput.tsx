@@ -17,7 +17,7 @@ function SearchInput({
   scope,
   className,
   ...props
-}: React.ComponentProps<'div'> & { scope?: React.ReactNode }) {
+}: React.ComponentProps<'search'> & { scope?: React.ReactNode }) {
   const { search, setSearch } = useNoteSearchState();
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,7 +44,7 @@ function SearchInput({
   }, [tourActive, searchKey]);
 
   return (
-    <div
+    <search
       className={cn(
         'has-[input:focus-visible]:focus-outline relative flex w-full items-center rounded-full border border-input bg-card shadow-rest',
         className
@@ -67,6 +67,7 @@ function SearchInput({
         ref={inputRef}
         type="search"
         placeholder={t('notes.searchPlaceholder')}
+        aria-label={t('notes.searchLabel')}
         aria-describedby={scope ? scopeId : undefined}
         className="h-11 min-w-0 flex-1 rounded-full border-0 bg-transparent py-2 pr-2 pl-9 text-body text-foreground shadow-none outline-none placeholder:text-muted-foreground dark:bg-transparent"
         value={search.q}
@@ -89,7 +90,7 @@ function SearchInput({
         <SortMenu />
         <ViewModeToggle className="touch-target size-8" />
       </div>
-    </div>
+    </search>
   );
 }
 

@@ -182,7 +182,7 @@ describe('nav shell', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
 
-    const nav = await screen.findByRole('navigation', { name: 'nav.primary' });
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
     await userEvent.click(within(nav).getByRole('link', { name: 'nav.archive' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/archive'));
@@ -193,7 +193,7 @@ describe('nav shell', () => {
     await seed();
     renderAt('/');
 
-    const nav = await screen.findByRole('navigation', { name: 'nav.primary' });
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
     await userEvent.click(within(nav).getByRole('link', { name: 'nav.trash' }));
 
     // Focus must land on the new view's h1, not stay on the link that was clicked.
@@ -213,9 +213,44 @@ describe('nav shell', () => {
 
     renderAt('/');
 
-    const nav = await screen.findByRole('navigation', { name: 'nav.primary' });
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
     const link = await within(nav).findByRole('link', { name: 'Work' });
     expect(link).toHaveAttribute('href', '/tag/t1');
+  });
+});
+
+describe('document title', () => {
+  it.each([
+    ['/', 'YourNotes'],
+    ['/archive', 'nav.archive - YourNotes'],
+    ['/trash', 'nav.trash - YourNotes'],
+    ['/labels', 'nav.labels - YourNotes'],
+    ['/settings', 'nav.settings - YourNotes'],
+    ['/settings/general', 'settings.pages.general - YourNotes'],
+    ['/settings/toolbar', 'settings.pages.toolbar - YourNotes'],
+  ])('%s is titled "%s"', async (path, title) => {
+    renderAt(path);
+
+    await screen.findByRole('heading', { level: 1 });
+    await waitFor(() => expect(document.title).toBe(title));
+  });
+
+  it("names a label's page by the label", async () => {
+    const now = new Date().toISOString();
+    await testStore.tags.add({ id: 't1', name: 'Work', createdAt: now, updatedAt: now });
+    renderAt('/tag/t1');
+
+    await waitFor(() => expect(document.title).toBe('Work - YourNotes'));
+  });
+
+  it('follows a navigation', async () => {
+    renderAt('/');
+    await waitFor(() => expect(document.title).toBe('YourNotes'));
+
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
+    await userEvent.click(within(nav).getByRole('link', { name: 'nav.archive' }));
+
+    await waitFor(() => expect(document.title).toBe('nav.archive - YourNotes'));
   });
 });
 

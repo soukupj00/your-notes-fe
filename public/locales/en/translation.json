@@ -1,6 +1,7 @@
 {
   "nav": {
     "primary": "Main navigation",
+    "landmark": "Main",
     "open": "Open navigation",
     "back": "Back",
     "newTab": "(opens in a new tab)",
@@ -505,6 +506,7 @@
       "savedHint": "Saved on this device"
     },
     "searchPlaceholder": "Search",
+    "searchLabel": "Search notes",
     "trashNotice": "Notes in the trash are deleted after {{days}} days.",
     "sort": {
       "label": "Sort notes",
@@ -598,7 +600,7 @@
     "count_other": "{{count}} labels",
     "noteCount_one": "{{count}} note",
     "noteCount_other": "{{count}} notes",
-    "mergeInto": "Merge into…",
+    "mergeInto": "Merge {{name}} into…",
     "dragHandle": "Move label {{name}}",
     "arrange": {
       "label": "Arrange labels",
@@ -623,7 +625,7 @@
       "confirm": "Delete",
       "cancel": "Cancel"
     },
-    "merging": "Merging labels…"
+    "merging": "Merging {{name}}…"
   },
   "dialog": {
     "close": "Close"

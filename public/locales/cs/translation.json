@@ -1,6 +1,7 @@
 {
   "nav": {
     "primary": "Hlavní navigace",
+    "landmark": "Hlavní",
     "open": "Otevřít navigaci",
     "back": "Zpět",
     "newTab": "(otevře se v nové kartě)",
@@ -513,6 +514,7 @@
       "savedHint": "Uloženo v tomto zařízení"
     },
     "searchPlaceholder": "Hledat",
+    "searchLabel": "Hledat v poznámkách",
     "trashNotice": "Poznámky v koši se po {{days}} dnech smažou.",
     "sort": {
       "label": "Seřadit poznámky",
@@ -610,7 +612,7 @@
     "noteCount_one": "{{count}} poznámka",
     "noteCount_few": "{{count}} poznámky",
     "noteCount_other": "{{count}} poznámek",
-    "mergeInto": "Sloučit do…",
+    "mergeInto": "Sloučit {{name}} do…",
     "dragHandle": "Přesunout štítek {{name}}",
     "arrange": {
       "label": "Seřadit štítky",
@@ -635,7 +637,7 @@
       "confirm": "Smazat",
       "cancel": "Zrušit"
     },
-    "merging": "Slučuji štítky…"
+    "merging": "Slučuji {{name}}…"
   },
   "dialog": {
     "close": "Zavřít"

@@ -242,7 +242,7 @@ test.describe('icon tooltips', () => {
   test('focus handed back after a menu shows no tooltip', async ({ page, isMobile }) => {
     test.skip(isMobile, 'the language menu is desktop chrome');
     await page.getByRole('button', { name: 'Language' }).click();
-    await page.getByRole('menuitem', { name: /English/ }).click();
+    await page.getByRole('menuitemradio', { name: /English/ }).click();
 
     await expect(page.getByRole('button', { name: 'Language' })).toBeFocused();
     // Past the provider's open delay, so a late tooltip would be on screen by now.

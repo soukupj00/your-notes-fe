@@ -1,6 +1,7 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.tsx';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
 import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
 import { cn } from '@/lib/utils.ts';
 
@@ -12,6 +13,8 @@ import { cn } from '@/lib/utils.ts';
 export function CrashScreen({ error, className }: { error: Error; className?: string }) {
   const { t } = useTranslation();
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const title = t('errors.crash.title');
+  useDocumentTitle(title);
   return (
     <div
       className={cn(
@@ -24,7 +27,7 @@ export function CrashScreen({ error, className }: { error: Error; className?: st
         tabIndex={-1}
         className="font-semibold text-xl focus-visible:outline-none"
       >
-        {t('errors.crash.title')}
+        {title}
       </h1>
       <p className="max-w-sm text-muted-foreground text-sm">{t('errors.crash.description')}</p>
       {/* The message helps a bug report, so it is shown; the stack never is. */}

@@ -188,6 +188,7 @@ The stored `<label>` wraps only the box, so `NoteBody` names each box by its ite
 **A11y.**
 Every view renders an `<h1 tabIndex={-1}>` and focuses it on mount (`useFocusOnMount`), so a navigation moves focus to the destination heading.
 In the feed views that heading is `sr-only`.
+Its text also titles the document, "Archive - YourNotes" (`useDocumentTitle`); the Feed is "YourNotes" alone.
 The Feed's status region (`useFeedAnnouncement`) speaks only after the user searches, filters or sorts, once the change settles; never on mount, a sync, a move to another view, or under an open Note.
 A Card is an `article` named once, by its title, else its first line, else its first attachment's kind (`untitledCardName`), and every control on it adds that name after its own label (`labelledWith`), so twenty Cards do not offer twenty buttons named "Archive".
 A button repeated down a Settings list carries its row's label ("Remove Phone"), and a Settings row with `controlId` makes its label the control's `<label>` and its description the control's description.
@@ -279,6 +280,7 @@ Numbers and dates go through `src/lib/format.ts` with the app language passed in
 `src/i18n.test.ts` gates the bundles against each other: the same keys in every locale, and every key the Tour, the Welcome and the Settings home compose at render time.
 The language is a Device fact like every Preference (not in a Backup, not synced), but i18next's detector keeps it in `localStorage` itself, not `PreferencesProvider`.
 Settings uses a Select for it because the list outgrows a segmented control.
+`<html lang>` follows the app's language and is held there (`lib/document-language.ts`), because Excalidraw rewrites it whenever a Drawing mounts; each language's name carries its own `lang`.
 
 ### Path alias
 

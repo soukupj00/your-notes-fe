@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Check, Globe, Settings } from 'lucide-react';
+import { Globe, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { LocaleFlag } from '@/components/LocaleFlag.tsx';
@@ -13,8 +13,8 @@ import { Button } from '@/components/ui/button.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar.tsx';
@@ -70,23 +70,19 @@ function Navbar() {
                 </DropdownMenuTrigger>
               </IconTooltip>
               <DropdownMenuContent align="end">
-                <DropdownMenuGroup>
-                  {locales.map((locale) => {
-                    const isActive = i18n.resolvedLanguage === locale.code;
-                    return (
-                      <DropdownMenuItem
-                        key={locale.code}
-                        onClick={() => {
-                          void i18n.changeLanguage(locale.code);
-                        }}
-                      >
-                        <Check className={isActive ? 'opacity-100' : 'opacity-0'} />
-                        <LocaleFlag locale={locale} />
-                        {locale.name}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuGroup>
+                <DropdownMenuRadioGroup
+                  value={i18n.resolvedLanguage}
+                  onValueChange={(code) => {
+                    void i18n.changeLanguage(code);
+                  }}
+                >
+                  {locales.map((locale) => (
+                    <DropdownMenuRadioItem key={locale.code} value={locale.code}>
+                      <LocaleFlag locale={locale} />
+                      <span lang={locale.code}>{locale.name}</span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>
             <ThemeModeToggleButton />

@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { TourPopover } from '@/components/tour/TourPopover.tsx';
+import { TOUR_BODY_ID, TOUR_TITLE_ID, TourPopover } from '@/components/tour/TourPopover.tsx';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
 import { useAsyncEffect } from '@/hooks/useAsyncEffect.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
@@ -90,6 +90,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
       popoverClass: 'tour-popover',
       onPopoverRender: (popover: PopoverDOM) => {
         popover.wrapper.append(popoverHost);
+        // Driver names its dialog by its own title and description, which hold placeholders.
+        popover.wrapper.setAttribute('aria-labelledby', TOUR_TITLE_ID);
+        popover.wrapper.setAttribute('aria-describedby', TOUR_BODY_ID);
       },
     }),
     [reducedMotion, popoverHost]

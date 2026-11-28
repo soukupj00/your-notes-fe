@@ -43,7 +43,7 @@ async function seedTag() {
   });
 }
 
-const primaryNav = () => screen.findByRole('navigation', { name: 'nav.primary' });
+const primaryNav = () => screen.findByRole('navigation', { name: 'nav.landmark' });
 
 beforeEach(() => setViewportWidth(DESKTOP_WIDTH));
 
@@ -99,6 +99,27 @@ describe('nav shell contents', () => {
     await userEvent.hover(await within(await primaryNav()).findByRole('link', { name: 'Work' }));
 
     expect(await screen.findByRole('tooltip', { name: 'Work' })).toBeInTheDocument();
+  });
+});
+
+describe('landmarks', () => {
+  it('makes the content the main and the navbar the banner', async () => {
+    renderRoute('/');
+    await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
+
+    expect(screen.getByRole('main')).toBe(document.getElementById('main-content'));
+    expect(screen.getByRole('main')).not.toContainElement(screen.getByRole('banner'));
+    expect(within(screen.getByRole('banner')).getAllByRole('searchbox')).toHaveLength(2);
+  });
+
+  // jsdom knows no `<search>` role, so the landmark itself is `e2e/landmarks.spec.ts`'s.
+  it('names each search box by its label, inside a `<search>`', async () => {
+    renderRoute('/');
+
+    // jsdom applies no CSS, so the desktop row and the phone bar both render a box.
+    const boxes = await screen.findAllByRole('searchbox', { name: 'notes.searchLabel' });
+    expect(boxes).toHaveLength(2);
+    for (const box of boxes) expect(box.closest('search')).not.toBeNull();
   });
 });
 
@@ -177,7 +198,7 @@ describe('below the nav breakpoint', () => {
     await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
 
     // The drawer is closed, so the nav is not merely hidden - it is not rendered.
-    expect(screen.queryByRole('navigation', { name: 'nav.primary' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'nav.landmark' })).not.toBeInTheDocument();
 
     await userEvent.click((await screen.findAllByRole('button', { name: 'nav.toggle' }))[0]);
     const nav = await primaryNav();
@@ -185,7 +206,7 @@ describe('below the nav breakpoint', () => {
     await userEvent.click(within(nav).getByRole('link', { name: 'nav.archive' }));
 
     await waitFor(() =>
-      expect(screen.queryByRole('navigation', { name: 'nav.primary' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('navigation', { name: 'nav.landmark' })).not.toBeInTheDocument()
     );
     // Radix would restore focus to the trigger on close; `useFocusOnMount` wins.
     const heading = await screen.findByRole('heading', { level: 1, name: 'nav.archive' });
@@ -202,7 +223,7 @@ describe('below the nav breakpoint', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'nav.notes' })).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByRole('navigation', { name: 'nav.primary' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('navigation', { name: 'nav.landmark' })).not.toBeInTheDocument()
     );
   });
 

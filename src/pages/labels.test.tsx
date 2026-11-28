@@ -188,7 +188,7 @@ describe('merging', () => {
     // The merge control on the "Job" row lists every other label as a target.
     const row = (await screen.findByRole('textbox', { name: 'labels.rename:Job' })).closest('li');
     if (!row) throw new Error('label row not found');
-    await userEvent.click(within(row).getByRole('button', { name: 'labels.mergeInto' }));
+    await userEvent.click(within(row).getByRole('button', { name: 'labels.mergeInto:Job' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Work' }));
 
     const dialog = await screen.findByRole('dialog');
@@ -205,7 +205,7 @@ describe('merging', () => {
     render(<LabelsPage />);
 
     await screen.findByRole('textbox', { name: 'labels.rename:Work' });
-    expect(screen.queryByRole('button', { name: 'labels.mergeInto' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^labels\.mergeInto/ })).not.toBeInTheDocument();
   });
 });
 
@@ -276,14 +276,14 @@ describe('the row', () => {
     expect(within(idle as HTMLElement).getByText('labels.noteCount:0')).toBeInTheDocument();
   });
 
-  it('Merge is an icon button named "Merge into…" that opens the list of other labels', async () => {
+  it('Merge is an icon button named after its row that opens the list of other labels', async () => {
     await putTag('t1', 'Job');
     await putTag('t2', 'Work');
     render(<LabelsPage />);
 
     const row = (await screen.findByRole('textbox', { name: 'labels.rename:Job' })).closest('li');
     if (!row) throw new Error('label row not found');
-    const merge = within(row).getByRole('button', { name: 'labels.mergeInto' });
+    const merge = within(row).getByRole('button', { name: 'labels.mergeInto:Job' });
     expect(merge).not.toHaveTextContent('labels');
 
     await userEvent.click(merge);

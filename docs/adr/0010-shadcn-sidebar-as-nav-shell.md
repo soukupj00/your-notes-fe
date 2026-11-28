@@ -1,6 +1,6 @@
 # 0010 — shadcn `Sidebar` as the nav shell
 
-- Status: Accepted, amended 2026-10-21 (collapsed rail shows labels) and 2026-11-24 (the drawer's close button, closing on navigation, focus return)
+- Status: Accepted, amended 2026-10-21 (collapsed rail shows labels), 2026-11-24 (the drawer's close button, closing on navigation, focus return) and 2026-11-28 (the content is the `main`)
 - Date: 2026-07-29
 
 ## Context
@@ -19,7 +19,7 @@ Adopt the vendored `Sidebar` as the nav shell, in full rather than cherry-picked
 
 **Shell shape.** `SidebarProvider` wraps `<Sidebar collapsible="icon">` and `<SidebarInset>` as siblings.
 The sidebar is full height and owns the top-left corner; `Navbar` moves *inside* `SidebarInset` as its header row, losing the logo (which moves to `SidebarHeader`) and the `leading` hamburger slot (replaced by `SidebarTrigger`).
-Our `<main>` is dropped because `SidebarInset` already renders one, and two `main` landmarks is an accessibility violation.
+Our `<main>` is dropped because `SidebarInset` already renders one, and two `main` landmarks is an accessibility violation; amended 2026-11-28 below.
 
 **Collapsed rail shows destinations only.** The four `NAV_ITEMS` collapse to a `4rem` rail with tooltips; the label list is hidden when collapsed.
 The rail remains wide enough for symmetric `px-4` item gutters and keeps the wordmark visible until it is replaced by the planned logo mark.
@@ -34,7 +34,7 @@ On mobile that gear opens quick settings with an "All settings" link to the full
 
 **Sidebar colour tokens alias the existing semantic tokens** rather than introducing a second palette.
 
-**Eight deliberate edits to the vendored files**, each carrying a short comment in situ:
+**Nine deliberate edits to the vendored files**, each carrying a short comment in situ:
 
 1. The `document.cookie` write in `setOpen` is deleted.
 2. The `Cmd/Ctrl+B` window keydown listener is deleted.
@@ -44,6 +44,7 @@ On mobile that gear opens quick settings with an "All settings" link to the full
 6. (In `use-mobile.tsx`, not `sidebar.tsx`) `MOBILE_BREAKPOINT` 768 → 640.
 7. The mobile drawer uses 70% of the viewport width and removes the inherited right border and focus outline; it keeps the `Sheet`'s X, on its brand row.
 8. (In `sheet.tsx`) The X is `dialog.tsx`'s 32px disc with a 44px hit box, its focus outline on `focus-visible` only.
+9. `SidebarInset` renders a `div`, not a `main`; amended 2026-11-28.
 
 Recording these is the main reason this ADR exists.
 A future reader finds a vendored file with deletions in it and will reasonably assume they were accidents, or "fix" them by re-running `shadcn add --overwrite`.
@@ -126,3 +127,8 @@ Back still navigates; a history entry that lets Back close only the drawer was c
 Dismissing without navigating (Esc, the overlay, the X) now hands focus back to what held it when the drawer opened, the trigger for a keyboard user.
 Radix returns focus only to a `Dialog.Trigger`, and the hamburger is a plain button outside the `Sheet`, so the drawer records the opener itself and restores it on close.
 A close that a navigation caused restores nothing, so the destination heading keeps the focus `useFocusOnMount` gives it.
+
+## Amended 2026-11-28: the content is the `main`
+
+`SidebarInset` held the navbar as well as the content, so as the page's `main` it swallowed the navbar's `header`: a `header` inside `main` is no `banner`, so the app had none, and a screen reader's jump to the main landed on the search box and the header's buttons.
+`SidebarInset` now renders a `div`, and the shell's `#main-content`, the skip link's target, is the one `main`.

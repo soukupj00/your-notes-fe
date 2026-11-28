@@ -12,6 +12,7 @@ import { TagFilterBar } from '@/components/tags/TagFilterBar.tsx';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog.tsx';
 import { Spinner } from '@/components/ui/Spinner.tsx';
 import type { NoteFeedScope } from '@/hooks/data/useNoteFeed.ts';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
 import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
 import { hardwareKeySeen, useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useOpenNote } from '@/hooks/useOpenNote.ts';
@@ -41,6 +42,8 @@ export function NotesView({
 }) {
   const { t } = useTranslation();
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  // The Feed is the app's home, so it carries the app's name alone.
+  useDocumentTitle(scope.state === 'active' && !scope.tagId ? undefined : title);
   const { openNoteId, opened, openNote, closeNote, dismissMissingNote } = useOpenNote();
   const returnFocus = useOpenerFocus(Boolean(openNoteId));
   // A Start begins a draft, a Card opens its Note; either may carry an Intent.

@@ -297,10 +297,11 @@ const SidebarTrigger = React.forwardRef<
 });
 SidebarTrigger.displayName = 'SidebarTrigger';
 
-const SidebarInset = React.forwardRef<HTMLDivElement, React.ComponentProps<'main'>>(
+// A `div`, not shadcn's `main`: it also holds the navbar, which is the banner (ADR 0010).
+const SidebarInset = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(
   ({ className, ...props }, ref) => {
     return (
-      <main
+      <div
         ref={ref}
         className={cn(
           'relative flex w-full flex-1 flex-col bg-background',

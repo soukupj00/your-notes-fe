@@ -19,7 +19,7 @@ const pageOrder = async (page: Page) =>
 async function expectSidebarOrder(page: Page, isMobile: boolean, names: string[]) {
   if (isMobile) await page.getByRole('button', { name: 'Toggle navigation' }).click();
   const links = page
-    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('navigation', { name: 'Main', exact: true })
     .locator('a[href^="/tag/"]');
   await expect(links).toHaveText(names);
   if (isMobile) {

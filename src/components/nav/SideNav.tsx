@@ -25,7 +25,7 @@ export function SideNav() {
   };
 
   return (
-    <nav aria-label={t('nav.primary')}>
+    <nav aria-label={t('nav.landmark')}>
       <SidebarGroup className={GROUP_PADDING}>
         <SidebarGroupContent>
           <SidebarMenu>

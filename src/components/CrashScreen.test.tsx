@@ -43,5 +43,6 @@ describe('RouteError', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText(/Unable to preload CSS/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'errors.crash.reload' })).toBeInTheDocument();
+    expect(document.title).toBe('errors.crash.title - YourNotes');
   });
 });
