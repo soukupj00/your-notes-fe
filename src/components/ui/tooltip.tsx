@@ -39,6 +39,9 @@ const TooltipTrigger = React.forwardRef<
 >(({ onFocus, ...props }, ref) => (
   <TooltipPrimitive.Trigger
     ref={ref}
+    // Radix describes the trigger by its open tooltip, which here only repeats the trigger's name;
+    // a tooltip that says more needs the caller's own `aria-describedby`.
+    aria-describedby={undefined}
     {...props}
     onFocus={(event) => {
       onFocus?.(event);
@@ -95,7 +98,8 @@ function useTooltipFloor() {
   };
 }
 
-/** A name on hover for an icon-only control. Visual only: the child keeps its own `aria-label`.
+/** A name on hover for an icon-only control. It does not describe the child, which keeps its
+ *  own `aria-label`.
  *  Its own provider, like `NoteColorPicker`'s, so it works wherever it mounts; Radix permits nesting.
  *  Other props reach the child, so it can sit inside another `asChild` trigger. */
 function IconTooltip({

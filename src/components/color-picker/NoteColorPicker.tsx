@@ -26,8 +26,8 @@ export function NoteColorPicker({ value, onChange, onEscape, className }: NoteCo
   const { t } = useTranslation();
 
   return (
-    // Its own provider: a swatch whose only visible label is a tooltip must keep it
-    // wherever it mounts, standalone tests included. Radix permits nesting.
+    // Its own provider: a swatch's one visible label, its tooltip, must show wherever it
+    // mounts, standalone tests included; its name is the `aria-label`. Radix permits nesting.
     <TooltipProvider>
       <div className={cn('grid grid-cols-5 gap-2', className)}>
         {NOTE_COLORS.map((token) => {

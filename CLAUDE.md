@@ -191,6 +191,7 @@ In the feed views that heading is `sr-only`.
 Its text also titles the document, "Archive - YourNotes" (`useDocumentTitle`); the Feed is "YourNotes" alone.
 The Feed's status region (`useFeedAnnouncement`) speaks only after the user searches, filters or sorts, once the change settles; never on mount, a sync, a move to another view, or under an open Note.
 A Card is an `article` named once, by its title, else its first line, else its first attachment's kind (`untitledCardName`), and every control on it adds that name after its own label (`labelledWith`), so twenty Cards do not offer twenty buttons named "Archive".
+A tooltip does not describe its trigger (`TooltipTrigger`): each one repeats its control's name, or on the pin the next act, which `aria-pressed` already says; a tooltip that says more needs the trigger's own `aria-describedby`.
 A button repeated down a Settings list carries its row's label ("Remove Phone"), and a Settings row with `controlId` makes its label the control's `<label>` and its description the control's description.
 An opened Note focuses its title, or, without a hardware keyboard, its `sr-only` heading, so the software keyboard stays down and focus never stays behind the modal.
 A button busy with its own press is `aria-disabled`, never `disabled`, which sends focus to `body` in Chrome; `Button` refuses the click itself, unseen by its ancestors and a form's implicit submission included, and a plain `<button>` checks `busy` in its handler.
