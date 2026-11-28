@@ -549,7 +549,13 @@
       "remember": "Remember something…"
     },
     "feed": "Notes",
-    "loading": "Loading notes…"
+    "loading": "Loading notes…",
+    "announce": {
+      "count_one": "{{count}} note",
+      "count_other": "{{count}} notes",
+      "sorted_one": "Sorted by {{field}}, {{order}}, {{count}} note",
+      "sorted_other": "Sorted by {{field}}, {{order}}, {{count}} notes"
+    }
   },
   "tags": {
     "add": "Label",

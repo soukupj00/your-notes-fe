@@ -187,6 +187,7 @@ The stored `<label>` wraps only the box, so `NoteBody` names each box by its ite
 **A11y.**
 Every view renders an `<h1 tabIndex={-1}>` and focuses it on mount (`useFocusOnMount`), so a navigation moves focus to the destination heading.
 In the feed views that heading is `sr-only`.
+The Feed's status region (`useFeedAnnouncement`) speaks only after the user searches, filters or sorts, once the change settles; never on mount, a sync, a move to another view, or under an open Note.
 A Card is an `article` named once, by its title, else its first line, else its first attachment's kind (`untitledCardName`), and every control on it adds that name after its own label (`labelledWith`), so twenty Cards do not offer twenty buttons named "Archive".
 A button repeated down a Settings list carries its row's label ("Remove Phone"), and a Settings row with `controlId` makes its label the control's `<label>` and its description the control's description.
 An opened Note focuses its title, or, without a hardware keyboard, its `sr-only` heading, so the software keyboard stays down and focus never stays behind the modal.

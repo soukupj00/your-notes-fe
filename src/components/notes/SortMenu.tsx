@@ -10,6 +10,7 @@ import {
   NOTE_SORT_FIELDS,
   type NoteSortDirection,
   type NoteSortField,
+  sortOrderKey,
 } from '@/lib/note-search-params.ts';
 
 /**
@@ -69,9 +70,7 @@ export function SortMenu() {
           >
             {NOTE_SORT_DIRECTIONS.map((dir) => (
               <ToggleGroupItem key={dir} value={dir} className="justify-start">
-                {/* Ascending means oldest-first for dates but A→Z for titles,
-                    so the wording follows the field the user picked. */}
-                {t(`notes.sort.dir.${search.sort === 'title' ? 'title' : 'date'}.${dir}`)}
+                {t(sortOrderKey(search.sort, dir))}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

@@ -1,22 +1,34 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FEED_ANNOUNCE_DELAY_MS } from '@/components/notes/useFeedAnnouncement.ts';
+import type { NoteFeedScope } from '@/hooks/data/useNoteFeed.ts';
 import type { Note } from '@/models.ts';
 import { NoteContent } from './NoteContent.tsx';
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: object) => (options ? `${key} ${JSON.stringify(options)}` : key),
+  }),
 }));
 
 const notesState = {
   notes: [] as Note[],
   query: '',
+  tags: [] as string[],
+  sort: 'updated',
+  dir: 'desc',
   loading: false,
 };
 // Search state comes from the URL; this suite is about layout, so stub the
 // router-backed hook rather than mounting a router.
 vi.mock('@/hooks/useNoteSearchState.ts', () => ({
   useNoteSearchState: () => ({
-    search: { q: notesState.query, sort: 'updated', dir: 'desc', tags: [] },
+    search: {
+      q: notesState.query,
+      sort: notesState.sort,
+      dir: notesState.dir,
+      tags: notesState.tags,
+    },
     setSearch: vi.fn(),
     toggleTag: vi.fn(),
   }),
@@ -61,6 +73,9 @@ function note(id: string): Note {
 afterEach(() => {
   notesState.notes = [];
   notesState.query = '';
+  notesState.tags = [];
+  notesState.sort = 'updated';
+  notesState.dir = 'desc';
   notesState.loading = false;
   viewModeState.viewMode = 'masonry';
 });
@@ -127,5 +142,169 @@ describe('NoteContent empty states', () => {
 
     expect(screen.getByText('notes.empty.active.subtitle')).toHaveClass('sm:hidden');
     expect(screen.getByText('notes.empty.active.subtitleWide')).toHaveClass('hidden', 'sm:block');
+  });
+});
+
+// The Feed says what a search, a label filter or a sort did, once it settles (a11y-ux-shell-5).
+describe('NoteContent announcements', () => {
+  const feed = [note('a'), note('b'), note('c')];
+  type Props = { scope: NoteFeedScope; openNoteId?: string };
+
+  function renderFeed(initial: Partial<Props> = {}) {
+    vi.useFakeTimers();
+    notesState.notes = feed;
+    let props: Props = { scope: { state: 'active' }, ...initial };
+    const view = render(<NoteContent {...props} onSelect={vi.fn()} />);
+    const rerender = (next: Partial<Props> = {}) => {
+      props = { ...props, ...next };
+      view.rerender(<NoteContent {...props} onSelect={vi.fn()} />);
+    };
+    const wait = (ms: number) =>
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    return { status: () => screen.getByRole('status'), rerender, wait };
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it('says nothing on mount', () => {
+    const { status, wait } = renderFeed();
+    wait(FEED_ANNOUNCE_DELAY_MS * 2);
+
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('counts the matches once the typing settles', () => {
+    const { status, rerender, wait } = renderFeed();
+
+    notesState.query = 'g';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS / 2);
+    notesState.query = 'gi';
+    notesState.notes = [note('a')];
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS - 1);
+    expect(status()).toBeEmptyDOMElement();
+
+    wait(1);
+    expect(status()).toHaveTextContent('notes.announce.count {"count":1}');
+  });
+
+  it('empties the region on the next change, so the same count is heard again', () => {
+    const { status, rerender, wait } = renderFeed();
+    notesState.query = 'gi';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    notesState.query = 'gif';
+    rerender();
+    expect(status()).toBeEmptyDOMElement();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+    expect(status()).toHaveTextContent('notes.announce.count {"count":3}');
+  });
+
+  it("says a filter that leaves nothing in the empty state's words", () => {
+    const { status, rerender, wait } = renderFeed();
+
+    notesState.tags = ['tag-1'];
+    notesState.notes = [];
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    expect(status()).toHaveTextContent('notes.empty.filtered.title');
+  });
+
+  it('names the sort and its order after a sort', () => {
+    const { status, rerender, wait } = renderFeed();
+
+    notesState.sort = 'title';
+    notesState.dir = 'asc';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    expect(status()).toHaveTextContent(
+      'notes.announce.sorted {"count":3,"field":"notes.sort.field.title","order":"notes.sort.dir.title.asc"}'
+    );
+  });
+
+  it('says nothing when a sync changes the feed', () => {
+    const { status, rerender, wait } = renderFeed();
+
+    notesState.notes = [note('a')];
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS * 2);
+
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('stays quiet while a Note is open over the Feed', () => {
+    const { status, rerender, wait } = renderFeed({ openNoteId: 'a' });
+
+    notesState.query = 'gi';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('says nothing when the next view drops the search', () => {
+    const { status, rerender, wait } = renderFeed({ scope: { state: 'active', tagId: 'tag-a' } });
+    notesState.query = 'gi';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    notesState.query = '';
+    rerender({ scope: { state: 'active', tagId: 'tag-b' } });
+    expect(status()).toBeEmptyDOMElement();
+    wait(FEED_ANNOUNCE_DELAY_MS * 2);
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('waits again when the search returns to what was last said', () => {
+    const { status, rerender, wait } = renderFeed();
+    notesState.query = 'gi';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    notesState.query = 'gix';
+    rerender();
+    notesState.query = 'gi';
+    rerender();
+    expect(status()).toBeEmptyDOMElement();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+    expect(status()).toHaveTextContent('notes.announce.count {"count":3}');
+  });
+
+  it('drops a change made under an open Note, even if the Note closes before it settles', () => {
+    const { status, rerender, wait } = renderFeed({ openNoteId: 'a' });
+    notesState.query = 'gi';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS / 2);
+    rerender({ openNoteId: undefined });
+    wait(FEED_ANNOUNCE_DELAY_MS * 2);
+
+    expect(status()).toBeEmptyDOMElement();
+  });
+
+  it('ignores a space the search does not search on', () => {
+    const { status, rerender, wait } = renderFeed();
+    notesState.query = 'gi';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    notesState.query = 'gi ';
+    rerender();
+    expect(status()).toHaveTextContent('notes.announce.count {"count":3}');
+  });
+
+  it("says an emptied view in its own empty state's words", () => {
+    const { status, rerender, wait } = renderFeed({ scope: { state: 'trashed' } });
+    notesState.notes = [];
+    notesState.sort = 'title';
+    rerender();
+    wait(FEED_ANNOUNCE_DELAY_MS);
+
+    expect(status()).toHaveTextContent('notes.empty.trashed.title');
   });
 });

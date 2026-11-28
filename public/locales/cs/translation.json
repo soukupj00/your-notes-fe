@@ -557,7 +557,15 @@
       "remember": "Zapamatujte si něco…"
     },
     "feed": "Poznámky",
-    "loading": "Načítám poznámky…"
+    "loading": "Načítám poznámky…",
+    "announce": {
+      "count_one": "{{count}} poznámka",
+      "count_few": "{{count}} poznámky",
+      "count_other": "{{count}} poznámek",
+      "sorted_one": "Seřazeno: {{field}}, {{order}}, {{count}} poznámka",
+      "sorted_few": "Seřazeno: {{field}}, {{order}}, {{count}} poznámky",
+      "sorted_other": "Seřazeno: {{field}}, {{order}}, {{count}} poznámek"
+    }
   },
   "tags": {
     "add": "Štítek",
