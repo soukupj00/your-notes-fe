@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm transition-all hover:cursor-pointer disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-current",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm transition-all hover:cursor-pointer disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-current",
   {
     variants: {
       variant: {
@@ -33,22 +33,34 @@ const buttonVariants = cva(
   }
 );
 
+/**
+ * `aria-disabled` keeps a busy button focused where `disabled` drops focus to `body`, so the
+ * button refuses the click itself, unseen by its ancestors, as a disabled one sends none;
+ * `preventDefault` also stops a form's implicit submission.
+ */
 function Button({
   className,
   variant,
   size,
   asChild = false,
+  onClick,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
   }) {
   const Comp = asChild ? Slot : 'button';
+  const refused = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
 
   return (
     <Comp
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+        if (!refused) return onClick?.(event);
+        event.preventDefault();
+        event.stopPropagation();
+      }}
       {...props}
     />
   );

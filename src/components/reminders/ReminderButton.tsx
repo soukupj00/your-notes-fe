@@ -156,7 +156,8 @@ export function ReminderButton({ reminder, onSet, onClear, className }: Reminder
             type="button"
             size="sm"
             className="w-full"
-            disabled={!when || past || busy}
+            disabled={!when || past}
+            aria-disabled={busy}
             onClick={() => void submit()}
           >
             {t(reminder ? 'reminders.updateCalendar' : 'reminders.addToCalendar')}

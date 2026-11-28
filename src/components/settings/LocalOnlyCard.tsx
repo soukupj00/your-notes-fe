@@ -39,8 +39,8 @@ export function LocalOnlyCard({
           <button
             type="button"
             className={SETTINGS_ACTION_ROW}
-            disabled={backup.busy}
-            onClick={() => void backup.save()}
+            aria-disabled={backup.busy}
+            onClick={() => !backup.busy && void backup.save()}
           >
             <Download aria-hidden />
             <span className="flex-1">{t('settings.home.local.backUp')}</span>

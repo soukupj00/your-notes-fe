@@ -48,7 +48,7 @@ export function SharesSection() {
               variant="outline"
               size="sm"
               className="min-h-11"
-              disabled={busy}
+              aria-disabled={busy}
               onClick={() => void stop(row)}
               aria-label={t('share.stopNamed', { name })}
             >

@@ -62,13 +62,12 @@ async function mountSignedIn() {
 }
 
 /**
- * Presses "Sync now" once it can be pressed: it is disabled while a run is in
- * flight (the startup run, or one a local edit scheduled), and a click on a
- * disabled button is silently dropped.
+ * Presses "Sync now" once it can be pressed: it refuses presses while a run is in
+ * flight (the startup run, or one a local edit scheduled).
  */
 async function pressSyncNow() {
   const button = await screen.findByRole('button', { name: 'sync.syncNow' });
-  await waitFor(() => expect(button).toBeEnabled());
+  await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'false'));
   await userEvent.click(button);
 }
 

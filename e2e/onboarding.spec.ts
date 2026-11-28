@@ -127,6 +127,38 @@ test.describe('the Tour', () => {
     expect(timeouts).toEqual([]);
   });
 
+  // Driver focuses its popover's first button, Skip, on every step: a second Enter would end it.
+  test('keyboard focus stays on the button pressed, across every step', async ({ page }) => {
+    await page.goto('/settings');
+    const button = (name: string) => popover(page).getByRole('button', { name });
+    // Busy holds until driver has drawn the step, after its fade; a key does not wait for it.
+    const settledOn = async (name: string) => {
+      await expect(button(name)).toHaveAttribute('aria-disabled', 'false');
+      await expect(button(name)).toBeFocused();
+    };
+    await expectStep(page, 1);
+    await settledOn('Skip');
+
+    await button('Next').focus();
+    await page.keyboard.press('Enter');
+    await expectStep(page, 2);
+    await settledOn('Next');
+
+    await page.keyboard.press('Enter');
+    await expectStep(page, 3);
+    await settledOn('Done');
+
+    await button('Back').focus();
+    await page.keyboard.press('Enter');
+    await expectStep(page, 2);
+    await settledOn('Back');
+
+    // Step 1 has no Back, so focus goes forward, never to Skip.
+    await page.keyboard.press('Enter');
+    await expectStep(page, 1);
+    await settledOn('Next');
+  });
+
   test('Done leaves the user in Settings', async ({ page }) => {
     await page.goto('/settings');
     for (let step = 1; step < STEP_TITLES.length; step++) {

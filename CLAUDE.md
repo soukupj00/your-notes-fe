@@ -193,6 +193,9 @@ The Feed's status region (`useFeedAnnouncement`) speaks only after the user sear
 A Card is an `article` named once, by its title, else its first line, else its first attachment's kind (`untitledCardName`), and every control on it adds that name after its own label (`labelledWith`), so twenty Cards do not offer twenty buttons named "Archive".
 A button repeated down a Settings list carries its row's label ("Remove Phone"), and a Settings row with `controlId` makes its label the control's `<label>` and its description the control's description.
 An opened Note focuses its title, or, without a hardware keyboard, its `sr-only` heading, so the software keyboard stays down and focus never stays behind the modal.
+A button busy with its own press is `aria-disabled`, never `disabled`, which sends focus to `body` in Chrome; `Button` refuses the click itself, unseen by its ancestors and a form's implicit submission included, and a plain `<button>` checks `busy` in its handler.
+Only the click is refused, so a Radix trigger that opens on pointer down (a dropdown menu) keeps `disabled`.
+`disabled` stays for a button unavailable for another reason (no date picked, the Tour already running).
 While a Note's dialog hides the page, `NotesView` holds focus off the page until the dialog takes it, and hands it back to the opener on close (`useOpenerFocus`): Chrome ignores an `aria-hidden` set over focus for the rest of the page load.
 
 ### Tags (`src/components/tags/`, `src/pages/labels.tsx`)
@@ -322,7 +325,7 @@ Red → green → refactor, applied per layer ([ADR 0003](./docs/adr/0003-testin
 - **Ids and timestamps:** ids are minted only by `mintId` in `src/lib/rows.ts`.
   Every Note, Tag, NoteTag and Attachment is born through one of its factories, which stamps both timestamps; a later write stamps `updatedAt` itself.
 - **An effect that awaits:** `useAsyncEffect(effect, deps)` owns the cancel flag; the effect writes state only while `alive()` is true.
-- **A user-started call that toasts its outcome:** `useAction()` gives `busy` and `run(act, { success, failure })`.
+- **A user-started call that toasts its outcome:** `useAction()` gives `busy` and `run(act, { success, failure })`; the button takes `aria-disabled={busy}` (A11y above).
 - **A lifecycle move (pin, archive, trash, restore):** `useUndoableLifecycle()`, which toasts its undo; the Card and the open Note both go through it.
 - **Tailwind v4:** CSS-based config in `globals.css`, no `tailwind.config.js`.
 - **Browser support:** anything a feature depends on must be Baseline Widely available.

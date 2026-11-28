@@ -56,7 +56,7 @@ export function DevicesSection() {
               variant="outline"
               size="sm"
               className="min-h-11"
-              disabled={busy}
+              aria-disabled={busy}
               onClick={() => setRemoving(device)}
               aria-label={t('account.devices.removeNamed', { name: device.name })}
             >

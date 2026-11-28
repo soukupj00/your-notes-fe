@@ -11,7 +11,12 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { TOUR_BODY_ID, TOUR_TITLE_ID, TourPopover } from '@/components/tour/TourPopover.tsx';
+import {
+  TOUR_BODY_ID,
+  TOUR_NEXT_ID,
+  TOUR_TITLE_ID,
+  TourPopover,
+} from '@/components/tour/TourPopover.tsx';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
 import { useAsyncEffect } from '@/hooks/useAsyncEffect.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
@@ -68,6 +73,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const releaseInertRef = useRef<(() => void) | null>(null);
   const indexRef = useRef<number | null>(null);
   const busyRef = useRef(false);
+  /** The popover button a step change was pressed from, so focus goes back to it. */
+  const pressedRef = useRef<HTMLElement | null>(null);
+  /** Settles the step being shown once driver has drawn its box, after its fade. */
+  const renderedRef = useRef<(() => void) | null>(null);
   const offeredRef = useRef(false);
 
   const driverConfig = useCallback(
@@ -93,6 +102,17 @@ export function TourProvider({ children }: { children: ReactNode }) {
         // Driver names its dialog by its own title and description, which hold placeholders.
         popover.wrapper.setAttribute('aria-labelledby', TOUR_TITLE_ID);
         popover.wrapper.setAttribute('aria-describedby', TOUR_BODY_ID);
+        // Driver focuses the box's first button, Skip, as this returns, and the move above blurs
+        // the pressed one; a Back gone on step 1 hands its focus to Next.
+        const pressed = pressedRef.current;
+        pressedRef.current = null;
+        if (pressed) {
+          queueMicrotask(() =>
+            (pressed.isConnected ? pressed : document.getElementById(TOUR_NEXT_ID))?.focus()
+          );
+        }
+        renderedRef.current?.();
+        renderedRef.current = null;
       },
     }),
     [reducedMotion, popoverHost]
@@ -112,12 +132,16 @@ export function TourProvider({ children }: { children: ReactNode }) {
       // with no spotlight rather than dropped - the copy is still worth reading.
       const element = await waitForTarget(TOUR_STEPS[at].target);
       driverRef.current?.setConfig(driverConfig(element));
+      const rendered = new Promise<void>((resolve) => {
+        renderedRef.current = resolve;
+      });
       driverRef.current?.highlight({
         element: element ?? undefined,
         // Driver's own popover content is empty and hidden; ours is the child
         // appended by `onPopoverRender`.
         popover: { description: '', showButtons: [] },
       });
+      await rendered;
     },
     [driverConfig, popoverHost]
   );
@@ -130,6 +154,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const goTo = useCallback(
     async (to: number) => {
       if (indexRef.current === null || busyRef.current) return;
+      const pressed = document.activeElement;
+      pressedRef.current =
+        pressed instanceof HTMLElement && popoverHost.contains(pressed) ? pressed : null;
       setRunning(true);
       try {
         indexRef.current = to;
@@ -141,7 +168,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
         setRunning(false);
       }
     },
-    [showStep, setRunning]
+    [showStep, setRunning, popoverHost]
   );
 
   // Every way out leaves the user where they are: the Tour only pointed, so nothing is undone.
@@ -150,6 +177,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
     indexRef.current = null;
     setIndex(null);
     setRunning(false);
+    pressedRef.current = null;
+    renderedRef.current?.();
+    renderedRef.current = null;
     driverRef.current?.destroy();
     driverRef.current = null;
     releaseInertRef.current?.();
@@ -181,8 +211,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
     indexRef.current = 0;
     setIndex(0);
-    await showStep(0);
-  }, [preferences.onboardingSeenAt, setPreference, driverConfig, showStep]);
+    setRunning(true);
+    try {
+      await showStep(0);
+    } finally {
+      setRunning(false);
+    }
+  }, [preferences.onboardingSeenAt, setPreference, driverConfig, showStep, setRunning]);
 
   const goNext = useCallback(() => {
     const at = indexRef.current;

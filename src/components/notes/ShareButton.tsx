@@ -84,8 +84,8 @@ export function ShareButton({ draft, className }: { draft: NoteDraft; className:
           type="button"
           aria-label={t(share ? 'share.shared' : 'share.action')}
           aria-haspopup="dialog"
-          disabled={busy}
-          onClick={() => void mint()}
+          aria-disabled={busy}
+          onClick={() => !busy && void mint()}
           className={cn(
             className,
             // The pin's pressed mark: an open link is chrome, so it takes the accent.
@@ -103,7 +103,7 @@ export function ShareButton({ draft, className }: { draft: NoteDraft; className:
         description={t('share.description')}
         link={link}
         actions={
-          <Button variant="outline" disabled={busy} onClick={() => void stop()}>
+          <Button variant="outline" aria-disabled={busy} onClick={() => void stop()}>
             {t('share.stop')}
           </Button>
         }
