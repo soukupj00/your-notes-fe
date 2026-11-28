@@ -119,6 +119,25 @@ describe('AudioNodeView', () => {
     await waitFor(() => expect(screen.getByText(/0:06\s*\/\s*0:30/)).toBeInTheDocument());
   });
 
+  // A screen reader read the raw value, "6", while the row showed "0:06 / 0:30".
+  it('says the slider position in the clock the row shows', async () => {
+    render(<AudioNodeView {...props(async () => att(), { t: withValues })} />);
+    await waitFor(() => expect(document.querySelector('audio')).not.toBeNull());
+    const audio = document.querySelector('audio') as HTMLAudioElement;
+
+    Object.defineProperty(audio, 'duration', { value: 30, configurable: true });
+    fireEvent(audio, new Event('loadedmetadata'));
+    Object.defineProperty(audio, 'currentTime', { value: 6.4, configurable: true });
+    fireEvent(audio, new Event('timeupdate'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('slider')).toHaveAttribute(
+        'aria-valuetext',
+        'editor.audio.position 0:06 0:30'
+      )
+    );
+  });
+
   it('confirms before deleting: clicking trash then Remove calls deleteNode once', async () => {
     const deleteNode = vi.fn();
     render(<AudioNodeView {...props(async () => att(), { deleteNode })} />);

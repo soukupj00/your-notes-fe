@@ -107,6 +107,7 @@
       "play": "Play {{name}}",
       "pause": "Pause {{name}}",
       "seek": "Seek {{name}}",
+      "position": "{{current}} of {{total}}",
       "unavailable": "Audio unavailable",
       "tooltip": "Record audio",
       "delete": "Delete {{name}}",

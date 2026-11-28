@@ -107,6 +107,7 @@
       "play": "Přehrát: {{name}}",
       "pause": "Pozastavit: {{name}}",
       "seek": "Přetáčet: {{name}}",
+      "position": "{{current}} z {{total}}",
       "unavailable": "Zvuk není k dispozici",
       "tooltip": "Nahrát zvuk",
       "delete": "Smazat: {{name}}",
