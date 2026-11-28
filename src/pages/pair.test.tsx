@@ -59,6 +59,35 @@ describe('/pair', () => {
     expect(server.accounts).toMatchObject([{ username: 'ada', role: 'owner' }]);
   });
 
+  it('the username refuses only an inner space, says so, and is not autocorrected', async () => {
+    open(createFakeServer(), 'setup-code');
+    const username = await screen.findByLabelText('account.username');
+
+    expect(username).toHaveAccessibleDescription('account.usernameHint');
+    expect(username).toHaveAttribute('autocorrect', 'off');
+    for (const [value, valid] of [
+      ['jan ', true],
+      [' jan', true],
+      ['j an', false],
+    ] as const) {
+      await fill('account.username', value);
+      expect(username, JSON.stringify(value)).toSatisfy(
+        (input: HTMLInputElement) => input.validity.valid === valid
+      );
+    }
+  });
+
+  it('a trailing space reaches the server trimmed', async () => {
+    const server = createFakeServer();
+    open(server, 'setup-code');
+
+    await fill('account.username', 'ada ');
+    await fill('account.password', 'correct horse');
+    await userEvent.click(await screen.findByRole('button', { name: 'account.pair.ownerAction' }));
+
+    await waitFor(() => expect(server.accounts).toMatchObject([{ username: 'ada' }]));
+  });
+
   it('a device link asks only for the Device name, suggested from the platform', async () => {
     const server = createFakeServer();
     const owner = server.seedOwner('ada');

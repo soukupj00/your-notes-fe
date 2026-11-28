@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.tsx';
@@ -6,6 +7,7 @@ import { Spinner } from '@/components/ui/Spinner.tsx';
 import { DeviceName, Password, Username } from '@/contract/index.ts';
 import { ProblemError } from '@/data/http/hal.ts';
 import { platformOf } from '@/lib/deviceName.ts';
+import { cn } from '@/lib/utils';
 
 export type AccountValues = { username: string; password: string; deviceName: string };
 
@@ -51,30 +53,60 @@ function useDefaultDeviceName(): string {
   return system ? t('account.deviceName.default', { browser, system }) : browser;
 }
 
-export function Field({
-  label,
-  hint,
-  ...input
-}: { label: string; hint?: string } & React.ComponentProps<typeof Input>) {
+type FieldProps = { label: string; hint?: string } & React.ComponentProps<typeof Input>;
+
+function Field({ label, hint, end, className, ...input }: FieldProps & { end?: ReactNode }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm">
         {label}
       </label>
-      <Input
-        id={id}
-        className="touch-target"
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        required
-        {...input}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          className={cn('touch-target', className)}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          required
+          {...input}
+        />
+        {end}
+      </div>
       {hint && (
         <span id={`${id}-hint`} className="text-muted-foreground text-xs">
           {hint}
         </span>
       )}
     </div>
+  );
+}
+
+/** Edge draws its own reveal, hidden here so a field never shows two. */
+export function PasswordField(props: Omit<FieldProps, 'type' | 'className'>) {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState(false);
+  return (
+    <Field
+      {...props}
+      type={shown ? 'text' : 'password'}
+      className="coarse:pe-12 pe-10 [&::-ms-reveal]:hidden"
+      end={
+        <Button
+          type="button"
+          variant="transparent"
+          size="icon"
+          aria-pressed={shown}
+          aria-label={t('account.showPassword')}
+          // A tap would take focus from the field and close a phone's keyboard mid-password. Not for a
+          // mouse: Chrome then puts the caret back at the start when `type` changes.
+          onPointerDown={(event) => event.pointerType !== 'mouse' && event.preventDefault()}
+          onClick={() => setShown((s) => !s)}
+          className="absolute inset-y-0 end-0 h-auto hover:text-foreground"
+        >
+          {shown ? <EyeOff /> : <Eye />}
+        </Button>
+      }
+    />
   );
 }
 
@@ -129,13 +161,14 @@ export function AccountForm({
             onChange={set('username')}
             autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
-            pattern="\S+"
+            pattern="\s*\S+\s*"
             maxLength={Username.maxLength ?? undefined}
+            hint={credentials === 'new' ? t('account.usernameHint') : undefined}
           />
-          <Field
+          <PasswordField
             label={t('account.password')}
-            type="password"
             value={values.password}
             onChange={set('password')}
             autoComplete={credentials === 'new' ? 'new-password' : 'current-password'}
