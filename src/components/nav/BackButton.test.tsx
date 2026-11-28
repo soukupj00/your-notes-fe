@@ -136,14 +136,41 @@ describe('the topbar title', () => {
     await waitFor(() => expect(within(appBar()).getByText('Work')).toBeInTheDocument());
   });
 
-  // With a title in the middle the search box drops to its own row, so it stays
-  // full-bleed rather than being squeezed between two 44px controls.
-  it('moves the search box out of the bar when there is a title', async () => {
+  // One row like the Feed's: search, Sort and View stay pinned and the title rides on its edge.
+  it('keeps the search box in the bar when there is a title', async () => {
     renderRoute('/archive');
 
     await waitFor(() => expect(appBar()).not.toBeNull());
-    expect(within(appBar()).queryByRole('searchbox')).not.toBeInTheDocument();
-    // Still on the route, just below the bar - and still exactly one of them.
+    expect(within(appBar()).getByRole('searchbox')).toBeInTheDocument();
+    expect(within(appBar()).getByText('nav.archive')).toBeInTheDocument();
     expect(screen.getAllByRole('searchbox')).toHaveLength(2); // desktop row + mobile row
+  });
+
+  it.each([
+    ['/archive', 'nav.archive', 'svg.lucide-archive'],
+    ['/trash', 'nav.trash', 'svg.lucide-trash-2'],
+  ])('marks %s with the drawer’s own icon', async (path, title, mark) => {
+    renderRoute(path);
+
+    await waitFor(() => expect(appBar()).not.toBeNull());
+    const legend = (await within(appBar()).findByText(title)).parentElement;
+    expect(legend?.querySelector(mark)).not.toBeNull();
+  });
+
+  it('marks a label with its colour dot', async () => {
+    const now = new Date().toISOString();
+    await testStore.tags.add({
+      id: 't1',
+      name: 'Work',
+      color: 'blue',
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    renderRoute('/tag/t1');
+
+    await waitFor(() => expect(appBar()).not.toBeNull());
+    const legend = (await within(appBar()).findByText('Work')).parentElement;
+    expect(legend?.querySelector('[data-note-color="blue"]')).not.toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import type * as React from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SortMenu } from '@/components/notes/SortMenu.tsx';
 import { ViewModeToggle } from '@/components/notes/ViewModeToggle.tsx';
@@ -13,10 +13,15 @@ import { isAppShortcut } from '@/lib/app-shortcut.ts';
 import { comboLabel } from '@/lib/key-combo.ts';
 import { cn } from '@/lib/utils.ts';
 
-function SearchInput({ className, ...props }: React.ComponentProps<'div'>) {
+function SearchInput({
+  scope,
+  className,
+  ...props
+}: React.ComponentProps<'div'> & { scope?: React.ReactNode }) {
   const { search, setSearch } = useNoteSearchState();
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const scopeId = useId();
   const tourActive = useTourActive();
   // Every box binds the key; the chip waits for a keyboard to press it on (ADR 0028).
   const showShortcut = useKeyboardAffordances();
@@ -46,6 +51,14 @@ function SearchInput({ className, ...props }: React.ComponentProps<'div'>) {
       )}
       {...props}
     >
+      {scope && (
+        <span
+          id={scopeId}
+          className="pointer-events-none absolute -top-px left-4 flex max-w-[calc(100%-2.5rem)] -translate-y-1/2 items-center gap-1 bg-linear-to-b from-50% from-chrome to-50% to-card px-1 font-medium text-foreground text-xs leading-tight forced-colors:bg-[Canvas] [&_svg]:size-3 [&_svg]:shrink-0"
+        >
+          {scope}
+        </span>
+      )}
       <Search
         className="absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
         aria-hidden
@@ -54,6 +67,7 @@ function SearchInput({ className, ...props }: React.ComponentProps<'div'>) {
         ref={inputRef}
         type="search"
         placeholder={t('notes.searchPlaceholder')}
+        aria-describedby={scope ? scopeId : undefined}
         className="h-11 min-w-0 flex-1 rounded-full border-0 bg-transparent py-2 pr-2 pl-9 text-body text-foreground shadow-none outline-none placeholder:text-muted-foreground dark:bg-transparent"
         value={search.q}
         // Typing is not navigation: replace the history entry so the back

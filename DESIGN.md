@@ -410,6 +410,14 @@ A word-only choice stays a segmented control, as Theme does: one track in Rule C
 
 The label dots in the day theme are noticeably paler than their night counterparts and should be checked against the colour-blind commitment - a dot is the only carrier of a label's identity in the rail, so it cannot be the weakest element on the surface.
 
+### Phone app bar
+
+- **One row on every feed:** drawer trigger, search box (with Sort and View), Settings gear, as on the Feed; nothing in it scrolls away.
+- **Page legend:** Archive, Trash and a label are named in 12px medium ink text on the search box's top border, like a fieldset legend, after the drawer's icon or the label's dot; a long label name truncates.
+  A title row above the search box made two pinned rows, about a fifth of a small phone; a chip or placeholder inside the box left the field too narrow to read a query.
+- **Pages without a feed** (Labels, Settings) keep their title in the bar.
+- **One height:** every phone page's bar is the same height, with the legend's room built in, so moving between pages never shifts it.
+
 ### Motion
 
 One contract for the whole system.
