@@ -121,6 +121,7 @@ function LabelRow({ tag, tags, noteCount, justCreated }: LabelRowProps) {
   const [merging, setMerging] = useState(false);
 
   const others = tags.filter((other) => other.id !== tag.id);
+  const mergeLabel = t(merging ? 'labels.merging' : 'labels.mergeInto', { name: tag.name });
 
   const scrollIntoViewIfNew = useCallback(
     (row: HTMLLIElement | null) => {
@@ -195,14 +196,14 @@ function LabelRow({ tag, tags, noteCount, justCreated }: LabelRowProps) {
 
         {others.length > 0 && (
           <DropdownMenu>
-            <IconTooltip label={t('labels.mergeInto')}>
+            <IconTooltip label={mergeLabel}>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   disabled={merging}
-                  aria-label={merging ? t('labels.merging') : t('labels.mergeInto')}
+                  aria-label={mergeLabel}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   {merging ? <Spinner /> : <Combine aria-hidden />}

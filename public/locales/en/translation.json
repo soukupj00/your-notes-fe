@@ -599,7 +599,7 @@
     "count_other": "{{count}} labels",
     "noteCount_one": "{{count}} note",
     "noteCount_other": "{{count}} notes",
-    "mergeInto": "Merge into…",
+    "mergeInto": "Merge {{name}} into…",
     "dragHandle": "Move label {{name}}",
     "arrange": {
       "label": "Arrange labels",
@@ -624,7 +624,7 @@
       "confirm": "Delete",
       "cancel": "Cancel"
     },
-    "merging": "Merging labels…"
+    "merging": "Merging {{name}}…"
   },
   "dialog": {
     "close": "Close"

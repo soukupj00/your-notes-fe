@@ -611,7 +611,7 @@
     "noteCount_one": "{{count}} poznámka",
     "noteCount_few": "{{count}} poznámky",
     "noteCount_other": "{{count}} poznámek",
-    "mergeInto": "Sloučit do…",
+    "mergeInto": "Sloučit {{name}} do…",
     "dragHandle": "Přesunout štítek {{name}}",
     "arrange": {
       "label": "Seřadit štítky",
@@ -636,7 +636,7 @@
       "confirm": "Smazat",
       "cancel": "Zrušit"
     },
-    "merging": "Slučuji štítky…"
+    "merging": "Slučuji {{name}}…"
   },
   "dialog": {
     "close": "Zavřít"
