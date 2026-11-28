@@ -120,7 +120,7 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
             {...(toggle && { pressed: active })}
             data-state={active ? 'on' : 'off'}
             size="sm"
-            // Icon-only buttons need an accessible name; the visual tooltip is not exposed to AT.
+            // Icon-only buttons need an accessible name; the tooltip does not describe the button.
             aria-label={tooltip}
             // Not on a menu row: the keys act from the text, never from inside the menu.
             aria-keyshortcuts={
