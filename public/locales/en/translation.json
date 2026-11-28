@@ -1,6 +1,7 @@
 {
   "nav": {
     "primary": "Main navigation",
+    "landmark": "Main",
     "open": "Open navigation",
     "back": "Back",
     "newTab": "(opens in a new tab)",

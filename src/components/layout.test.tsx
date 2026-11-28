@@ -43,7 +43,7 @@ async function seedTag() {
   });
 }
 
-const primaryNav = () => screen.findByRole('navigation', { name: 'nav.primary' });
+const primaryNav = () => screen.findByRole('navigation', { name: 'nav.landmark' });
 
 beforeEach(() => setViewportWidth(DESKTOP_WIDTH));
 
@@ -177,7 +177,7 @@ describe('below the nav breakpoint', () => {
     await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
 
     // The drawer is closed, so the nav is not merely hidden - it is not rendered.
-    expect(screen.queryByRole('navigation', { name: 'nav.primary' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'nav.landmark' })).not.toBeInTheDocument();
 
     await userEvent.click((await screen.findAllByRole('button', { name: 'nav.toggle' }))[0]);
     const nav = await primaryNav();
@@ -185,7 +185,7 @@ describe('below the nav breakpoint', () => {
     await userEvent.click(within(nav).getByRole('link', { name: 'nav.archive' }));
 
     await waitFor(() =>
-      expect(screen.queryByRole('navigation', { name: 'nav.primary' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('navigation', { name: 'nav.landmark' })).not.toBeInTheDocument()
     );
     // Radix would restore focus to the trigger on close; `useFocusOnMount` wins.
     const heading = await screen.findByRole('heading', { level: 1, name: 'nav.archive' });
@@ -202,7 +202,7 @@ describe('below the nav breakpoint', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'nav.notes' })).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByRole('navigation', { name: 'nav.primary' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('navigation', { name: 'nav.landmark' })).not.toBeInTheDocument()
     );
   });
 

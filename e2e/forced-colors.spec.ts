@@ -43,7 +43,7 @@ async function expectStandsOut(chosen: Locator, other: Locator) {
 
 async function openNav(page: Page, isMobile: boolean) {
   if (isMobile) await page.locator('header [data-sidebar="trigger"]:visible').click();
-  return page.getByRole('navigation', { name: 'Main navigation' });
+  return page.getByRole('navigation', { name: 'Main', exact: true });
 }
 
 // `test.use({ forcedColors })` is silently ignored as a fixture option; emulating works.

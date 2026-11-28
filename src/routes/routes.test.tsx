@@ -182,7 +182,7 @@ describe('nav shell', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
 
-    const nav = await screen.findByRole('navigation', { name: 'nav.primary' });
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
     await userEvent.click(within(nav).getByRole('link', { name: 'nav.archive' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/archive'));
@@ -193,7 +193,7 @@ describe('nav shell', () => {
     await seed();
     renderAt('/');
 
-    const nav = await screen.findByRole('navigation', { name: 'nav.primary' });
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
     await userEvent.click(within(nav).getByRole('link', { name: 'nav.trash' }));
 
     // Focus must land on the new view's h1, not stay on the link that was clicked.
@@ -213,7 +213,7 @@ describe('nav shell', () => {
 
     renderAt('/');
 
-    const nav = await screen.findByRole('navigation', { name: 'nav.primary' });
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
     const link = await within(nav).findByRole('link', { name: 'Work' });
     expect(link).toHaveAttribute('href', '/tag/t1');
   });

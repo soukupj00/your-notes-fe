@@ -1,6 +1,7 @@
 {
   "nav": {
     "primary": "Hlavní navigace",
+    "landmark": "Hlavní",
     "open": "Otevřít navigaci",
     "back": "Zpět",
     "newTab": "(otevře se v nové kartě)",
