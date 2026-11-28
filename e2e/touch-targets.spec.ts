@@ -201,6 +201,44 @@ test("a link's bubble keeps the floor: it is not the dense bar", async ({ page }
   await expectGrown(page.getByRole('button', { name: 'Remove link' }));
 });
 
+test('every form field is fingertip-tall', async ({ page }) => {
+  await page.addInitScript('delete window.showSaveFilePicker;');
+  await page.goto('/labels');
+  await page.getByRole('textbox', { name: 'Label name' }).fill('Groceries');
+  await page.getByRole('button', { name: 'Create label' }).click();
+  await expectTall(page.getByRole('textbox', { name: /^(Label name|Rename label .*)$/ }));
+
+  await page.goto('/');
+  await startNote(page, 'Note');
+  await page.getByRole('button', { name: 'Label', exact: true }).click();
+  const popover = page.locator('[data-radix-popper-content-wrapper]');
+  await expectTall(popover.getByRole('textbox', { name: 'Filter labels' }));
+  await expectTall(popover.locator('label'));
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Add reminder' }).click();
+  await expectTall(popover.locator('input, select'));
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await everythingOnTheBar(page, ['font']);
+  await startNote(page, 'Note');
+  await page.getByTestId('editor-toolbar').getByRole('button', { name: 'Font' }).click();
+  // In the family's menu the selects are rows, not the dense bar's slots.
+  await expectTall(popover.getByRole('combobox'));
+  await page.keyboard.press('Escape');
+
+  await page.goto('/settings/general');
+  await expectTall(page.getByRole('combobox'));
+
+  await page.goto('/settings/data');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByLabel('Import a backup').setInputFiles(await (await download).path());
+  const dialog = page.getByRole('dialog', { name: 'Import this backup?' });
+  await expectTall(dialog.locator('label'));
+});
+
 // The halo is 44px wide but only line-tall (DESIGN.md), so what is checked is its width, and that
 // a tap anywhere on the visible disc is its own.
 test('a label pill is removed by a fingertip', async ({ page }) => {

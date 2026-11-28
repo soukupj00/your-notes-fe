@@ -20,7 +20,9 @@ export function LabeledCheckbox({
   labelClassName?: string;
 }) {
   return (
-    <label className={cn('flex cursor-pointer items-center gap-2 text-sm', className)}>
+    <label
+      className={cn('flex coarse:min-h-11 cursor-pointer items-center gap-2 text-sm', className)}
+    >
       <input type="checkbox" checked={checked} onChange={onToggle} className="peer sr-only" />
       <span
         aria-hidden

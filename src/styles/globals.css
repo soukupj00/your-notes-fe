@@ -525,6 +525,8 @@
      gives it a hit box and keeps its shape; which to use: CLAUDE.md, "Theming". */
   @media (pointer: coarse) {
     [data-slot="button"],
+    [data-slot="select-trigger"],
+    [data-slot="input"],
     [data-sidebar="menu-button"],
     [data-sidebar="trigger"],
     .touch-target {
