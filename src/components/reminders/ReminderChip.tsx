@@ -1,12 +1,11 @@
-import { clsx } from 'clsx';
 import { Bell, Repeat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatReminderTime, isReminderPast, type Reminder, reminderName } from '@/lib/reminder.ts';
+import { cn } from '@/lib/utils';
 
 /**
  * A record, not a control (ADR 0021): a tap falls through to the Card. Outlined and sentence-case
- * because it records a time rather than naming a label. `clsx`, not `cn`: tailwind-merge reads
- * `text-label` as a colour and silently drops the 11px size next to `text-muted-foreground`.
+ * because it records a time rather than naming a label.
  */
 export function ReminderChip({ reminder, now }: { reminder: Reminder; now?: Date }) {
   const { t, i18n } = useTranslation();
@@ -22,7 +21,7 @@ export function ReminderChip({ reminder, now }: { reminder: Reminder; now?: Date
       role="img"
       // The strike is pixels only; the name says the past.
       aria-label={reminderName(reminder, t, i18n.language, now)}
-      className={clsx(
+      className={cn(
         'inline-flex min-w-0 max-w-full items-center gap-1 overflow-hidden rounded-full border border-border px-2 py-[3px] text-label text-muted-foreground normal-case tracking-normal',
         // Struck, not faded: fading fails contrast at the label floor (CLAUDE.md, Reminders).
         past && 'line-through'

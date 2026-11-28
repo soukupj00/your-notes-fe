@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stripHtml } from './utils';
+import { cn, stripHtml } from './utils';
 
 describe('stripHtml', () => {
   it('removes tags and keeps text content', () => {
@@ -19,5 +19,15 @@ describe('stripHtml', () => {
     expect(stripHtml('')).toBe('');
     expect(stripHtml(null)).toBe('');
     expect(stripHtml(undefined)).toBe('');
+  });
+});
+
+describe('cn', () => {
+  it.each(['title', 'body', 'label'])('keeps text-%s next to a colour', (size) => {
+    expect(cn(`text-${size}`, 'text-muted-foreground')).toBe(`text-${size} text-muted-foreground`);
+  });
+
+  it.each(['title', 'body', 'label'])('lets a later text-%s replace another size', (size) => {
+    expect(cn('text-sm', `text-${size}`)).toBe(`text-${size}`);
   });
 });

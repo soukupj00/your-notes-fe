@@ -1,5 +1,8 @@
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+// The app's own type sizes (`--text-*` in globals.css); unlisted, tailwind-merge reads them as colours.
+const twMerge = extendTailwindMerge({ extend: { theme: { text: ['title', 'body', 'label'] } } });
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
