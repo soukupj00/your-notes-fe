@@ -5,7 +5,7 @@ import { ReminderTimeField } from '@/components/reminders/ReminderTimeField.tsx'
 import { Button } from '@/components/ui/button.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.tsx';
 import { IconTooltip } from '@/components/ui/tooltip.tsx';
-import { isReminderPast, type Reminder, toLocalInput } from '@/lib/reminder.ts';
+import { isReminderPast, type Reminder, reminderName, toLocalInput } from '@/lib/reminder.ts';
 import { cn } from '@/lib/utils.ts';
 import { REMINDER_REPEATS, type ReminderRepeat } from '@/models.ts';
 
@@ -17,7 +17,8 @@ type ReminderButtonProps = {
   className?: string;
 };
 
-const FIELD = 'h-9 w-full rounded-control border border-input bg-transparent px-2 text-sm';
+// Opaque, not transparent: Chrome draws a select's option list on white behind a transparent one.
+const FIELD = 'h-9 w-full rounded-control border border-input bg-popover px-2 text-base md:text-sm';
 
 const today = () => toLocalInput(new Date()).slice(0, 10);
 
@@ -26,9 +27,11 @@ const today = () => toLocalInput(new Date()).slice(0, 10);
  * never offered would promise an alarm nothing sounds. Native inputs, no picker library.
  */
 export function ReminderButton({ reminder, onSet, onClear, className }: ReminderButtonProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const name = reminder ? reminderName(reminder, t, i18n.language) : t('reminders.button');
   const dateId = useId();
   const repeatId = useId();
+  const pastId = useId();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState('');
   const [hour, setHour] = useState('');
@@ -68,12 +71,11 @@ export function ReminderButton({ reminder, onSet, onClear, className }: Reminder
     // `modal` for the same reason as TagPopover: inside the editor's Dialog a
     // non-modal popover is outside react-remove-scroll's shard.
     <Popover modal open={open} onOpenChange={handleOpenChange}>
-      <IconTooltip label={t('reminders.button')}>
+      <IconTooltip label={name}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label={t('reminders.button')}
-            aria-pressed={Boolean(reminder)}
+            aria-label={name}
             className={cn(
               className,
               reminder &&
@@ -87,7 +89,7 @@ export function ReminderButton({ reminder, onSet, onClear, className }: Reminder
       <PopoverContent align="end" data-testid="reminder-popover" className="w-80 space-y-3 p-3">
         {/* Two fields, not one datetime-local: Firefox reports that as empty until both halves
             are picked, so a new Reminder could not start on today. */}
-        <div className="grid grid-cols-[1fr_auto] gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
           <div className="space-y-1">
             <label htmlFor={dateId} className="block text-muted-foreground text-xs">
               {t('reminders.date')}
@@ -97,6 +99,7 @@ export function ReminderButton({ reminder, onSet, onClear, className }: Reminder
               type="date"
               value={date}
               min={today()}
+              aria-describedby={past ? pastId : undefined}
               onChange={(e) => setDate(e.target.value)}
               className={FIELD}
             />
@@ -108,6 +111,7 @@ export function ReminderButton({ reminder, onSet, onClear, className }: Reminder
               setHour(nextHour);
               setMinute(nextMinute);
             }}
+            describedBy={past ? pastId : undefined}
             className={FIELD}
           />
         </div>
@@ -131,8 +135,18 @@ export function ReminderButton({ reminder, onSet, onClear, className }: Reminder
           </select>
         </div>
 
-        <p className="text-muted-foreground text-xs">{t('reminders.oneWay')}</p>
-        {past && <p className="text-destructive text-xs">{t('reminders.past')}</p>}
+        <div>
+          <p className="text-muted-foreground text-xs">{t('reminders.oneWay')}</p>
+          {/* Mounted with the popover, so an edit into the past is announced. A stored past time
+              is already shown on open, where the focused date field reads it as its description. */}
+          <div role="status">
+            {past && (
+              <p id={pastId} className="mt-3 text-destructive text-xs">
+                {t('reminders.past')}
+              </p>
+            )}
+          </div>
+        </div>
 
         {/* Stacked, not side by side (CLAUDE.md, Reminders). The primary keeps its whole sentence:
             it is the only place the user learns a Reminder goes to their calendar. */}

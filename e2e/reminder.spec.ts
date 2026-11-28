@@ -24,7 +24,7 @@ async function openNewNote(page: Page, isMobile: boolean) {
 }
 
 async function setWeeklyReminder(page: Page) {
-  await page.getByRole('button', { name: 'Reminder' }).click();
+  await page.getByRole('button', { name: 'Add reminder' }).click();
   await page.getByLabel('Date', { exact: true }).fill('2030-03-04');
   await page.getByLabel('Hour').selectOption('09');
   await page.getByLabel('Minute').selectOption('00');
@@ -66,7 +66,7 @@ test.describe('Reminders', () => {
     await page.clock.setFixedTime(new Date('2030-03-04T08:00'));
     await freshWall(page);
     await openNewNote(page, isMobile);
-    await page.getByRole('button', { name: 'Reminder' }).click();
+    await page.getByRole('button', { name: 'Add reminder' }).click();
     await page.getByLabel('Hour').selectOption('09');
 
     const downloading = page.waitForEvent('download');
@@ -87,7 +87,7 @@ test.describe('Reminders', () => {
     // Wait on the field, not the primary action: that renames itself one render before the close.
     await expect(page.getByLabel('Hour')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Reminder' }).click();
+    await page.getByRole('button', { name: /^Reminder: .*09:00, Weekly$/ }).click();
 
     // With a Reminder set the popover carries both actions, and side by side
     // their labels are wider than the popover. Measured rather than assumed:
@@ -124,7 +124,7 @@ test.describe('Reminders', () => {
     await downloading;
     await expect(page.getByLabel('Hour')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Reminder' }).click();
+    await page.getByRole('button', { name: /^Reminder: .*09:00, Weekly$/ }).click();
     const popover = page.getByTestId('reminder-popover');
     // Measured after the entrance, which scales the box.
     await popover.evaluate((el) =>
@@ -136,6 +136,33 @@ test.describe('Reminders', () => {
 
     await page.getByRole('button', { name: 'Clear reminder' }).click();
     await expect(page.getByLabel('Hour')).toBeHidden();
+  });
+
+  // Safari on iOS zooms the page when a field under 16px takes focus, and stays zoomed.
+  test('on a phone the fields are at least 16px', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the fields drop to 14px from the md breakpoint up');
+    await freshWall(page);
+    await openNewNote(page, isMobile);
+    await page.getByRole('button', { name: 'Add reminder' }).click();
+
+    const popover = page.getByTestId('reminder-popover');
+    // Measured after the entrance, which scales the box.
+    await popover.evaluate((el) =>
+      Promise.all(el.getAnimations().map((a: { finished: Promise<unknown> }) => a.finished))
+    );
+    const fields = popover.locator('input, select');
+    await expect(fields).toHaveCount(4);
+    for (const field of await fields.all()) await expect(field).toHaveCSS('font-size', '16px');
+
+    // The larger fields must still fit the 20rem popover on one row; the date's column can shrink.
+    const box = async (label: string) => {
+      const found = await page.getByLabel(label, { exact: true }).boundingBox();
+      if (!found) throw new Error(`no ${label} field`);
+      return found;
+    };
+    const [date, minute, repeat] = [await box('Date'), await box('Minute'), await box('Repeat')];
+    expect(minute.y).toBe(date.y);
+    expect(minute.x + minute.width).toBeLessThanOrEqual(repeat.x + repeat.width);
   });
 
   test('on a phone that can share files, the calendar file goes to the share sheet', async ({
