@@ -74,7 +74,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pt-6 pr-[calc(1rem+var(--safe-right))] pb-[calc(1.5rem+var(--safe-bottom))] pl-[calc(1rem+var(--safe-left))] outline-none sm:pb-6"
+          className="min-w-0 flex-1 pt-6 pr-(--page-gutter-right) pb-[calc(1.5rem+var(--safe-bottom))] pl-(--page-gutter-left) outline-none sm:pb-6"
         >
           {children}
         </main>
