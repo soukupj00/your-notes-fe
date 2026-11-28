@@ -129,9 +129,11 @@ export function AccountForm({
             onChange={set('username')}
             autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
-            pattern="\S+"
+            pattern="\s*\S+\s*"
             maxLength={Username.maxLength ?? undefined}
+            hint={credentials === 'new' ? t('account.usernameHint') : undefined}
           />
           <Field
             label={t('account.password')}

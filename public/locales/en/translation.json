@@ -696,6 +696,7 @@
       "hint": "How this Device appears in your Devices list."
     },
     "username": "Username",
+    "usernameHint": "No spaces.",
     "password": "Password",
     "passwordHint": "At least 8 characters.",
     "cancel": "Cancel",

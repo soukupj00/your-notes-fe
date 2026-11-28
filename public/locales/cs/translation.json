@@ -708,6 +708,7 @@
       "hint": "Pod tímto názvem se zařízení zobrazí v seznamu zařízení."
     },
     "username": "Uživatelské jméno",
+    "usernameHint": "Bez mezer.",
     "password": "Heslo",
     "passwordHint": "Alespoň 8 znaků.",
     "cancel": "Zrušit",
