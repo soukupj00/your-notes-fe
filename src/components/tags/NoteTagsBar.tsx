@@ -54,12 +54,12 @@ export function NoteTagsBar({ draft, className, children }: NoteTagsBarProps) {
         <div
           ref={pillsRef}
           style={edgeFadeStyle(overflow)}
-          className="-m-1 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-m-1 coarse:-me-2 overflow-x-auto p-1 coarse:pe-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <TagPills
             tags={assigned}
             onRemove={(tag) => void remove(tag)}
-            className="w-max flex-nowrap [&>li]:shrink-0"
+            className="w-max flex-nowrap coarse:gap-2 [&>li]:shrink-0"
           />
         </div>
       )}
