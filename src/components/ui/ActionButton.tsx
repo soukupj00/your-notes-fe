@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Toggle, toggleVariants } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger, useTooltipFloor } from '@/components/ui/tooltip';
 import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
+import { ariaKeyShortcuts } from '@/lib/key-combo.ts';
 import { getShortcutKeys } from '@/lib/shortcut-keys.ts';
 import { cn } from '@/lib/utils';
 import type { ButtonViewReturnComponentProps } from '@/types';
@@ -121,6 +122,12 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
             size="sm"
             // Icon-only buttons need an accessible name; the visual tooltip is not exposed to AT.
             aria-label={tooltip}
+            // Not on a menu row: the keys act from the text, never from inside the menu.
+            aria-keyshortcuts={
+              shortcutKeys?.length && menuRowLabel === null
+                ? ariaKeyShortcuts(shortcutKeys.join('-'))
+                : undefined
+            }
             className={cn(
               'flex size-8 items-center justify-center p-0',
               flatButton,

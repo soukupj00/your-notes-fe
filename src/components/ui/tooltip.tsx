@@ -39,6 +39,9 @@ const TooltipTrigger = React.forwardRef<
 >(({ onFocus, ...props }, ref) => (
   <TooltipPrimitive.Trigger
     ref={ref}
+    // Radix describes the trigger by its open tooltip, which here only repeats the trigger's name;
+    // a tooltip that says more needs the caller's own `aria-describedby`.
+    aria-describedby={undefined}
     {...props}
     onFocus={(event) => {
       onFocus?.(event);

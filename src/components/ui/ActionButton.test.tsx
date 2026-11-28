@@ -138,6 +138,27 @@ describe('ActionButton', () => {
       expect(tooltip).toHaveTextContent('Bold');
       expect(tooltip.textContent).not.toMatch(/\+/);
     });
+
+    // The open tooltip repeats the name, so it is no description; the keys are said apart.
+    it.each([
+      ['a pointer', true],
+      ['touch', false],
+    ])('names the shortcut to assistive tech, not the name again, on %s', async (_label, fine) => {
+      stubPointer(fine);
+      renderButton({ icon: 'Bold', tooltip: 'Bold', toggle: true, shortcutKeys: ['Mod', 'B'] });
+      const button = screen.getByRole('button', { name: 'Bold' });
+
+      await userEvent.hover(button);
+      await screen.findByRole('tooltip');
+
+      expect(button).toHaveAccessibleDescription('');
+      expect(button).toHaveAttribute('aria-keyshortcuts', 'Control+B');
+    });
+
+    it('names no shortcut while none is bound', () => {
+      renderButton({ icon: 'Bold', tooltip: 'Bold', toggle: true });
+      expect(screen.getByRole('button', { name: 'Bold' })).not.toHaveAttribute('aria-keyshortcuts');
+    });
   });
 
   describe('as a row in a collapsed family menu', () => {
@@ -158,6 +179,14 @@ describe('ActionButton', () => {
       await userEvent.hover(screen.getByRole('button', { name: 'Bold' }));
 
       expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('names no shortcut, which acts from the text and not from the menu', () => {
+      renderButton(
+        { icon: 'Bold', tooltip: 'Bold', toggle: true, shortcutKeys: ['Mod', 'B'] },
+        { menuRowLabel: 'Bold' }
+      );
+      expect(screen.getByRole('button', { name: 'Bold' })).not.toHaveAttribute('aria-keyshortcuts');
     });
   });
 });
