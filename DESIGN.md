@@ -271,6 +271,8 @@ One recorded exception, measured on 2026-09-09: the Checklist box is 16x16 (the 
 A second, decided on 2026-11-28: the ✕ on a label pill is a 20px disc whose hit box on a coarse pointer is 44px wide but only 24px tall, about the pill's own height.
 The pills scroll on one line between the Note's text and its controls; a centred 44px halo would reach over the text above, and while the pills still wrapped it let the next row's ✕ take a tap on a visible ✕.
 On a coarse pointer the pills sit 8px apart, so each ✕'s hit box ends where the next pill begins.
+A third, decided the same day: the editor toolbar is a dense bar whose controls keep their drawn 32px with 2px gaps, and on a coarse pointer each hit box is 44px tall and as wide as its slot (`.touch-slot`).
+A bar of 44px buttons spread wide was harder to work through; slot-wide hit boxes never overlap, so a tap on a visible control is always its own.
 
 **The One-Density-Bundle Rule.** Compact density is one control that moves type and rhythm together, not a spacing control plus a font-size control.
 Shrinking the gap while keeping 1.04rem titles gives a denser wall of cards that are each still the same size, which is not what "more wall at once" means.

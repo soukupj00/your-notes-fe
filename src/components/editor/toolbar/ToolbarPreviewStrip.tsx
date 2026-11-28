@@ -27,11 +27,11 @@ export function ToolbarPreviewStrip({ layout, widthClass }: ToolbarPreviewStripP
       aria-hidden
       data-testid="toolbar-preview"
       className={cn(
-        'flex items-center gap-1 rounded-control border bg-background p-1',
+        'flex items-center rounded-control border bg-background p-1',
         // Mirrors the real compact bar, or it would show a bar the phone never draws.
         compact
-          ? 'justify-between overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-          : 'flex-wrap'
+          ? 'gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          : 'flex-wrap gap-1'
       )}
     >
       {slots.map(({ key, icon, menu }, index) => {

@@ -100,14 +100,26 @@ describe('foldIndex', () => {
     const rows = [
       family('history', ['undo', 'redo']), // 2, total 2
       family('style', ['h1', 'h2', 'h3']), // 3, total 5
-      family('list', ['bullet-list', 'ordered-list', 'task-list']), // 3, total 8 > 6
+      family('list', ['bullet-list', 'ordered-list', 'task-list']), // 3, total 8
+      family('align', ['align-left', 'align-center', 'align-right']), // 3, total 11 > 9
     ];
-    expect(foldIndex(rows)).toBe(2);
+    expect(foldIndex(rows)).toBe(3);
   });
 
   it('marks above the first row when that row alone overflows the bar', () => {
     const rows = [
-      family('format', ['bold', 'italic', 'underline', 'strike', 'code', 'link', 'clear', 'x']),
+      family('format', [
+        'bold',
+        'italic',
+        'underline',
+        'strike',
+        'code',
+        'link',
+        'clear',
+        'x',
+        'y',
+        'z',
+      ]),
     ];
     expect(foldIndex(rows)).toBe(0);
   });

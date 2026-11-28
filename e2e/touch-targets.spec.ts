@@ -50,6 +50,42 @@ async function expectLandsAt(controls: Locator, points: number[][]) {
   }
 }
 
+/**
+ * A control on the dense toolbar keeps its drawn 32px; its hit box is 44px tall, and no
+ * neighbour's reaches over its edges (DESIGN.md, Touch Rule). Left to right, so a control scrolled
+ * into view never lands under the pinned family.
+ */
+async function expectSlots(controls: Locator) {
+  await controls.first().waitFor();
+  for (const control of await controls.all()) {
+    await control.scrollIntoViewIfNeeded();
+    const box = await control.boundingBox();
+    if (!box) throw new Error('no box');
+    const name = await control.getAttribute('aria-label');
+    expect(box.height, `${name} drawn`).toBeCloseTo(32, 0);
+    // A disabled control takes no pointer at all, its hit box included.
+    if (await control.isDisabled()) continue;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    for (const [px, py] of [
+      [x, y - REACH],
+      [x, y + REACH],
+      [box.x + 1, y],
+      [box.x + box.width - 1, y],
+    ]) {
+      expect(await lands(control, px, py), `${name} at ${px - x},${py - y}`).toBe(true);
+    }
+  }
+}
+
+/** A `.touch-reach` hit box: a tap 21px from the control's centre, any way, still lands on it. */
+const expectReached = (controls: Locator) =>
+  expectLandsAt(controls, [
+    [-REACH, -REACH],
+    [REACH, -REACH],
+    [-REACH, REACH],
+    [REACH, REACH],
+  ]);
+
 /** Every Toolbar Item on and every family but `collapsed` expanded, the registry's ids written out. */
 async function everythingOnTheBar(page: Page, collapsed: string[] = []) {
   const families = {
@@ -83,10 +119,19 @@ async function everythingOnTheBar(page: Page, collapsed: string[] = []) {
   await page.reload();
 }
 
-async function voiceNote(page: Page) {
+async function voiceAndFileNote(page: Page) {
   await page.context().grantPermissions(['microphone']);
   await startNote(page, 'Note');
-  await page.getByTestId('editor-toolbar').getByRole('button', { name: 'Insert' }).click();
+  const insert = page.getByTestId('editor-toolbar').getByRole('button', { name: 'Insert' });
+  await insert.click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Attach file' }).click();
+  await (await chooser).setFiles({
+    name: 'notes.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+  });
+  await expect(page.getByRole('dialog').getByText('notes.pdf')).toBeVisible();
   await page.getByRole('button', { name: 'Record audio' }).click();
   // The Insert menu is modal and stays open, so the recorder's Stop is hidden until it closes.
   await page.keyboard.press('Escape');
@@ -101,9 +146,59 @@ test.beforeEach(async ({ page, isMobile }) => {
 });
 
 test('the audio player is reached by a fingertip', async ({ page }) => {
-  await voiceNote(page);
+  await voiceAndFileNote(page);
 
   await expectTall(page.getByRole('slider', { name: /^Seek / }));
+  await expectGrown(page.getByRole('button', { name: /^Play / }));
+  await expectGrown(page.getByRole('link', { name: 'Open notes.pdf' }));
+  // Delete keeps its drawn disc, which DESIGN.md shapes over media; only its reach grows.
+  await expectReached(page.getByRole('button', { name: /^Delete / }));
+});
+
+test('the toolbar stays dense, its controls reached by their slots', async ({ page }) => {
+  await startNote(page, 'Note');
+  const bar = page.getByTestId('editor-toolbar');
+  await expectSlots(bar.getByRole('button'));
+
+  // Packed from the left, so undo lines up with the Back arrow and the title above it.
+  const undo = bar.getByRole('button', { name: 'Undo' });
+  const [undoIcon, backIcon] = await Promise.all([
+    undo.locator('svg').boundingBox(),
+    page.getByRole('button', { name: 'Back' }).locator('svg').boundingBox(),
+  ]);
+  expect(undoIcon?.x).toBeCloseTo(backIcon?.x ?? Number.NaN, 0);
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await everythingOnTheBar(page);
+  await startNote(page, 'Note');
+  await expectSlots(bar.getByRole('button').or(bar.getByRole('combobox')));
+
+  // The bordered font selects sit further apart, and a tap between them still lands on one.
+  const [family, size] = await bar.getByRole('combobox').all();
+  await family.scrollIntoViewIfNeeded();
+  const [left, right] = await Promise.all([family.boundingBox(), size.boundingBox()]);
+  if (!left || !right) throw new Error('no box');
+  const end = left.x + left.width;
+  const middle = left.y + left.height / 2;
+  expect(right.x - end).toBeCloseTo(6, 0);
+  expect(await lands(family, end + 1.5, middle)).toBe(true);
+  expect(await lands(size, right.x - 1.5, middle)).toBe(true);
+
+  // A tablet keeps the compact bar on a coarse pointer, without the phone's padding around it.
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await startNote(page, 'Note');
+  await expect(bar).toHaveAttribute('data-width-class', 'compact');
+  await expectSlots(bar.getByRole('button').or(bar.getByRole('combobox')));
+});
+
+test("a link's bubble keeps the floor: it is not the dense bar", async ({ page }) => {
+  await startNote(page, 'Note');
+  await page.locator('.tiptap').click();
+  await page.keyboard.type('https://example.com ');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expectGrown(page.getByRole('button', { name: 'Remove link' }));
 });
 
 // The halo is 44px wide but only line-tall (DESIGN.md), so what is checked is its width, and that

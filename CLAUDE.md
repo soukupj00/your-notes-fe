@@ -251,6 +251,8 @@ Reduce animations is one switch over a three-way Preference: it shows the OS set
 Size in rem, not px: on a large screen the root font steps up (`globals.css`, DESIGN.md Layout), and only rem grows with it; the Masonry columns read the root font for the same reason.
 
 The 44px Touch Rule has two mechanisms that are not interchangeable: `.touch-target` grows a control to 44px (an icon button), `.touch-reach` gives it a 44px hit box and leaves its size alone (a switch, whose shape is part of what it says).
+A third, `.touch-slot`, is for a control on a dense bar (the editor toolbar): it keeps the drawn size and gives a hit box 44px tall and as wide as its slot.
+`.touch-target` is a base-layer rule, so a `min-w-*` or `min-h-*` utility on the same control outranks it (the Radix `Toggle`'s `min-w-8`); such a control takes `coarse:min-w-11 coarse:min-h-11` instead.
 
 ### Onboarding (`src/lib/tour/`, `src/context/TourProvider.tsx`, `src/components/tour/`)
 

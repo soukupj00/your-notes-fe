@@ -42,3 +42,10 @@ The cost is paid in tests: jsdom evaluates no media query at all, so setting `in
 
 A touch tablet in a keyboard case has a Coarse pointer and every key, so keyboard affordances now also follow a hardware key pressed this session ([ADR 0028](./0028-a-hardware-key-earns-keyboard-affordances.md)).
 Width still never stands in for either, and the Width Class does not read the keyboard.
+
+## Amended 2026-11-28
+
+The Compact Layout's controls are no longer 44px apiece.
+A bar of 44px buttons spread wide was harder to work through than a dense one, so each control keeps its drawn 32px and 2px gaps, and on a Coarse pointer its hit box is 44px tall and as wide as its slot (`.touch-slot`, DESIGN.md's Touch Rule).
+About nine slots now fit a 360px phone where six did; the default Layout keeps its six.
+The bar's "one row, never wrapping" rule is unchanged, and it is still a fact about the pointer.

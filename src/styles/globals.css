@@ -548,6 +548,24 @@
       transform: translate(-50%, -50%);
       content: "";
     }
+
+    /* A control on a dense bar keeps its drawn size; its hit box is 44px tall and as wide as its
+       slot, half the bar's 2px gap each side (DESIGN.md, Touch Rule). After the floor, to undo it. */
+    .touch-slot {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .touch-slot::before {
+      position: absolute;
+      top: 50%;
+      right: -1px;
+      left: -1px;
+      height: 44px;
+      transform: translateY(-50%);
+      content: "";
+    }
   }
 }
 

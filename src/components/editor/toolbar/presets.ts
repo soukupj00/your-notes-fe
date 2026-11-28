@@ -33,7 +33,7 @@ export function buildLayout(spec: FamilySpec[]): ToolbarLayout {
 }
 
 /**
- * The phone default: six slots, what a 360px phone fits (`COMPACT_FOLD_SLOTS`).
+ * The phone default: six slots, inside what a 360px phone fits (`COMPACT_FOLD_SLOTS`).
  * Why these families and not the rest: editor/CLAUDE.md (the compact default).
  */
 const COMPACT_BALANCED: FamilySpec[] = [

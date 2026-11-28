@@ -2,10 +2,10 @@ import { getToolbarFamily } from './registry';
 import type { ToolbarFamilyPref, ToolbarLayout } from './types';
 
 /**
- * Buttons a 360px phone shows before the compact bar scrolls, at the 44px Touch Rule's
- * width. A marker, not a limit. The arithmetic: editor/CLAUDE.md (the compact default).
+ * Buttons a 360px phone shows before the compact bar scrolls. A marker, not a limit.
+ * The arithmetic: editor/CLAUDE.md (the compact default).
  */
-export const COMPACT_FOLD_SLOTS = 6;
+export const COMPACT_FOLD_SLOTS = 9;
 
 /**
  * One slot for a collapsed trigger, else one per leaf that is on. An off or empty
