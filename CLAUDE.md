@@ -198,6 +198,7 @@ While a Note's dialog hides the page, `NotesView` holds focus off the page until
 ### Tags (`src/components/tags/`, `src/pages/labels.tsx`)
 
 `NoteTagsBar` is the one place labels are assigned.
+Its pills scroll sideways on one line above the Note's controls, which share the Label trigger's row, so however many labels a Note carries the controls stay on one row.
 It is handed the editor's Draft and labels after `draft.ensureSaved()`, so a Draft earns its row on its first label.
 `TagPills` renders a Note's labels read-only on the Card, tinted from the shared Note and Tag palette (`lib/note-colors.ts`).
 `/labels` is the manage view: create, order (drag or Arrange), rename, colour, merge, delete.

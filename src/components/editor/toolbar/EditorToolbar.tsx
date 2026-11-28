@@ -1,8 +1,8 @@
 import type { Editor } from '@tiptap/react';
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TooltipFloorProvider } from '@/components/ui/tooltip.tsx';
+import { edgeFadeStyle, useEdgeFade } from '@/hooks/useEdgeFade.ts';
 import { cn } from '@/lib/utils.ts';
 import { canRenderItem } from './registry';
 import { resolveLayout } from './resolveLayout';
@@ -18,59 +18,6 @@ interface EditorToolbarProps {
   /** Mobile only: pin the bar to the bottom so it rides above the virtual keyboard. */
   stickyOnMobile?: boolean;
   className?: string;
-}
-
-/** Which ends of the scrolling row have content hidden past them. */
-interface Overflow {
-  start: boolean;
-  end: boolean;
-}
-
-const NO_OVERFLOW: Overflow = { start: false, end: false };
-
-/**
- * Fade only an edge that is actually hiding buttons: a permanent fade would dim the
- * ends of a bar that fits and imply content that is not there.
- */
-function useEdgeFade(active: boolean): [React.RefObject<HTMLDivElement | null>, Overflow] {
-  const ref = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState<Overflow>(NO_OVERFLOW);
-
-  const measure = useCallback(() => {
-    const node = ref.current;
-    if (!node) return;
-    const max = node.scrollWidth - node.clientWidth;
-    setOverflow({ start: node.scrollLeft > 1, end: max > 1 && node.scrollLeft < max - 1 });
-  }, []);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!active || !node) return;
-    measure();
-    node.addEventListener('scroll', measure, { passive: true });
-    // The bar's own contents change (a family collapses, a Layout is stamped),
-    // so watching the window alone would leave a stale fade.
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => {
-      node.removeEventListener('scroll', measure);
-      observer.disconnect();
-    };
-  }, [active, measure]);
-
-  // Derived, not reset in the effect: a wide bar never fades, and clearing it in
-  // the effect would be a cascading render.
-  return [ref, active ? overflow : NO_OVERFLOW];
-}
-
-function edgeFadeStyle({ start, end }: Overflow): React.CSSProperties | undefined {
-  if (!start && !end) return undefined;
-  const stops = [
-    start ? 'transparent 0, black 1.5rem' : 'black 0',
-    end ? 'black calc(100% - 1.5rem), transparent 100%' : 'black 100%',
-  ].join(', ');
-  const mask = `linear-gradient(to right, ${stops})`;
-  return { maskImage: mask, WebkitMaskImage: mask };
 }
 
 /**
@@ -95,7 +42,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
     }))
     .filter((entry) => entry.items.length > 0);
   const compact = widthClass === 'compact';
-  const [scrollRef, overflow] = useEdgeFade(compact);
+  const [scrollRef, overflow] = useEdgeFade<HTMLDivElement>(compact);
   const scrolls = overflow.start || overflow.end;
   // The pinned family sits at the left edge, so that edge never fades.
   const fade = compact && families.length > 0 ? { ...overflow, start: false } : overflow;
