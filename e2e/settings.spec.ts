@@ -25,6 +25,20 @@ test('a Settings row opens its page, and Back returns to the Settings home', asy
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeAttached();
 });
 
+for (const [lang, path, title] of [
+  ['en', '/', 'YourNotes'],
+  ['en', '/archive', 'Archive - YourNotes'],
+  ['en', '/settings/general', 'General - YourNotes'],
+  ['cs', '/archive', 'Archiv - YourNotes'],
+  ['cs', '/settings/general', 'Obecné - YourNotes'],
+]) {
+  test(`${path} in ${lang} is titled "${title}"`, async ({ page }) => {
+    await page.addInitScript(`localStorage.setItem('i18nextLng', '${lang}');`);
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+  });
+}
+
 test('Back on a subpage opened cold goes up to the Settings home', async ({ page, isMobile }) => {
   await page.goto('/settings/toolbar');
 

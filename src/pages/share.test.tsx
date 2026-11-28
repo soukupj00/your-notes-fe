@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RevisionedNote } from '@/contract/index.ts';
 import { createFakeServer } from '@/test/fakeServer.ts';
 import SharePage from './share.tsx';
@@ -180,5 +180,25 @@ describe('/share/$token', () => {
     vi.stubGlobal('fetch', async () => new Response(null, { status: 429 }));
     render(<SharePage token="t" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('share.page.failed');
+  });
+});
+
+describe('the document title', () => {
+  beforeEach(() => {
+    document.title = '';
+  });
+
+  it.each([
+    ['Trip', 'Trip - YourNotes'],
+    ['', 'share.page.untitled - YourNotes'],
+  ])('a Note headed "%s" is titled "%s"', async (header, title) => {
+    render(<SharePage token={await shared({ header, body: '<p>Pack</p>' })} />);
+    await waitFor(() => expect(document.title).toBe(title));
+  });
+
+  it('says nothing is shared in the title too', async () => {
+    await shared({ header: 'Gone', state: 'trashed' });
+    render(<SharePage token="share-token-x" />);
+    await waitFor(() => expect(document.title).toBe('share.page.gone - YourNotes'));
   });
 });

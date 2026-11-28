@@ -7,6 +7,7 @@ import { useAccount } from '@/context/AccountProvider.tsx';
 import { ProblemError } from '@/data/http/hal.ts';
 import type { Session } from '@/data/Remote.ts';
 import { useAsyncEffect } from '@/hooks/useAsyncEffect.ts';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
 import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
 
 /**
@@ -64,6 +65,8 @@ export default function PairPage() {
     invite: ['inviteTitle', 'inviteDescription', 'inviteAction'],
   } as const;
   const form = mode === 'owner' || mode === 'device' || mode === 'invite' ? copy[mode] : null;
+  const title = form ? t(`account.pair.${form[0]}`) : t('account.section.title');
+  useDocumentTitle(title);
 
   return (
     <div className="mx-auto max-w-sm">
@@ -72,7 +75,7 @@ export default function PairPage() {
         tabIndex={-1}
         className="mb-2 font-semibold text-2xl focus-visible:outline-none"
       >
-        {form ? t(`account.pair.${form[0]}`) : t('account.section.title')}
+        {title}
       </h1>
       {form && (
         <>

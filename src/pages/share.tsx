@@ -5,6 +5,7 @@ import { Spinner } from '@/components/ui/Spinner.tsx';
 import type { SharedNote } from '@/contract/index.ts';
 import { fetchSharedNote } from '@/data/http/publicShare.ts';
 import { useAsyncEffect } from '@/hooks/useAsyncEffect.ts';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
 
 type State =
   | { status: 'loading' }
@@ -43,11 +44,7 @@ export default function SharePage({ token }: { token: string }) {
             {t('share.page.loading')}
           </p>
         )}
-        {state.status === 'gone' && (
-          <h1 className="font-display font-semibold text-2xl text-foreground">
-            {t('share.page.gone')}
-          </h1>
-        )}
+        {state.status === 'gone' && <GoneHeading />}
         {state.status === 'failed' && (
           <p role="alert" className="text-muted-foreground text-sm">
             {t('share.page.failed')}
@@ -58,6 +55,13 @@ export default function SharePage({ token }: { token: string }) {
       <footer className="mt-12 text-muted-foreground text-xs">{t('share.page.footer')}</footer>
     </div>
   );
+}
+
+function GoneHeading() {
+  const { t } = useTranslation();
+  const title = t('share.page.gone');
+  useDocumentTitle(title);
+  return <h1 className="font-display font-semibold text-2xl text-foreground">{title}</h1>;
 }
 
 function SharedNoteView({ shared }: { shared: SharedNote }) {
@@ -77,6 +81,8 @@ function SharedNoteView({ shared }: { shared: SharedNote }) {
     [nodes]
   );
   const header = shared.note.header?.trim();
+  const title = header || t('share.page.untitled');
+  useDocumentTitle(title);
 
   return (
     <article>
@@ -89,7 +95,7 @@ function SharedNoteView({ shared }: { shared: SharedNote }) {
             : 'sr-only'
         }
       >
-        {header || t('share.page.untitled')}
+        {title}
       </h1>
       <div ref={mountBody} className="prose max-w-none text-foreground" />
       {/* A description rather than words in the link, so copying the Note's text leaves it out. */}

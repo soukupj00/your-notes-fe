@@ -219,6 +219,41 @@ describe('nav shell', () => {
   });
 });
 
+describe('document title', () => {
+  it.each([
+    ['/', 'YourNotes'],
+    ['/archive', 'nav.archive - YourNotes'],
+    ['/trash', 'nav.trash - YourNotes'],
+    ['/labels', 'nav.labels - YourNotes'],
+    ['/settings', 'nav.settings - YourNotes'],
+    ['/settings/general', 'settings.pages.general - YourNotes'],
+    ['/settings/toolbar', 'settings.pages.toolbar - YourNotes'],
+  ])('%s is titled "%s"', async (path, title) => {
+    renderAt(path);
+
+    await screen.findByRole('heading', { level: 1 });
+    await waitFor(() => expect(document.title).toBe(title));
+  });
+
+  it("names a label's page by the label", async () => {
+    const now = new Date().toISOString();
+    await testStore.tags.add({ id: 't1', name: 'Work', createdAt: now, updatedAt: now });
+    renderAt('/tag/t1');
+
+    await waitFor(() => expect(document.title).toBe('Work - YourNotes'));
+  });
+
+  it('follows a navigation', async () => {
+    renderAt('/');
+    await waitFor(() => expect(document.title).toBe('YourNotes'));
+
+    const nav = await screen.findByRole('navigation', { name: 'nav.landmark' });
+    await userEvent.click(within(nav).getByRole('link', { name: 'nav.archive' }));
+
+    await waitFor(() => expect(document.title).toBe('nav.archive - YourNotes'));
+  });
+});
+
 describe('settings page', () => {
   afterEach(() => localStorage.clear());
 
