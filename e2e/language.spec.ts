@@ -35,3 +35,27 @@ test('the language menu marks the current language as the checked choice', async
     'true'
   );
 });
+
+test("the page's language follows the app's, through a Drawing", async ({ page }) => {
+  await page.goto('/');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('lang', 'en');
+
+  const menu = await openLanguageMenu(page, 'Language');
+  await expect(menu.getByText('Čeština', { exact: true })).toHaveAttribute('lang', 'cs');
+  await menu.getByRole('menuitemradio', { name: 'Čeština' }).click();
+  await expect(html).toHaveAttribute('lang', 'cs');
+
+  await page.getByRole('button', { name: 'Kresba', exact: true }).click();
+  await expect(page.locator('canvas.interactive')).toBeVisible();
+  // Excalidraw sets `dir` beside its own `lang`, so this waits for that write to have happened.
+  await expect(html).toHaveAttribute('dir', 'ltr');
+  await expect(html).toHaveAttribute('lang', 'cs');
+
+  await page
+    .getByRole('dialog', { name: 'Kresba', exact: true })
+    .getByRole('button', { name: 'Zrušit' })
+    .click();
+  await expect(page.locator('canvas.interactive')).toBeHidden();
+  await expect(html).toHaveAttribute('lang', 'cs');
+});

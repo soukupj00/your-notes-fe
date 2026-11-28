@@ -37,7 +37,7 @@ export function LanguageAndThemeSection() {
             {locales.map((locale) => (
               <SelectItem key={locale.code} value={locale.code}>
                 <LocaleFlag locale={locale} />
-                {locale.name}
+                <span lang={locale.code}>{locale.name}</span>
               </SelectItem>
             ))}
           </SelectContent>

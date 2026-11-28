@@ -79,7 +79,7 @@ function Navbar() {
                   {locales.map((locale) => (
                     <DropdownMenuRadioItem key={locale.code} value={locale.code}>
                       <LocaleFlag locale={locale} />
-                      {locale.name}
+                      <span lang={locale.code}>{locale.name}</span>
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>

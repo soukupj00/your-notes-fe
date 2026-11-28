@@ -173,6 +173,7 @@ All five kinds (image, audio, video, file, Excalidraw) are custom nodes from one
 - One shared `ExcalidrawDialog`, lazy-loaded when a drawing first opens, holds the live canvas.
   `ExcalidrawDialogHost` mounts it and commits a Save; `useOpenDrawing` holds which drawing is open.
   `NotesView` lazy-loads the editor in the same way, so neither TipTap nor the drawing engine is in the initial download.
+- Excalidraw writes the document's `lang` and `dir` when it mounts and never restores them; `lib/document-language.ts` puts `lang` back (root `CLAUDE.md`, i18n).
 - **Commit on Save**: a new drawing creates its Attachment only on Save, and every Save mints a new Attachment and repoints the node, so every blob stays write-once by id for Sync.
   The orphan sweep removes the old one.
 - **A dirty Drawing blocks navigation** (`useBlocker` in the dialog): the platform Back pops the Note's history entry and would unmount the Drawing with it, so it goes through the same "Discard drawing?" confirm as Cancel.

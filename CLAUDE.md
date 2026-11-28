@@ -280,6 +280,7 @@ Numbers and dates go through `src/lib/format.ts` with the app language passed in
 `src/i18n.test.ts` gates the bundles against each other: the same keys in every locale, and every key the Tour, the Welcome and the Settings home compose at render time.
 The language is a Device fact like every Preference (not in a Backup, not synced), but i18next's detector keeps it in `localStorage` itself, not `PreferencesProvider`.
 Settings uses a Select for it because the list outgrows a segmented control.
+`<html lang>` follows the app's language and is held there (`lib/document-language.ts`), because Excalidraw rewrites it whenever a Drawing mounts; each language's name carries its own `lang`.
 
 ### Path alias
 

@@ -2,6 +2,9 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import HttpBackend from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
+import { holdDocumentLanguage } from '@/lib/document-language.ts';
+
+holdDocumentLanguage(i18n);
 
 i18n
   .use(HttpBackend)
