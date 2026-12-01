@@ -1,4 +1,5 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { SlashMenuList, type SlashMenuListHandle } from './SlashMenuList';
@@ -17,8 +18,19 @@ const items: SlashItem[] = [
 function renderList(props: Partial<React.ComponentProps<typeof SlashMenuList>> = {}) {
   const ref = createRef<SlashMenuListHandle>();
   const command = props.command ?? vi.fn();
-  render(<SlashMenuList ref={ref} items={items} command={command} t={t} {...props} />);
-  return { ref, command };
+  const onHighlight = props.onHighlight ?? vi.fn();
+  render(
+    <SlashMenuList
+      ref={ref}
+      id="menu"
+      items={items}
+      command={command}
+      onHighlight={onHighlight}
+      t={t}
+      {...props}
+    />
+  );
+  return { ref, command, onHighlight };
 }
 
 /** Keys arrive from the Suggestion plugin, so they go straight to the handle, inside `act`
@@ -32,9 +44,11 @@ function press(ref: React.RefObject<SlashMenuListHandle | null>, key: string) {
 }
 
 describe('SlashMenuList', () => {
-  it('renders one option per item', () => {
+  it('renders one option per item in a named listbox', () => {
     renderList();
-    expect(screen.getAllByRole('button')).toHaveLength(3);
+    const listbox = screen.getByRole('listbox', { name: 'editor.slash.label' });
+    expect(listbox).toHaveAttribute('id', 'menu');
+    expect(within(listbox).getAllByRole('option')).toHaveLength(3);
   });
 
   it('takes the top item when Enter is pressed without moving', () => {
@@ -59,14 +73,34 @@ describe('SlashMenuList', () => {
     expect(command).toHaveBeenCalledWith(items[2]);
   });
 
-  // The attribute Radix menus set, which the forced-colours rule in globals.css repaints.
-  it('marks only the highlighted row as highlighted', () => {
+  // `data-highlighted` is the attribute Radix menus set, which the forced-colours rule in
+  // globals.css repaints.
+  it('marks only the highlighted row as highlighted and selected', () => {
     const { ref } = renderList();
     press(ref, 'ArrowDown');
-    const highlighted = screen
-      .getAllByRole('button')
-      .map((row) => row.hasAttribute('data-highlighted'));
-    expect(highlighted).toEqual([false, true, false]);
+    const rows = screen.getAllByRole('option');
+    expect(rows.map((row) => row.hasAttribute('data-highlighted'))).toEqual([false, true, false]);
+    expect(rows.map((row) => row.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+  });
+
+  // The text keeps focus, so its `aria-activedescendant` is what a screen reader follows.
+  it('reports the highlighted option as it moves', () => {
+    const { ref, onHighlight } = renderList();
+    expect(onHighlight).toHaveBeenLastCalledWith(screen.getAllByRole('option')[0].id);
+
+    press(ref, 'ArrowUp');
+
+    expect(onHighlight).toHaveBeenLastCalledWith(screen.getAllByRole('option')[2].id);
+  });
+
+  it('runs the row a pointer presses', async () => {
+    const { command } = renderList();
+    await userEvent.click(screen.getAllByRole('option')[1]);
+    expect(command).toHaveBeenCalledWith(items[1]);
   });
 
   it('leaves keys it does not own to the editor', () => {
@@ -89,8 +123,16 @@ describe('SlashMenuList', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
   });
 
-  it('says so when a query matches nothing, rather than showing an empty box', () => {
-    render(<SlashMenuList items={[]} command={vi.fn()} t={t} />);
-    expect(screen.getByText('editor.slash.noResults')).toBeInTheDocument();
+  it('says so in a status line when a query matches nothing, with no option highlighted', () => {
+    const { onHighlight } = renderList({ items: [] });
+    expect(screen.getByRole('status')).toHaveTextContent('editor.slash.noResults');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onHighlight).toHaveBeenLastCalledWith(null);
+  });
+
+  // A live region announces a change to what it holds, so it is there before the list empties.
+  it('keeps the status line mounted and silent while options match', () => {
+    renderList();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });

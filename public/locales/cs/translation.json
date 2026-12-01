@@ -176,6 +176,7 @@
       "remove": "Odebrat odkaz"
     },
     "slash": {
+      "label": "Příkazy",
       "noResults": "Nic neodpovídá"
     },
     "toolbar": {

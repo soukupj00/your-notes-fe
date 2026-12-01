@@ -219,8 +219,7 @@ test.describe('keys', () => {
     await startNote(page, 'Note');
     await page.locator('.tiptap').click();
     await page.keyboard.type('/');
-    // The slash menu's rows are list items; the bar's own Heading 1 button is not.
-    const heading = page.getByRole('listitem').getByRole('button', { name: 'Heading 1' });
+    const heading = page.getByRole('option', { name: 'Heading 1' });
     await expect(heading).toBeVisible();
 
     await page.keyboard.press('Escape');
@@ -229,18 +228,65 @@ test.describe('keys', () => {
     await expect(page.locator('.tiptap')).toBeFocused();
   });
 
+  // Focus stays in the text, so the text points a screen reader at the highlighted row.
+  test('the text owns the slash menu and follows its highlight', async ({ page }) => {
+    await startNote(page, 'Note');
+    const body = page.locator('.tiptap');
+    await body.click();
+    const menu = page.getByRole('listbox', { name: 'Commands' });
+    const highlighted = () =>
+      body.evaluate((text) => {
+        const id = text.getAttribute('aria-activedescendant');
+        const row = id ? text.ownerDocument.getElementById(id) : null;
+        return row && `${row.getAttribute('aria-selected')} ${row.textContent}`;
+      });
+
+    await page.keyboard.type('/');
+
+    await expect(menu).toBeVisible();
+    await expect(body).toHaveAttribute('aria-controls', (await menu.getAttribute('id')) ?? '');
+    await expect(body).toHaveAttribute('aria-autocomplete', 'list');
+    await expect.poll(highlighted).toBe('true Heading 1');
+
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(highlighted).toBe('true Heading 2');
+
+    // ProseMirror rewrites the attributes it owns on every keystroke.
+    await page.keyboard.type('bul');
+    await expect.poll(highlighted).toBe('true Bullet list');
+
+    await page.keyboard.type('zz');
+    await expect(page.getByRole('status').filter({ hasText: 'Nothing matches' })).toBeVisible();
+    await expect(body).not.toHaveAttribute('aria-activedescendant');
+    await expect(body).not.toHaveAttribute('aria-controls');
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Nothing matches')).toBeHidden();
+    await expect(body).not.toHaveAttribute('aria-autocomplete');
+  });
+
+  // Mid-Note, so a press that sent the caret to the end would close the menu unrun.
   test('a press on a slash menu row runs it', async ({ page, isMobile }) => {
     await startNote(page, 'Note');
     const body = page.locator('.tiptap');
     await body.click();
+    await page.keyboard.type('one\nmiddle\nthree');
+    await body.getByText('middle').click();
+    await page.keyboard.press('End');
+    // ProseMirror reads a click's caret a moment later, which a key can beat; typing cannot.
+    await page.keyboard.type(' two');
+    await expect(body.getByText('middle two')).toBeVisible();
+    await page.keyboard.press('Enter');
     await page.keyboard.type('/');
-    const heading = page.getByRole('listitem').getByRole('button', { name: 'Heading 1' });
+    await expect(body.locator('p:has(.suggestion) + p')).toHaveText('three');
+    const heading = page.getByRole('option', { name: 'Heading 1' });
 
     if (isMobile) await heading.tap();
     else await heading.click();
 
     await expect(heading).toBeHidden();
     await expect(body.locator('h1')).toBeVisible();
+    await expect(body.locator('h1 + p')).toHaveText('three');
     await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible();
   });
 
@@ -249,7 +295,7 @@ test.describe('keys', () => {
     await page.locator('.tiptap').click();
     for (let line = 0; line < 40; line++) await page.keyboard.type(`line ${line}\n`);
     await page.keyboard.type('/');
-    const menu = page.getByRole('list').filter({ hasText: 'Heading 1' });
+    const menu = page.getByRole('listbox', { name: 'Commands' });
 
     await expect(menu).toBeInViewport({ ratio: 1 });
 
@@ -264,7 +310,7 @@ test.describe('keys', () => {
     await page.locator('.tiptap').click();
     for (let line = 0; line < 40; line++) await page.keyboard.type(`line ${line}\n`);
     await page.keyboard.type('/');
-    const menu = page.getByRole('list').filter({ hasText: 'Heading 1' });
+    const menu = page.getByRole('listbox', { name: 'Commands' });
     const caretLine = page.locator('.tiptap [data-decoration-id]');
     const gap = async () =>
       ((await caretLine.boundingBox())?.y ?? 0) - ((await menu.boundingBox())?.y ?? 0);
