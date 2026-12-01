@@ -8,7 +8,7 @@ import { ProblemError } from '@/data/http/hal.ts';
 import type { Session } from '@/data/Remote.ts';
 import { useAsyncEffect } from '@/hooks/useAsyncEffect.ts';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
-import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
+import { useFocusAfterNavigation } from '@/hooks/useFocusAfterNavigation.ts';
 
 /**
  * The server never says what kind a code is. With no Owner it can only be the setup code;
@@ -24,7 +24,7 @@ export default function PairPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { service, setSession } = useAccount();
-  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const headingRef = useFocusAfterNavigation<HTMLHeadingElement>();
   // Not decoded: codes are base64url, and a hand-mangled `%` would throw during render.
   const [code] = useState(() => window.location.hash.slice(1));
   const [mode, setMode] = useState<Mode>(!code ? 'missing' : service ? 'checking' : 'unreachable');

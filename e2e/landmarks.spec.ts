@@ -22,7 +22,7 @@ test('the navbar is the banner and the content is the main', async ({ page }) =>
     page.getByRole('banner').getByRole('searchbox', { name: 'Search notes' })
   ).toBeVisible();
   await expect(page.getByRole('main')).toHaveAttribute('id', 'main-content');
-  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeAttached();
   await expect(page.getByRole('main').getByRole('searchbox')).toHaveCount(0);
 });
 

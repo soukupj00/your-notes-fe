@@ -201,6 +201,13 @@ describe('nav shell', () => {
     await waitFor(() => expect(heading).toHaveFocus());
   });
 
+  it('leaves focus at the top of the document on a cold start', async () => {
+    renderAt('/');
+
+    await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('lists each tag as a link to its own feed', async () => {
     const now = new Date().toISOString();
     await testStore.tags.add({

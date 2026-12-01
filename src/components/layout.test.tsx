@@ -128,11 +128,7 @@ describe('landmarks', () => {
 describe('skip to content', () => {
   it('is the first thing in the tab order and targets the content region', async () => {
     renderRoute('/');
-    // A route mount lands focus on its <h1> (useFocusOnMount), which is already
-    // past the nav. The skip link is for the other entry point: a fresh tab out
-    // of the browser chrome, i.e. focus starting at the top of the document.
     await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
-    (document.activeElement as HTMLElement | null)?.blur();
 
     await userEvent.tab();
     const skip = screen.getByRole('link', { name: 'nav.skipToContent' });

@@ -16,7 +16,7 @@ async function openDrawer(page: Page) {
 test.beforeEach(async ({ page }) => {
   await skipTour(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Notes' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Notes' })).toBeAttached();
 });
 
 test('the drawer has its own close button, with a 44px hit box', async ({ page }) => {

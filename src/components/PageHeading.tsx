@@ -1,5 +1,5 @@
 import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
-import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
+import { useFocusAfterNavigation } from '@/hooks/useFocusAfterNavigation.ts';
 
 /**
  * A page's `h1`, its focus target on arrival and its document title. Below `sm:` the topbar carries
@@ -7,7 +7,7 @@ import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
  * `#main-content` and strand the skip link.
  */
 export function PageHeading({ children }: { children: string }) {
-  const ref = useFocusOnMount<HTMLHeadingElement>();
+  const ref = useFocusAfterNavigation<HTMLHeadingElement>();
   useDocumentTitle(children);
   return (
     <h1
