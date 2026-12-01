@@ -47,15 +47,19 @@ export function playRows(root: ParentNode, before: RowSnapshot): void {
       // A new row has nowhere to travel from; inventing an offset is motion the user did not cause.
       if (was === undefined) return;
 
-      const delta = was - (row.getBoundingClientRect().top - listTop);
-      // Sub-pixel deltas are rounding, not movement.
-      if (Math.abs(delta) < 0.5) return;
-      if (typeof row.animate !== 'function') return;
-
-      row.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], {
-        duration: FLIP_MS,
-        easing: FLIP_EASING,
-      });
+      slideRow(row, was - (row.getBoundingClientRect().top - listTop));
     });
+  });
+}
+
+/** Plays a row's travel from `delta` px above its new place (below, if negative). */
+export function slideRow(row: HTMLElement, delta: number): void {
+  // Sub-pixel deltas are rounding, not movement.
+  if (Math.abs(delta) < 0.5) return;
+  if (typeof row.animate !== 'function') return;
+
+  row.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], {
+    duration: FLIP_MS,
+    easing: FLIP_EASING,
   });
 }

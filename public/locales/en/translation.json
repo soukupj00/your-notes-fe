@@ -655,11 +655,13 @@
   },
   "dnd": {
     "handle": "Reorder {{name}}",
-    "instructions": "Press Space to pick this up, the arrow keys to move it, Space to drop it, and Escape to cancel.",
+    "instructions": "Press Space to pick this up, the arrow keys to move it, Space to drop it, and Escape to cancel. Or press Down arrow, or tap it, for Move up and Move down.",
     "lifted": "{{name}} picked up. It is at position {{position}}.",
     "over": "{{name}} moved to position {{position}}.",
     "dropped": "{{name}} dropped at position {{position}}.",
-    "cancelled": "{{name}} put back where it was."
+    "cancelled": "{{name}} put back where it was.",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   },
   "welcome": {
     "title": "Welcome to YourNotes",

@@ -47,6 +47,7 @@ async function moveUp(page: Page, name: string, steps: number) {
     await announced(from - step);
   }
   await page.keyboard.press('Space');
+  await expect(page.getByRole('menu')).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -83,6 +84,85 @@ test('Arrange A to Z and Undo', async ({ page }) => {
   await expect.poll(() => pageOrder(page)).toEqual(['Ideas', 'Personal', 'Work']);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => pageOrder(page)).toEqual(['Work', 'Ideas', 'Personal']);
+});
+
+test('a tap on a handle moves its label up or down without a drag', async ({ page, isMobile }) => {
+  await createLabels(page, 'Work', 'Ideas', 'Personal');
+  const press = (name: string) => {
+    const control = page.getByRole('button', { name: `Move label ${name}` });
+    return isMobile ? control.tap() : control.click();
+  };
+  const menu = page.getByRole('menu');
+  const status = page.locator('[data-slot="sortable-status"]');
+
+  await press('Work');
+  await expect(menu.getByRole('menuitem', { name: 'Move down' })).toBeDisabled();
+  await menu.getByRole('menuitem', { name: 'Move up' }).click();
+  await expect.poll(() => pageOrder(page)).toEqual(['Ideas', 'Work', 'Personal']);
+  await expect(status).toHaveText('Work moved to position 2.');
+  await expect(page.getByRole('button', { name: 'Move label Work' })).toBeFocused();
+
+  await press('Work');
+  await menu.getByRole('menuitem', { name: 'Move up' }).click();
+  await expect.poll(() => pageOrder(page)).toEqual(['Work', 'Ideas', 'Personal']);
+  await expect(status).toHaveText('Work moved to position 1.');
+
+  await press('Work');
+  await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+  await menu.getByRole('menuitem', { name: 'Move down' }).click();
+  await expect.poll(() => pageOrder(page)).toEqual(['Ideas', 'Work', 'Personal']);
+  await expect(status).toHaveText('Work moved to position 2.');
+
+  await page.reload();
+  await expect.poll(() => pageOrder(page)).toEqual(['Ideas', 'Work', 'Personal']);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`a menu move slides the two rows that trade places (motion: ${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await createLabels(page, 'Work', 'Ideas', 'Personal');
+    await page.evaluate(`window.__slides = [];
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (keyframes, options) {
+        if (this.dataset.sortableId) {
+          window.__slides.push([this.querySelector('[aria-label^="Rename label"]').value, keyframes[0].transform]);
+        }
+        return animate.call(this, keyframes, options);
+      };`);
+
+    await page.getByRole('button', { name: 'Move label Work' }).click();
+    await page.getByRole('menuitem', { name: 'Move up' }).click();
+    await expect.poll(() => pageOrder(page)).toEqual(['Ideas', 'Work', 'Personal']);
+
+    const slides = (await page.evaluate('window.__slides')) as [string, string][];
+    if (reducedMotion === 'reduce') expect(slides).toEqual([]);
+    else
+      expect(slides.sort()).toEqual([
+        ['Personal', expect.stringMatching(/^translateY\(-\d/)],
+        ['Work', expect.stringMatching(/^translateY\(\d/)],
+      ]);
+  });
+}
+
+test('Down arrow on a handle opens its menu, but not while the row is lifted', async ({ page }) => {
+  await createLabels(page, 'Work', 'Ideas', 'Personal');
+  const ideas = page.getByRole('button', { name: 'Move label Ideas' });
+  await ideas.focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('[id^="DndLiveRegion"]')).toHaveText('Ideas moved to position 1.');
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[id^="DndLiveRegion"]')).toHaveText('Ideas moved to position 2.');
+  await page.keyboard.press('Space');
+  await expect.poll(() => pageOrder(page)).toEqual(['Personal', 'Ideas', 'Work']);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Move up' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(ideas).toBeFocused();
 });
 
 test('a new label in a custom order lands at its alphabetical place', async ({ page }) => {
@@ -124,6 +204,8 @@ test('a dropped label settles into its new place without jumping past it', async
     })();`);
   await page.mouse.up();
   await expect.poll(() => pageOrder(page)).toEqual(['Alpha', 'Gamma', 'Beta', 'Delta']);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(handle).toBeFocused();
   await expect.poll(() => page.evaluate('window.__tops.length')).toBe(20);
 
   const tops = (await page.evaluate('window.__tops')) as number[];

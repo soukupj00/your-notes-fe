@@ -212,6 +212,7 @@ It is handed the editor's Draft and labels after `draft.ensureSaved()`, so a Dra
 `TagPills` renders a Note's labels read-only on the Card, tinted from the shared Note and Tag palette (`lib/note-colors.ts`).
 `/labels` is the manage view: create, order (drag or Arrange), rename, colour, merge, delete.
 A label deleted or merged there hands focus to the next row's drag handle, else the previous one's, else the new-label field, or the heading where keyboard affordances are off, so no software keyboard rises; focus the user has moved meanwhile stays.
+Every reorderable list shares `ui/SortableList.tsx`: a handle drags, moves by keyboard, or, tapped without a drag, opens Move up and Move down for anyone who cannot drag ([ADR 0011](./docs/adr/0011-toolbar-items-and-families.md), decision 12).
 The Label order ([ADR 0027](./docs/adr/0027-label-order-is-a-synced-fractional-position.md)) lives in `lib/label-order.ts`; `useTags` and `TagPills` sort through it, so every list of labels agrees, and a new label in a custom order takes its alphabetical place.
 
 ### Reminders (`src/lib/reminder*.ts`, `src/lib/hand-off.ts`, `src/components/reminders/`)
