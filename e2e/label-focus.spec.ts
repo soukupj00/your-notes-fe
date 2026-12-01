@@ -59,3 +59,21 @@ test('focus moves to the neighbouring row, then to the new-label field or headin
     : page.getByRole('textbox', { name: 'Label name' });
   await expect(fallback).toBeFocused();
 });
+
+test('Escape on the merge dialog hands focus back to the Merge button', async ({ page }) => {
+  await createLabels(page, 'Alpha', 'Beta');
+  const merge = page.getByRole('button', { name: 'Merge Alpha into…' });
+  await merge.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Beta' }).focus();
+  await page.keyboard.press('Enter');
+  // As slow as a person: the menu's own hand-back to its button lands while the dialog opens.
+  await page.waitForFunction(
+    `document.querySelector('[role=dialog]')?.getAnimations().length === 0`
+  );
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(merge).toBeFocused();
+});

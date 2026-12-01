@@ -196,6 +196,7 @@ A tooltip does not describe its trigger (`TooltipTrigger`): each one repeats its
 A button repeated down a Settings list carries its row's label ("Remove Phone"), and a Settings row with `controlId` makes its label the control's `<label>` and its description the control's description.
 Anything that leaves while it holds focus hands focus on through one hook, `useFocusAfterLeave` (`src/hooks`): to the first of its neighbours that takes it, else a fallback, once it has gone and only if focus fell to `body`, so focus the user has moved meanwhile stays; with focus in a dialog still fading out, it waits for the dialog to go.
 A removed Device or a stopped Share Link hands focus to the same button of the next row, else the previous one's, else Add a Device or the "None shared" line (`useFocusAfterRowLeaves`).
+A `ConfirmDialog` without a trigger of its own hands focus back on close to what opened it, or to the menu's button when a menu row did, and keeps its words while it fades out.
 An opened Note focuses its title, or, without a hardware keyboard, its `sr-only` heading, so the software keyboard stays down and focus never stays behind the modal.
 A button busy with its own press is `aria-disabled`, never `disabled`, which sends focus to `body` in Chrome; `Button` refuses the click itself, unseen by its ancestors and a form's implicit submission included, and a plain `<button>` checks `busy` in its handler.
 Only the click is refused, so a Radix trigger that opens on pointer down (a dropdown menu) keeps `disabled`.

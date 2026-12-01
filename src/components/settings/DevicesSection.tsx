@@ -89,13 +89,6 @@ export function DevicesSection() {
           if (!removing || !opener.current) return;
           void remove(removing, leave(opener.current));
         }}
-        onCloseAutoFocus={(event) => {
-          // One dialog serves every row, so it has no trigger for Radix to hand focus back to;
-          // a row gone meanwhile has handed focus on already.
-          if (!opener.current?.isConnected) return;
-          event.preventDefault();
-          opener.current.focus();
-        }}
       />
     </SettingsSection>
   );
