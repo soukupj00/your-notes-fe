@@ -194,14 +194,17 @@ The Feed's status region (`useFeedAnnouncement`) speaks only after the user sear
 A Card is an `article` named once, by its title, else its first line, else its first attachment's kind (`untitledCardName`), and every control on it adds that name after its own label (`labelledWith`), so twenty Cards do not offer twenty buttons named "Archive".
 A tooltip does not describe its trigger (`TooltipTrigger`): each one repeats its control's name, or on the pin the next act, which `aria-pressed` already says; a tooltip that says more needs the trigger's own `aria-describedby`.
 A button repeated down a Settings list carries its row's label ("Remove Phone"), and a Settings row with `controlId` makes its label the control's `<label>` and its description the control's description.
+Anything that leaves while it holds focus hands focus on through one hook, `useFocusAfterLeave` (`src/hooks`): to the first of its neighbours that takes it, else a fallback, once it has gone and only if focus fell to `body`, so focus the user has moved meanwhile stays; with focus in a dialog still fading out, it waits for the dialog to go.
+A removed Device or a stopped Share Link hands focus to the same button of the next row, else the previous one's, else Add a Device or the "None shared" line (`useFocusAfterRowLeaves`).
+A `ConfirmDialog` without a trigger of its own hands focus back on close to what opened it, or to the menu's button when a menu row did, and keeps its words while it fades out.
 An opened Note focuses its title, or, without a hardware keyboard, its `sr-only` heading, so the software keyboard stays down and focus never stays behind the modal.
 A button busy with its own press is `aria-disabled`, never `disabled`, which sends focus to `body` in Chrome; `Button` refuses the click itself, unseen by its ancestors and a form's implicit submission included, and a plain `<button>` checks `busy` in its handler.
 Only the click is refused, so a Radix trigger that opens on pointer down (a dropdown menu) keeps `disabled`.
 `disabled` stays for a button unavailable for another reason (no date picked, the Tour already running).
 The editor toolbar is the exception: every unavailable control on it is `aria-disabled` (`ActionButton`), so its arrow keys still reach it.
 While a Note's dialog hides the page, `NotesView` holds focus off the page until the dialog takes it, and hands it back to the opener on close (`useOpenerFocus`): Chrome ignores an `aria-hidden` set over focus for the rest of the page load.
-A Card that leaves its view while it holds focus (its own controls, a dialog it opened, or the open button the closing Note handed focus back to) passes focus to the Card that followed it, else the one before it, else the view's heading (`useFocusAfterLeave`).
-It acts on the Card's removal, which comes after its exit ends, and only when focus fell to `body`, so a Note moved by a Sync or another tab takes no focus.
+A Card that leaves its view while it holds focus (its own controls, a dialog it opened, or the open button the closing Note handed focus back to) passes focus to the Card that followed it, else the one before it, else the view's heading (`useFocusAfterCardLeaves`).
+It acts on the Card's removal, which comes after its exit ends; a Note moved by a Sync or another tab while focus is elsewhere takes no focus.
 When the Card is gone before the Note's dialog closes, `useOpenerFocus` applies the same rule to the Cards that were beside the opener.
 
 ### Tags (`src/components/tags/`, `src/pages/labels.tsx`)

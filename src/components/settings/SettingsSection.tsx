@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '@/components/ui/switch.tsx';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.tsx';
@@ -16,13 +16,15 @@ export function SettingsSection({
   title,
   bare,
   children,
+  ref,
 }: {
   title?: string;
   bare?: boolean;
   children: ReactNode;
+  ref?: Ref<HTMLElement>;
 }) {
   return (
-    <section className="mb-8">
+    <section ref={ref} className="mb-8">
       {title && <h2 className="mb-2 font-medium text-muted-foreground text-sm">{title}</h2>}
       {bare ? (
         children

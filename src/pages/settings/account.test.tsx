@@ -156,3 +156,175 @@ describe('the Account page', () => {
     await waitFor(() => expect(screen.getByText('redirected to /settings')).toBeInTheDocument());
   });
 });
+
+describe('focus after a row leaves', () => {
+  const T0 = '2026-01-01T00:00:00.000Z';
+
+  /** A server holding `devices` besides this one and a Share Link per name in `shares`. */
+  async function serverWith({
+    devices = [],
+    shares = [],
+    revokeDevice,
+  }: {
+    devices?: string[];
+    shares?: string[];
+    revokeDevice?: (id: string, remove: () => void) => Promise<void>;
+  }) {
+    let others = devices.map((name) => ({ id: name, name, lastSeenAt: T0, current: false }));
+    let open = shares.map((name) => ({ id: name, noteId: name, token: name, createdAt: T0 }));
+    for (const name of shares) {
+      await testStore.notes.add({
+        id: name,
+        header: name,
+        state: 'active',
+        createdAt: T0,
+        updatedAt: T0,
+      });
+    }
+    const service = signedIn();
+    const drop = (id: string) => () => {
+      others = others.filter((d) => d.id !== id);
+    };
+    return {
+      ...service,
+      devices: async () => [...(await service.devices()), ...others],
+      revokeDevice: (id: string) => (revokeDevice ?? (async (_, remove) => remove()))(id, drop(id)),
+      shares: async () => open,
+      revokeShare: async (id: string) => {
+        open = open.filter((s) => s.id !== id);
+      },
+    } as AccountService;
+  }
+
+  async function pressByKeyboard(name: string) {
+    (await screen.findByRole('button', { name })).focus();
+    await userEvent.keyboard('{Enter}');
+  }
+
+  async function removeByKeyboard(device: string) {
+    await pressByKeyboard(`account.devices.removeNamed ${device}`);
+    const dialog = await screen.findByRole('dialog');
+    within(dialog).getByRole('button', { name: 'account.devices.remove' }).focus();
+    await userEvent.keyboard('{Enter}');
+  }
+
+  it.each([
+    {
+      act: 'removing a middle Device',
+      devices: ['Phone', 'Tablet', 'Watch'],
+      leave: 'Tablet',
+      lands: 'account.devices.removeNamed Watch',
+    },
+    {
+      act: 'removing the last Device',
+      devices: ['Phone', 'Tablet'],
+      leave: 'Tablet',
+      lands: 'account.devices.removeNamed Phone',
+    },
+    {
+      act: 'removing the only other Device',
+      devices: ['Phone'],
+      leave: 'Phone',
+      lands: 'account.devices.add',
+    },
+  ])('$act hands focus to $lands', async ({ devices, leave, lands }) => {
+    mount(await serverWith({ devices }));
+
+    await removeByKeyboard(leave);
+
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(lands));
+  });
+
+  it('finds the neighbour by place when another Device had already removed this one', async () => {
+    mount(
+      await serverWith({
+        devices: ['Phone', 'Tablet', 'Watch'],
+        revokeDevice: async (_, remove) => {
+          remove();
+          throw new Error('404');
+        },
+      })
+    );
+
+    await removeByKeyboard('Tablet');
+
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName('account.devices.removeNamed Watch')
+    );
+  });
+
+  it.each([
+    {
+      act: 'stopping a middle Share Link',
+      shares: ['Alpha', 'Beta', 'Gamma'],
+      leave: 'Beta',
+      lands: 'share.stopNamed Gamma',
+    },
+    {
+      act: 'stopping the last Share Link',
+      shares: ['Alpha', 'Beta'],
+      leave: 'Beta',
+      lands: 'share.stopNamed Alpha',
+    },
+  ])('$act hands focus to $lands', async ({ shares, leave, lands }) => {
+    mount(await serverWith({ shares }));
+
+    await pressByKeyboard(`share.stopNamed ${leave}`);
+
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName(lands));
+  });
+
+  it('stopping the only Share Link hands focus to the line that says none is left', async () => {
+    mount(await serverWith({ shares: ['Alpha'] }));
+
+    await pressByKeyboard('share.stopNamed Alpha');
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByText('share.section.none'))
+    );
+  });
+
+  it.each([
+    ['Cancel', () => userEvent.click(screen.getByRole('button', { name: 'account.cancel' }))],
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+  ])('%s on the Remove dialog hands focus back to its Remove', async (_name, dismiss) => {
+    mount(await serverWith({ devices: ['Phone', 'Tablet'] }));
+
+    await pressByKeyboard('account.devices.removeNamed Tablet');
+    await screen.findByRole('dialog');
+    await dismiss();
+
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName('account.devices.removeNamed Tablet')
+    );
+  });
+
+  it('leaves focus alone when the user has moved it before the row goes', async () => {
+    let finish = () => {};
+    mount(
+      await serverWith({
+        devices: ['Phone', 'Tablet'],
+        revokeDevice: (_, remove) =>
+          new Promise((done) => {
+            finish = () => {
+              remove();
+              done();
+            };
+          }),
+      })
+    );
+
+    await removeByKeyboard('Tablet');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const signOut = screen.getByRole('button', { name: 'account.section.signOut' });
+    signOut.focus();
+    finish();
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'account.devices.removeNamed Tablet' })
+      ).toBeNull()
+    );
+    expect(document.activeElement).toBe(signOut);
+  });
+});

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,13 +44,32 @@ export function ConfirmDialog({
   body,
   children,
 }: ConfirmDialogProps) {
+  // Held while it fades out: callers clear what the dialog was about as it closes.
+  const [words, setWords] = useState({ title, description });
+  if (open && (words.title !== title || words.description !== description)) {
+    setWords({ title, description });
+  }
+  const shown = open ? { title, description } : words;
+  const opener = useRef<HTMLElement | null>(null);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent
+        className="sm:max-w-sm"
+        onOpenAutoFocus={() => {
+          opener.current = openerOf(document.activeElement);
+        }}
+        // Without a trigger Radix hands focus back to nothing, so it would fall to `body`.
+        onCloseAutoFocus={(event) => {
+          if (children || !opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus();
+        }}
+      >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{shown.title}</DialogTitle>
+          <DialogDescription>{shown.description}</DialogDescription>
         </DialogHeader>
         {body}
         <DialogFooter>
@@ -70,6 +89,14 @@ export function ConfirmDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** What opened the dialog: a menu row leaves with its menu, so its menu's button stands in. */
+function openerOf(element: Element | null) {
+  const menu = element?.closest('[role="menu"]');
+  const trigger = menu && document.getElementById(menu.getAttribute('aria-labelledby') ?? '');
+  const opener = trigger ?? element;
+  return opener instanceof HTMLElement && opener !== document.body ? opener : null;
 }
 
 export default ConfirmDialog;

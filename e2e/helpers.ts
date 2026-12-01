@@ -192,3 +192,21 @@ export function card(page: Page, title: string) {
     has: page.getByRole('heading', { name: title }),
   });
 }
+
+/**
+ * Presses Escape on the open dialog and reads its words a task later, while it fades out. In the
+ * page, not through Playwright: the 200ms fade can end before a locator's first poll. A string,
+ * since `tsconfig.node.json` has no DOM lib (see `skipTour`).
+ */
+export async function wordsWhileFading(page: Page) {
+  return page.evaluate<{ state?: string; title?: string; description?: string }>(`(async () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const dialog = document.querySelector('[role="dialog"]');
+    return {
+      state: dialog?.getAttribute('data-state'),
+      title: dialog?.querySelector('h2')?.textContent,
+      description: dialog?.querySelector('p')?.textContent,
+    };
+  })()`);
+}

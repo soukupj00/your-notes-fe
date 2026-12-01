@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef } from 'react';
-import { cardsAround, focusFirstCard } from '@/components/notes/useFocusAfterLeave.ts';
+import { cardsAround, focusFirstCard } from '@/components/notes/useFocusAfterCardLeaves.ts';
 
 /**
  * Holds focus off the page while a Note's dialog, or the loading fallback, hides it, and hands

@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type Ref, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { encode } from 'uqr';
 import { LinkDialog } from '@/components/ui/LinkDialog.tsx';
@@ -33,7 +33,15 @@ export function PairingQr({ value, label }: { value: string; label: string }) {
  * A whole row of a Settings card. Mints a fresh code each time it opens, because each one works
  * once and for ten minutes.
  */
-export function PairingLinkButton({ kind, label }: { kind: 'device' | 'invite'; label: string }) {
+export function PairingLinkButton({
+  kind,
+  label,
+  ref,
+}: {
+  kind: 'device' | 'invite';
+  label: string;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   const { t } = useTranslation();
   const { service } = useAccount();
   const [open, setOpen] = useState(false);
@@ -59,6 +67,7 @@ export function PairingLinkButton({ kind, label }: { kind: 'device' | 'invite'; 
   return (
     <>
       <button
+        ref={ref}
         type="button"
         className="flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left text-sm -outline-offset-2 hover:bg-accent"
         onClick={() => void show()}

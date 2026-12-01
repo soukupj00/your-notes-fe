@@ -2,21 +2,31 @@ import { act, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { describe, expect, it } from 'vitest';
-import { useFocusAfterLeave } from './useFocusAfterLeave.ts';
+import { useFocusAfterCardLeaves } from './useFocusAfterCardLeaves.ts';
 
-/** The feed's shape: one item per Note, an open button, a control, and a dialog in a portal. */
-function Feed({ ids, dialogFor }: { ids: string[]; dialogFor?: string }) {
-  const listRef = useRef<HTMLUListElement>(null);
+/**
+ * The feed's shape: one item per Note, an open button, a control, and a dialog in a portal.
+ * `lingering` Cards have left `ids` but are still on the page, as while their exit plays.
+ */
+function Feed({
+  ids,
+  dialogFor,
+  lingering = [],
+}: {
+  ids: string[];
+  dialogFor?: string;
+  lingering?: string[];
+}) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const cardFocusHandlers = useFocusAfterLeave(listRef, ids, headingRef);
+  const cardFocusHandlers = useFocusAfterCardLeaves(ids, headingRef);
   return (
     <>
       <h1 ref={headingRef} tabIndex={-1}>
         Notes
       </h1>
       <input aria-label="Search" />
-      <ul ref={listRef}>
-        {ids.map((id) => (
+      <ul>
+        {[...ids, ...lingering].map((id) => (
           <li key={id} data-note-feed-id={id} {...cardFocusHandlers(id)}>
             <button type="button" data-slot="note-card-open" aria-label={`Open ${id}`} />
             <button type="button">Archive {id}</button>
@@ -36,7 +46,7 @@ async function leave(rerender: (ui: React.ReactElement) => void, ui: React.React
   });
 }
 
-describe('useFocusAfterLeave', () => {
+describe('useFocusAfterCardLeaves', () => {
   it.each([
     {
       why: 'the Card that followed it',
@@ -83,5 +93,20 @@ describe('useFocusAfterLeave', () => {
     await leave(rerender, <Feed ids={['a', 'c']} />);
 
     expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+  });
+
+  // The exit ends without `ids` changing, so the Card's record outlives it until the next update.
+  it('takes no focus later for a Card that left in an earlier update', async () => {
+    const none: string[] = [];
+    const { rerender } = render(<Feed ids={['a']} />);
+    screen.getByRole('button', { name: 'Archive a' }).focus();
+    await leave(rerender, <Feed ids={none} lingering={['a']} />);
+    await leave(rerender, <Feed ids={none} />);
+    expect(screen.getByRole('heading', { name: 'Notes' })).toHaveFocus();
+    screen.getByRole('heading', { name: 'Notes' }).blur();
+
+    await leave(rerender, <Feed ids={['c']} />);
+
+    expect(document.body).toHaveFocus();
   });
 });

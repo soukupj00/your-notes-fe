@@ -1,7 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
 import { type RefObject, useMemo } from 'react';
 import { NoteCard } from '@/components/cards/NoteCard.tsx';
-import { useFocusAfterLeave } from '@/components/notes/useFocusAfterLeave.ts';
+import { useFocusAfterCardLeaves } from '@/components/notes/useFocusAfterCardLeaves.ts';
 import type { ViewMode } from '@/context/viewModeProvider.tsx';
 import { useAttachmentsByNote } from '@/hooks/data/useNoteAttachments.ts';
 import { useNoteFeedLayout } from '@/hooks/useNoteFeedLayout.ts';
@@ -32,7 +32,7 @@ export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedP
   const { containerRef, layout, ready } = useNoteFeedLayout(mode, ids);
   const layoutTransition = resolveTransition(reducedMotion);
   const presenceTransition = resolveTransition(reducedMotion, PRESENCE_TRANSITION);
-  const cardFocusHandlers = useFocusAfterLeave(containerRef, ids, headingRef);
+  const cardFocusHandlers = useFocusAfterCardLeaves(ids, headingRef);
 
   return (
     <m.ul
