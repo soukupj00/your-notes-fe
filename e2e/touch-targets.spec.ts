@@ -133,8 +133,6 @@ async function voiceAndFileNote(page: Page) {
   });
   await expect(page.getByRole('dialog').getByText('notes.pdf')).toBeVisible();
   await page.getByRole('button', { name: 'Record audio' }).click();
-  // The Insert menu is modal and stays open, so the recorder's Stop is hidden until it closes.
-  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Stop' }).click();
   await expect(page.getByRole('button', { name: /^Play / })).toBeEnabled();
 }

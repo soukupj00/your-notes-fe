@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { type IconName, icons } from '@/components/icons';
-import { useOnToolbarRow } from '@/components/ui/ActionButton.tsx';
+import { ToolbarRowItem, useOnToolbarRow } from '@/components/ui/ActionButton.tsx';
 import {
   Select,
   SelectContent,
@@ -106,19 +106,21 @@ export function EditorTextStyleSelect({ editor, tooltip, t, variant }: EditorTex
     >
       <Tooltip {...floor.root}>
         <TooltipTrigger asChild {...floor.trigger}>
-          <SelectTrigger
-            aria-label={tooltip}
-            size="sm"
-            className={cn(
-              'h-8 w-auto min-w-0 gap-1 px-2 text-xs',
-              onToolbarRow && 'touch-slot mx-0.5 coarse:before:-inset-x-1'
-            )}
-          >
-            {/* The icon, not the tooltip, is what says which select this is.
+          <ToolbarRowItem>
+            <SelectTrigger
+              aria-label={tooltip}
+              size="sm"
+              className={cn(
+                'h-8 w-auto min-w-0 gap-1 px-2 text-xs',
+                onToolbarRow && 'touch-slot mx-0.5 coarse:before:-inset-x-1'
+              )}
+            >
+              {/* The icon, not the tooltip, is what says which select this is.
                 A tooltip cannot: there is no hover on a touch screen. */}
-            <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <SelectValue>{current?.short ?? currentValue}</SelectValue>
-          </SelectTrigger>
+              <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <SelectValue>{current?.short ?? currentValue}</SelectValue>
+            </SelectTrigger>
+          </ToolbarRowItem>
         </TooltipTrigger>
         {tooltip && (
           <TooltipContent side="top" align="center" {...floor.content}>

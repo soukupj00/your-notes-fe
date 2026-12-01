@@ -121,6 +121,74 @@ test.describe('keys', () => {
     await expect(title).toHaveValue('Kept');
   });
 
+  // Playwright, not Vitest: Radix moves focus a task after the key, and a press in the bar
+  // (its empty end, or Bold, which hands focus to the text) once made the next Tab stop on the
+  // bar itself.
+  test('the toolbar is one Tab stop between the title and the text, crossed by arrows', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone draws the bar below the text');
+    await startNote(page, 'Note');
+    const title = page.getByRole('textbox', { name: 'Title' });
+    const toolbar = page.getByRole('toolbar', { name: 'Editor' });
+    const bar = await toolbar.boundingBox();
+    if (!bar) throw new Error('the toolbar is not drawn');
+    await page.mouse.click(bar.x + bar.width - 4, bar.y + bar.height / 2);
+
+    await title.focus();
+    await page.keyboard.press('Tab');
+    await expect(toolbar.getByRole('button', { name: 'Undo' })).toBeFocused();
+    await toolbar.getByRole('button', { name: 'Bold' }).click();
+    await title.focus();
+    await page.keyboard.press('Tab');
+    await expect(toolbar.getByRole('button', { name: 'Bold' })).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(toolbar.getByRole('button', { name: 'Undo' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(toolbar.getByRole('button', { name: 'Redo' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.tiptap')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(toolbar.getByRole('button', { name: 'Redo' })).toBeFocused();
+  });
+
+  // Playwright, not Vitest: the modal menu's focus trap and its delayed close decide where
+  // focus goes, and jsdom records nothing.
+  test('a take started from the toolbar by keyboard moves focus to Stop and back', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['microphone']);
+    // Compact, where the default bar keeps Record in the media menu.
+    await page.setViewportSize({ width: 600, height: 900 });
+    await startNote(page, 'Note');
+    const insert = page.getByTestId('toolbar-family-media');
+    const stop = page.getByRole('button', { name: 'Stop', exact: true });
+
+    // Read as Stop takes focus: the closing menu once still hid the page from a screen reader.
+    await page.evaluate(`document.addEventListener('focusin', (event) => {
+      if (event.target.textContent === 'Stop') window.stopHidden = !!event.target.closest('[aria-hidden="true"]');
+    })`);
+    await insert.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Record audio' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(stop).toBeFocused();
+    expect(await page.evaluate('window.stopHidden')).toBe(false);
+    await expect(page.getByRole('button', { name: 'Record audio' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
+    await expect(insert).toBeFocused();
+
+    await insert.press('Enter');
+    await page.getByRole('button', { name: 'Record audio' }).press('Enter');
+    await expect(stop).toBeFocused();
+    await stop.press('Enter');
+    await expect(page.locator('.tiptap')).toBeFocused();
+    await expect(page.locator('.tiptap audio')).toHaveCount(1);
+  });
+
   test('Shift+Enter, or an Enter that ends an IME composition, stays in the title', async ({
     page,
   }) => {

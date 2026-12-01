@@ -118,6 +118,27 @@ describe('ActionButton', () => {
     expect(button).toHaveAttribute('type', 'button');
   });
 
+  // `disabled` would drop it from the tab order and from a toolbar's arrow keys, and a press
+  // that disables it would throw focus to `body`.
+  it.each([
+    ['an action', {}],
+    ['a toggle', { toggle: true }],
+    ['a toggle look', { toggleLook: true }],
+  ])('as %s, stays focusable while unavailable and refuses the press', async (_kind, look) => {
+    const user = userEvent.setup();
+    const action = vi.fn();
+    renderButton({ icon: 'Undo2', tooltip: 'Undo', disabled: true, action, ...look });
+    const button = screen.getByRole('button', { name: 'Undo' });
+
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    button.focus();
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(action).not.toHaveBeenCalled();
+  });
+
   describe('keyboard shortcut hints', () => {
     it('shows the shortcut in the tooltip on a device with a pointer', async () => {
       stubPointer(true);

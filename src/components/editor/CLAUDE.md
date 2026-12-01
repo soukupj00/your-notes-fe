@@ -34,17 +34,21 @@ The "Editor content syncing" tests are the guard.
 
 On mobile the note bar (labels, colour, pin, reminder) is handed in as `footer` instead of being rendered after the `Editor`, because a sticky element cannot leave its parent's box.
 The note bar is in the flow, not pinned: the format toolbar is the only fixed chrome, since a second permanent strip costs the vertical space a phone has least of.
+Where the sheet pins the toolbar to the bottom edge, the `Editor` renders it last rather than first, so Tab and a screen reader meet body, note bar and toolbar in the order the screen draws them; CSS `order` would move only the pixels.
 
 ### `ActionButton`
 
 The shared toolbar button (`src/components/ui/ActionButton.tsx`).
-Three things to know before adding a button:
+Five things to know before adding a button:
 
 - **A menu row's name comes from context** (`MenuRowLabelProvider`), not a prop, because half the leaves are custom components that wrap an `ActionButton` and could never be handed a label.
 - **The keyboard shortcut is drawn only in the tooltip**, once there is a keyboard (ADR 0028), never on a menu row; on the bar assistive tech hears it through `aria-keyshortcuts` either way.
 - **Active styling is a class**, not only `data-[state=on]`, because a popover trigger overwrites `data-state` with its own.
 - **`toggle` is for on/off buttons only**: its `aria-pressed` follows `isActive`.
   A popover or sheet trigger (it says `aria-expanded`) and an action such as Clear take `toggleLook`, the same look with no pressed state.
+- **On the bar it is one of the toolbar's arrow-key stops** (`ToolbarRowItem`, which the font selects use too), and its `disabled` is `aria-disabled`: an unavailable button keeps focus and its stop, and refuses the press itself.
+  The bar is a Radix `Toolbar`: one Tab stop that comes back to the last item used, the arrows, Home and End.
+  Focus that lands on the bar itself goes on to its current item: Radix lets it rest there after any press inside the bar, because a pressed button need not take focus (Bold hands it to the text).
 
 ## Pattern A
 
@@ -167,6 +171,8 @@ All five kinds (image, audio, video, file, Excalidraw) are custom nodes from one
   The capture coordinator hands a request back if the recorder answering it unmounts first, which React StrictMode's mount cycle does in development.
 - The recorder checks the microphone permission before asking for a stream, and treats only `denied` as final, because Firefox and Safari cannot answer the query.
 - Uploading an audio file goes through the File button; the Audio button only records.
+- **Focus follows the take**: it moves to Stop when a take begins, so a screen reader hears it start; Cancel hands it back, and so does Stop without a keyboard, where the text would raise the software one; with a keyboard Stop puts it in the text where the clip lands.
+  A Record row in a family menu first closes the menu onto its trigger (`useCloseMenu`), as Escape would and without the fade, because until the menu is gone its focus trap pulls focus back from Stop and it hides Stop from a screen reader.
 
 ### Excalidraw
 
@@ -249,7 +255,7 @@ The commit goes to the selection captured when the popover opened, without focus
 - Top and side padding are tighter than the dialog's default, with the safe-area insets added, so the Back arrow never sits under the status bar.
 - A Popover inside the dialog that can outgrow the screen is `modal` (the toolbar's family menus, labels, the Reminder).
   The dialog's scroll lock stops wheel and touch scrolling outside its own subtree, and the Popover portals to `body`; a modal Popover brings its own lock, which outranks the dialog's.
-  A modal Popover also keeps focus and ignores the first tap outside, so the family menu closes itself when a leaf hands focus back to the text and leaves that focus where it is.
+  A modal Popover also keeps focus and ignores the first tap outside, so the family menu closes itself when a leaf hands focus back to the text, and leaves focus wherever a leaf has sent it.
 - The slash menu mounts inside the dialog, never on `body`.
   A Radix modal sets `pointer-events: none` on `body` and locks scrolling outside its own subtree, so a menu on `body` shows but takes no click, tap or wheel.
   The dialog scrolls and is transformed, which would clip a fixed child, so the menu is a `popover="manual"` shown in the top layer.

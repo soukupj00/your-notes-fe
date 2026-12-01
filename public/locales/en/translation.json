@@ -180,6 +180,7 @@
     },
     "toolbar": {
       "customize": "Customise toolbar",
+      "label": "Editor",
       "family": {
         "history": "History",
         "style": "Text style",

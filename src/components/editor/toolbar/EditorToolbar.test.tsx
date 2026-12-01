@@ -6,6 +6,7 @@ import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Bold, BulletList, Italic, OrderedList } from '@/components/editor/extensions/formatting';
+import { History } from '@/components/editor/extensions/history/History';
 import { ListItem } from '@/components/editor/extensions/ListItem/ListItem';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PreferencesProvider } from '@/context/PreferencesProvider.tsx';
@@ -22,9 +23,12 @@ afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy();
 });
 
-function createEditor() {
+function createEditor({ history = false } = {}) {
   const editor = new Editor({
-    extensions: [Document, Paragraph, Text, Bold, Italic, BulletList, OrderedList, ListItem],
+    extensions: [
+      ...[Document, Paragraph, Text, Bold, Italic, BulletList, OrderedList, ListItem],
+      ...(history ? [History] : []),
+    ],
     content: '<p>hi</p>',
   });
   editors.push(editor);
@@ -287,5 +291,126 @@ describe('the customize gear', () => {
     ]);
 
     expect(screen.queryByTestId('toolbar-customize')).not.toBeInTheDocument();
+  });
+});
+
+/** Undo and redo, which a fresh editor cannot do, two marks and a collapsed family; the ⚙ follows. */
+const KEYBOARD_LAYOUT: ToolbarLayout = [
+  {
+    id: 'history',
+    on: true,
+    collapsed: false,
+    members: [
+      { id: 'undo', on: true },
+      { id: 'redo', on: true },
+    ],
+  },
+  {
+    id: 'format',
+    on: true,
+    collapsed: false,
+    members: [
+      { id: 'bold', on: true },
+      { id: 'italic', on: true },
+    ],
+  },
+  {
+    id: 'list',
+    on: true,
+    collapsed: true,
+    members: [{ id: 'bullet-list', on: true }],
+  },
+];
+
+// One Tab stop and arrow keys across it, the toolbar pattern.
+describe('the toolbar by keyboard', () => {
+  beforeEach(() => setViewport(1024));
+
+  function renderBetweenFields() {
+    const editor = createEditor({ history: true });
+    render(
+      <PreferencesProvider>
+        <TooltipProvider>
+          <input aria-label="before" />
+          <EditorToolbar editor={editor} layouts={{ wide: KEYBOARD_LAYOUT }} />
+          <input aria-label="after" />
+        </TooltipProvider>
+      </PreferencesProvider>
+    );
+  }
+
+  const item = (name: string) => screen.getByRole('button', { name });
+
+  it('is a toolbar named for the editor', () => {
+    renderBetweenFields();
+    expect(screen.getByRole('toolbar', { name: 'editor.toolbar.label' })).toBe(
+      screen.getByTestId('editor-toolbar')
+    );
+  });
+
+  it('is one Tab stop between the fields around it', async () => {
+    const user = userEvent.setup();
+    renderBetweenFields();
+    screen.getByRole('textbox', { name: 'before' }).focus();
+
+    await user.tab();
+    expect(item('editor.undo')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('textbox', { name: 'after' })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(item('editor.undo')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('textbox', { name: 'before' })).toHaveFocus();
+  });
+
+  it.each([
+    ['{ArrowRight}', 'editor.redo'],
+    ['{ArrowRight}{ArrowRight}{ArrowRight}', 'editor.italic.tooltip'],
+    ['{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}', 'editor.toolbar.family.list'],
+    ['{End}', 'editor.toolbar.customize'],
+    ['{End}{Home}', 'editor.undo'],
+    ['{ArrowLeft}', 'editor.toolbar.customize'],
+  ])('moves with %s to %s, through items that are unavailable', async (keys, name) => {
+    const user = userEvent.setup();
+    renderBetweenFields();
+    item('editor.undo').focus();
+
+    await user.keyboard(keys);
+
+    await waitFor(() => expect(item(name)).toHaveFocus());
+    expect(item('editor.redo')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('comes back to the item it left from', async () => {
+    const user = userEvent.setup();
+    renderBetweenFields();
+    item('editor.undo').focus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+    await waitFor(() => expect(item('editor.bold.tooltip')).toHaveFocus());
+
+    await user.tab();
+    await user.tab({ shift: true });
+
+    expect(item('editor.bold.tooltip')).toHaveFocus();
+    const toolbar = screen.getByRole('toolbar');
+    const stops = Array.from(toolbar.querySelectorAll('button')).filter((b) => b.tabIndex === 0);
+    expect(stops).toEqual([item('editor.bold.tooltip')]);
+  });
+
+  // Radix took any press inside the bar for a click into it, and the next Tab from the title
+  // stopped on the bar itself, which draws no focus: a press between the controls, or on one
+  // whose act sent focus to the text, as Bold's does.
+  it.each([
+    ['between its controls', () => screen.getByRole('toolbar'), 'editor.undo'],
+    ['on a control', () => item('editor.bold.tooltip'), 'editor.bold.tooltip'],
+  ])('stays one stop after a press %s', async (_where, pressed, stop) => {
+    const user = userEvent.setup();
+    renderBetweenFields();
+
+    fireEvent.mouseDown(pressed());
+    screen.getByRole('textbox', { name: 'before' }).focus();
+    await user.tab();
+
+    await waitFor(() => expect(item(stop)).toHaveFocus());
   });
 });

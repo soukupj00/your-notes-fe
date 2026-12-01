@@ -39,6 +39,7 @@ Nabídka lomítka používá stejná id, takže se ti dva nemohou rozcházet.
 
 Které položky se zobrazí a v jakém pořadí, je předvolba s jedním rozvržením lišty pro každou šířkovou třídu: úzkou pro úzká okna, širokou pro ostatní ([ADR 0016](../adr/0016-width-decides-layout-pointer-decides-affordances.md)).
 `reconcileLayout` (`toolbar/resolveLayout.ts`) uvede uložené rozvržení do souladu s registrem, aniž by cokoli ztratil, takže položka přidaná v nějakém release zaujme své výchozí místo bez migrace.
+Pro klávesnici je lišta jedna zastávka tabulátoru: Radix `Toolbar`, v němž mezi položkami přecházejí šipky, Home a End, a nedostupná položka zůstává dosažitelná (`aria-disabled`).
 
 ## Dvě pravidla, která ho drží rychlý
 

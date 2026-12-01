@@ -180,6 +180,7 @@
     },
     "toolbar": {
       "customize": "Přizpůsobit lištu",
+      "label": "Editor",
       "family": {
         "history": "Historie",
         "style": "Styl textu",

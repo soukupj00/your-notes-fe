@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import { useSyncExternalStore } from 'react';
-import { ActionButton } from '@/components/ui/ActionButton.tsx';
+import { ActionButton, useCloseMenu } from '@/components/ui/ActionButton.tsx';
 import type { AttachmentDeps } from '../attachments/deps';
 
 export interface AudioRecordButtonProps {
@@ -14,6 +14,8 @@ export interface AudioRecordButtonProps {
 export function AudioRecordButton({ editor, tooltip }: AudioRecordButtonProps) {
   const capture = editor.storage.audioAttachment.capture;
   const recording = useSyncExternalStore(capture.subscribe, capture.isRecording, () => false);
+  // Out of a family's menu first, so focus can follow the take to Stop.
+  const closeMenu = useCloseMenu();
   const supported =
     typeof navigator !== 'undefined' &&
     !!navigator.mediaDevices?.getUserMedia &&
@@ -24,7 +26,10 @@ export function AudioRecordButton({ editor, tooltip }: AudioRecordButtonProps) {
       icon="Mic"
       tooltip={tooltip}
       disabled={!supported || recording}
-      action={() => capture.requestRecording()}
+      action={() => {
+        closeMenu?.();
+        capture.requestRecording();
+      }}
     />
   );
 }
