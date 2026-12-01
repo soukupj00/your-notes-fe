@@ -51,7 +51,7 @@ Vocabulary is in [`CONTEXT.md`](https://github.com/soukupj00/your-notes-fe/blob/
     Every list is single-level, so nested drag-and-drop never exists.
 12. **Drag-reorder is core, not a fast-follow.**
     Order is half of what a Layout is.
-    `@dnd-kit/sortable` with its keyboard sensor, drag handle as the only drag origin, no parallel up/down buttons.
+    `@dnd-kit/sortable` with its keyboard sensor, drag handle as the only drag origin, no parallel up/down buttons; a tap on the handle opens Move up and Move down (amended 2026-12-01, below).
 13. **The registry owns the id and presentation of an editor action; behaviour stays per surface.**
     `SLASH_ITEMS` keeps its own `run` and `keywords` but keys them by registry id and drops its duplicate icon and label.
 14. **Two customisable surfaces, deliberately not three.**
@@ -66,3 +66,11 @@ Vocabulary is in [`CONTEXT.md`](https://github.com/soukupj00/your-notes-fe/blob/
 - **`hideOnMobile` is deleted.** Which buttons a phone shows stops being a developer decision in extension code and becomes the Compact preset.
 - **A button cannot leave its family.** Bold cannot sit between H1 and H2. This is a deliberate reduction in freedom that preserves the grouping a toolbar needs to stay readable, and it is what lets the settings editor drill in instead of doing nested drag-and-drop.
 - The registry becomes the single id and presentation source for an editor action, so the slash menu projects over the same ids instead of maintaining a third parallel list.
+
+## Amended 2026-12-01
+
+Decision 12 weighed two code paths against each other, not the people who cannot drag.
+On a phone a person with a tremor, a switch or head pointer, or voice control had no keyboard and no way to reorder at all (WCAG 2.5.7, Dragging Movements).
+A tap on a handle that does not become a drag now opens a two-item menu, Move up and Move down, disabled at the ends, which calls the same reorder with the neighbour's id; the two rows slide into place, and the move is announced like a keyboard move.
+It lives in the shared `SortableList`, so every list gets it and the handle stays the one control; there are still no buttons beside it.
+The editor's checklist grip is not a `SortableList` and stays drag and keyboard only for now.

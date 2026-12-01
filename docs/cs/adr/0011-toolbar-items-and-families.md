@@ -51,7 +51,7 @@ Slovník je v [`CONTEXT.md`](https://github.com/soukupj00/your-notes-fe/blob/mai
     Každý seznam je jednoúrovňový, takže vnořený drag-and-drop nikdy nevzniká.
 12. **Přetahování pro změnu pořadí je základ, ne dodatek na později.**
     Pořadí je polovina toho, čím rozvržení je.
-    `@dnd-kit/sortable` s jeho klávesovým senzorem, úchyt jako jediné místo, odkud jde přetahovat, žádná paralelní tlačítka nahoru/dolů.
+    `@dnd-kit/sortable` s jeho klávesovým senzorem, úchyt jako jediné místo, odkud jde přetahovat, žádná paralelní tlačítka nahoru/dolů; klepnutí na úchyt otevře Posunout nahoru a Posunout dolů (doplněno 2026-12-01, níže).
 13. **Registr vlastní id a prezentaci akce editoru; chování zůstává u každého povrchu zvlášť.**
     `SLASH_ITEMS` si ponechává vlastní `run` a `keywords`, ale klíčuje je podle id z registru a zahazuje svou duplicitní ikonu a popisek.
 14. **Dva přizpůsobitelné povrchy, záměrně ne tři.**
@@ -68,3 +68,11 @@ Slovník je v [`CONTEXT.md`](https://github.com/soukupj00/your-notes-fe/blob/mai
 - **Tlačítko nemůže opustit svou skupinu.** Tučné písmo nemůže stát mezi H1 a H2.
   Jde o záměrné omezení svobody, které zachovává seskupení, jež panel nástrojů potřebuje, aby zůstal čitelný, a právě díky němu se editor nastavení může zanořovat místo vnořeného drag-and-drop.
 - Registr se stává jediným zdrojem id a prezentace akce editoru, takže nabídka lomítka (slash menu) pracuje se stejnými id, místo aby udržovala třetí paralelní seznam.
+
+## Doplněno 2026-12-01
+
+Rozhodnutí 12 vážilo dvě cesty v kódu proti sobě, ne lidi, kteří nemohou přetahovat.
+Na telefonu neměl člověk s třesem, ovládáním spínačem či hlavou nebo hlasovým ovládáním klávesnici a pořadí nemohl změnit vůbec (WCAG 2.5.7, Pohyby přetažením).
+Klepnutí na úchyt, ze kterého se nestane přetažení, teď otevře nabídku se dvěma položkami, Posunout nahoru a Posunout dolů, na krajích seznamu nedostupnými, která zavolá stejné přeuspořádání s id souseda; oba řádky se na svá místa posunou plynule a přesun se ohlásí jako přesun klávesnicí.
+Je ve sdíleném `SortableList`, takže ji dostane každý seznam a úchyt zůstává jediným ovládacím prvkem; tlačítka vedle něj stále nejsou.
+Úchyt položky zaškrtávacího seznamu v editoru není `SortableList` a zatím zůstává jen pro přetažení a klávesnici.

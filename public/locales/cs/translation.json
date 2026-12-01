@@ -667,11 +667,13 @@
   },
   "dnd": {
     "handle": "Přeuspořádat: {{name}}",
-    "instructions": "Mezerníkem položku zvednete, šipkami ji přesunete, mezerníkem položíte a klávesou Escape akci zrušíte.",
+    "instructions": "Mezerníkem položku zvednete, šipkami ji přesunete, mezerníkem položíte a klávesou Escape akci zrušíte. Případně šipkou dolů nebo klepnutím otevřete Posunout nahoru a Posunout dolů.",
     "lifted": "{{name}} zvednuto. Pozice {{position}}.",
     "over": "{{name}} přesunuto na pozici {{position}}.",
     "dropped": "{{name}} položeno na pozici {{position}}.",
-    "cancelled": "{{name}} vráceno na původní místo."
+    "cancelled": "{{name}} vráceno na původní místo.",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů"
   },
   "welcome": {
     "title": "Vítejte v YourNotes",
