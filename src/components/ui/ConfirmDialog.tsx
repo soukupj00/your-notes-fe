@@ -25,6 +25,8 @@ export interface ConfirmDialogProps {
   body?: ReactNode;
   /** A trigger, for the cases that want to feel uncontrolled. */
   children?: ReactNode;
+  /** Where focus goes on close, for a dialog without a trigger to return it to. */
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 /**
@@ -43,11 +45,12 @@ export function ConfirmDialog({
   destructive = true,
   body,
   children,
+  onCloseAutoFocus,
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="sm:max-w-sm" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.tsx';
 import { useAccount } from '@/context/AccountProvider.tsx';
@@ -6,6 +7,7 @@ import { useNoteActions } from '@/hooks/data/useNoteActions.ts';
 import { useAction } from '@/hooks/useAction.ts';
 import { SettingsRow, SettingsSection } from './SettingsSection.tsx';
 import { useAccountList } from './useAccountList.ts';
+import { useFocusAfterRowLeaves } from './useFocusAfterRowLeaves.ts';
 
 type Row = Share & { header: string | undefined };
 
@@ -22,6 +24,8 @@ export function SharesSection() {
     const notes = await Promise.all(shares.map((s) => getNote(s.noteId)));
     return shares.map((s, i) => ({ ...s, header: notes[i]?.header?.trim() || undefined }));
   });
+  const noneShared = useRef<HTMLParagraphElement>(null);
+  const { section, leave } = useFocusAfterRowLeaves(noneShared);
   const { busy, run } = useAction();
 
   if (!session || !service) return null;
@@ -36,9 +40,15 @@ export function SharesSection() {
     );
 
   return (
-    <SettingsSection title={t('share.section.title')}>
+    <SettingsSection ref={section} title={t('share.section.title')}>
       {rows.length === 0 && (
-        <p className="px-4 py-3 text-muted-foreground text-sm">{t('share.section.none')}</p>
+        <p
+          ref={noneShared}
+          tabIndex={-1}
+          className="px-4 py-3 text-muted-foreground text-sm -outline-offset-2"
+        >
+          {t('share.section.none')}
+        </p>
       )}
       {rows.map((row) => {
         const name = row.header ?? t('share.untitled');
@@ -48,8 +58,12 @@ export function SharesSection() {
               variant="outline"
               size="sm"
               className="min-h-11"
+              data-row-action
               aria-disabled={busy}
-              onClick={() => void stop(row)}
+              onClick={(event) => {
+                leave(event.currentTarget);
+                void stop(row);
+              }}
               aria-label={t('share.stopNamed', { name })}
             >
               {t('share.stop')}
