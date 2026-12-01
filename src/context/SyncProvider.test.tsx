@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { SyncSection } from '@/components/settings/SyncSection.tsx';
 import { PreferencesProvider } from '@/context/PreferencesProvider.tsx';
 import { createHalAccountService } from '@/data/http/HalAccountService.ts';
@@ -187,6 +187,44 @@ describe('SyncProvider', () => {
     await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
     expect(vi.mocked(toast).mock.calls[0]?.[0]).toBe('sync.conflicts 1');
     expect((await testStore.notes.get(id))?.header).toBe('Laptop wins');
+  });
+
+  it('holds the conflicts toast while a modal is open', async () => {
+    const { server, owner } = await mountSignedIn();
+    const laptop = await otherDevice(server, owner.id);
+    const id = crypto.randomUUID();
+    await laptop.store.notes.add({
+      id,
+      header: 'Plan',
+      state: 'active',
+      createdAt: T0,
+      updatedAt: T0,
+    });
+    await laptop.engine.sync();
+    await pressSyncNow();
+    await waitFor(async () => expect(await testStore.notes.get(id)).toBeDefined());
+
+    await laptop.store.notes.update(id, () => ({ header: 'Laptop wins', updatedAt: T0 }));
+    await laptop.engine.sync();
+    await testStore.notes.update(id, () => ({ header: 'Phone loses' }));
+    const modal = document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    document.body.append(modal);
+    onTestFinished(() => modal.remove());
+    await pressSyncNow();
+    await waitFor(async () => expect((await testStore.notes.get(id))?.header).toBe('Laptop wins'));
+    // Free again only once the run has reported.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'sync.syncNow' })).toHaveAttribute(
+        'aria-disabled',
+        'false'
+      )
+    );
+    expect(toast).not.toHaveBeenCalled();
+
+    modal.remove();
+    await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(toast).mock.calls[0]?.[0]).toBe('sync.conflicts 1');
   });
 
   it('shows no sync row, and does nothing, while signed out', async () => {

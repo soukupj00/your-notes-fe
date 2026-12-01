@@ -15,6 +15,7 @@ import { SYNC_META_KEYS } from '@/data/LocalStore.ts';
 import { useLocalStore } from '@/data/LocalStoreProvider.tsx';
 import { useLive } from '@/data/useLive.ts';
 import { useLatest } from '@/hooks/useLatest.ts';
+import { actionToast } from '@/lib/action-toast.ts';
 import { downloadAttachment } from '@/sync/attachments.ts';
 import { createSyncEngine, type SyncReport } from '@/sync/engine.ts';
 import { type SyncLoop, type SyncStatus, startSyncLoop } from '@/sync/loop.ts';
@@ -97,7 +98,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     });
     if (report.conflicts > 0 && report.conflictsTagId) {
       const id = report.conflictsTagId;
-      toast(t('sync.conflicts', { count: report.conflicts }), {
+      actionToast(t('sync.conflicts', { count: report.conflicts }), {
         action: {
           label: t('sync.showConflicts'),
           onClick: () => void navigate({ to: '/tag/$id', params: { id } }),
@@ -110,7 +111,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const getOnSignedOut = useLatest(() => {
     setSession(null);
     // Stays until dismissed: it is the only notice that this Device stopped syncing.
-    toast(t('sync.signedOut'), {
+    actionToast(t('sync.signedOut'), {
       id: SIGNED_OUT_TOAST,
       duration: Number.POSITIVE_INFINITY,
       action: {

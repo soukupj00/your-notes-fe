@@ -62,6 +62,8 @@ const SheetContent = React.forwardRef<
       <SheetOverlay />
       <SheetPrimitive.Content
         ref={ref}
+        // Vendored edit: as in `dialog.tsx`, it says it is modal.
+        aria-modal="true"
         className={cn(sheetVariants({ side }), className)}
         {...props}
       >

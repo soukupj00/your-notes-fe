@@ -1,4 +1,5 @@
 import { comboFromEvent, hasCommandModifier, typesAltGrCharacter } from './key-combo.ts';
+import { modalIsOpen } from './modal.ts';
 
 /** Where a bare key is typing, not a command. */
 export const TYPES_ITS_KEYS =
@@ -14,8 +15,8 @@ const OWNS_ITS_KEYS = '[role="dialog"], [role="alertdialog"], [role="menu"], [ro
 export function isAppShortcut(event: KeyboardEvent, combo: string | null): boolean {
   if (combo === null || event.repeat || event.defaultPrevented) return false;
   if (comboFromEvent(event) !== combo || typesAltGrCharacter(event)) return false;
-  // A modal elsewhere (the launch Welcome) holds the app inert even when focus is on body.
-  if (document.querySelector('[aria-modal="true"]')) return false;
+  // A modal holds the app inert even when focus is on body.
+  if (modalIsOpen()) return false;
   if (!(event.target instanceof Element)) return true;
   if (event.target.closest(OWNS_ITS_KEYS)) return false;
   return hasCommandModifier(combo) || !event.target.closest(TYPES_ITS_KEYS);

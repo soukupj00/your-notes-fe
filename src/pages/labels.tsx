@@ -2,7 +2,6 @@ import { ArrowDownUp, Combine, Palette, Plus } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { NoteColorPicker } from '@/components/color-picker/NoteColorPicker.tsx';
 import { PageHeading } from '@/components/PageHeading.tsx';
 import { Button } from '@/components/ui/button.tsx';
@@ -26,6 +25,7 @@ import { useTags } from '@/hooks/data/useTags.ts';
 import { around, useFocusAfterLeave } from '@/hooks/useFocusAfterLeave.ts';
 import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
+import { actionToast } from '@/lib/action-toast.ts';
 import { isComposing } from '@/lib/ime.ts';
 import type { ArrangeKind } from '@/lib/label-order.ts';
 import { moveById } from '@/lib/move-by-id.ts';
@@ -78,7 +78,7 @@ function ArrangeLabelsMenu() {
 
   const arrange = async (kind: ArrangeKind) => {
     const undo = await arrangeTags(kind);
-    toast(t(`labels.arrange.done_${kind}`), {
+    actionToast(t(`labels.arrange.done_${kind}`), {
       action: { label: t('notes.undo'), onClick: () => void undo() },
     });
   };

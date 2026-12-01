@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Note } from '@/models.ts';
 import { clearStore, renderWithStore as render, testStore } from '@/test/store.tsx';
@@ -59,11 +60,25 @@ async function undoLastToast() {
   await opts.action.onClick();
 }
 
+/** Hosted as the feed hosts it: closing unmounts the dialog, which a held Undo toast waits for. */
+function renderDialog(props: { noteId: string; isNew?: boolean }) {
+  const onClose = vi.fn();
+  function Host() {
+    const [open, setOpen] = useState(true);
+    const close = () => {
+      onClose();
+      setOpen(false);
+    };
+    return open ? <NoteEditorDialog {...props} onClose={close} /> : null;
+  }
+  render(<Host />);
+  return onClose;
+}
+
 async function openStored(overrides: Partial<Note> = {}) {
   const note = makeNote(overrides);
   await testStore.notes.add(note);
-  const onClose = vi.fn();
-  render(<NoteEditorDialog noteId={note.id} onClose={onClose} />);
+  const onClose = renderDialog({ noteId: note.id });
   await screen.findByDisplayValue(note.body as string);
   return { note, onClose };
 }
@@ -81,7 +96,9 @@ describe('NoteEditorDialog lifecycle', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect((await testStore.notes.get(note.id))?.state).toBe('archived');
-    expect(toastMock).toHaveBeenCalledWith('notes.archived', expect.anything());
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith('notes.archived', expect.anything())
+    );
 
     await undoLastToast();
     await waitFor(async () => expect((await testStore.notes.get(note.id))?.state).toBe('active'));
@@ -98,7 +115,9 @@ describe('NoteEditorDialog lifecycle', () => {
       state: 'trashed',
       body: 'Body more',
     });
-    expect(toastMock).toHaveBeenCalledWith('notes.movedToTrash', expect.anything());
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith('notes.movedToTrash', expect.anything())
+    );
   });
 
   it('moves the note once however fast the button is pressed again', async () => {
@@ -108,13 +127,12 @@ describe('NoteEditorDialog lifecycle', () => {
     await userEvent.dblClick(archive);
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(toastMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(toastMock).toHaveBeenCalledTimes(1));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('discards a new, empty draft like a close, with nothing to undo', async () => {
-    const onClose = vi.fn();
-    render(<NoteEditorDialog noteId={crypto.randomUUID()} isNew onClose={onClose} />);
+    const onClose = renderDialog({ noteId: crypto.randomUUID(), isNew: true });
 
     await userEvent.click(screen.getByRole('button', { name: 'notes.moveToTrash' }));
 
@@ -157,7 +175,9 @@ describe('NoteEditorDialog lifecycle', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect((await testStore.notes.get(note.id))?.state).toBe('active');
-    expect(toastMock).toHaveBeenCalledWith('notes.restored', expect.anything());
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith('notes.restored', expect.anything())
+    );
   });
 });
 
@@ -201,7 +221,7 @@ describe('a trashed note', () => {
 
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       expect(await testStore.notes.get(note.id)).toMatchObject({ state, trashedAt: undefined });
-      expect(toastMock).toHaveBeenCalledWith(toast, expect.anything());
+      await waitFor(() => expect(toastMock).toHaveBeenCalledWith(toast, expect.anything()));
 
       await undoLastToast();
       await waitFor(async () =>

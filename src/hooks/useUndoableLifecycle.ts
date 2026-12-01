@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { type LifecycleSnapshot, useNoteActions } from '@/hooks/data/useNoteActions.ts';
+import { actionToast } from '@/lib/action-toast.ts';
 
 /** The lifecycle moves a person makes on a Card or an open Note, each toasting its own undo. */
 export function useUndoableLifecycle() {
@@ -16,7 +16,7 @@ export function useUndoableLifecycle() {
       async (id: string) => {
         const before = await run(id);
         if (!before) return;
-        toast(message, {
+        actionToast(message, {
           action: { label: t('notes.undo'), onClick: () => revertLifecycle(id, before) },
         });
       };
