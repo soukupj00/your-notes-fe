@@ -276,6 +276,41 @@ describe('settings page', () => {
     expect(localStorage.getItem('vite-ui-theme')).toBe('light');
   });
 
+  it('focuses the row a subpage was opened from on the way back', async () => {
+    const router = renderAt('/settings');
+    const row = await screen.findByRole('link', { name: /settings\.pages\.general/ });
+
+    await userEvent.click(row);
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'settings.pages.general' })
+      ).toHaveFocus()
+    );
+    await userEvent.click(
+      within(screen.getByRole('main')).getByRole('link', { name: 'nav.settings' })
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /settings\.pages\.general/ })).toHaveFocus()
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: /settings\.pages\.toolbar/ }));
+    await screen.findByRole('heading', { level: 1, name: 'settings.pages.toolbar' });
+    router.history.back();
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /settings\.pages\.toolbar/ })).toHaveFocus()
+    );
+  });
+
+  it('focuses the heading when Settings is entered from elsewhere', async () => {
+    const router = renderAt('/');
+    await screen.findByRole('heading', { level: 1, name: 'nav.notes' });
+
+    await router.navigate({ to: '/settings' });
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'nav.settings' })).toHaveFocus()
+    );
+  });
+
   it('leaves the Account page for Settings when no account is signed in', async () => {
     const router = renderAt('/settings/account');
 
