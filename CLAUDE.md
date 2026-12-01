@@ -187,9 +187,11 @@ The root's `scroll-padding-top` does the same under the sticky navbar from its m
 The stored `<label>` wraps only the box, so `NoteBody` names each box by its item's words as it renders (`nameChecklistBoxes`).
 
 **A11y.**
-Every view renders an `<h1 tabIndex={-1}>` and focuses it on mount (`useFocusOnMount`), so a navigation moves focus to the destination heading.
+Every view renders an `<h1 tabIndex={-1}>` and focuses it when a navigation mounts the view (`useFocusAfterNavigation`), so a navigation moves focus to the destination heading.
 In the feed views that heading is `sr-only`.
 Its text also titles the document, "Archive - YourNotes" (`useDocumentTitle`); the Feed is "YourNotes" alone.
+A cold start focuses nothing, so the first Tab reaches the skip link; a redirect before any view has shown is still the cold start (`lib/navigation-journey.ts`, which the root route starts).
+Back to the Settings home focuses the link that opened the page the user left, a row or the account card, instead of the heading.
 The Feed's status region (`useFeedAnnouncement`) speaks only after the user searches, filters or sorts, once the change settles; never on mount, a sync, a move to another view, or under an open Note.
 A Card is an `article` named once, by its title, else its first line, else its first attachment's kind (`untitledCardName`), and every control on it adds that name after its own label (`labelledWith`), so twenty Cards do not offer twenty buttons named "Archive".
 A tooltip does not describe its trigger (`TooltipTrigger`): each one repeats its control's name, or on the pin the next act, which `aria-pressed` already says; a tooltip that says more needs the trigger's own `aria-describedby`.

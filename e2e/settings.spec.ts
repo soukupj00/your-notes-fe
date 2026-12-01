@@ -23,6 +23,30 @@ test('a Settings row opens its page, and Back returns to the Settings home', asy
 
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeAttached();
+  await expect(page.getByRole('link', { name: /Editor toolbar/ })).toBeFocused();
+});
+
+test('the browser Back to the Settings home lands on the row it left from', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('link', { name: /^General/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeFocused();
+
+  await page.goBack();
+
+  await expect(page.getByRole('link', { name: /^General/ })).toBeFocused();
+});
+
+test('the gear lands on the Settings heading, not a row visited before', async ({ page }) => {
+  const gear = page.getByRole('link', { name: 'Settings' });
+  await page.goto('/');
+  await gear.click();
+  await page.getByRole('link', { name: /^General/ }).click();
+  await page.goBack();
+  await expect(page.getByRole('link', { name: /^General/ })).toBeFocused();
+  await page.goBack();
+  await gear.click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused();
 });
 
 for (const [lang, path, title] of [
@@ -45,7 +69,7 @@ test('Back on a subpage opened cold goes up to the Settings home', async ({ page
   await goBackToSettings(page, isMobile);
 
   await expect(page).toHaveURL(/\/settings$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeAttached();
+  await expect(page.getByRole('link', { name: /Editor toolbar/ })).toBeFocused();
 });
 
 // The open group is in the URL, so the phone's app-bar Back and a browser's Back both close it.
@@ -112,4 +136,16 @@ test('signing out on the Account page lands on the Settings home', async ({ page
 
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByText('Notes stay on this Device')).toBeVisible();
+});
+
+test('Back from the Account page lands on the account card', async ({ page, isMobile }) => {
+  await signedInServer(page);
+  await page.goto('/settings');
+  const card = page.locator('#main-content a[href="/settings/account"]');
+  await card.click();
+  await expect(page.getByRole('button', { name: 'Add a Device' })).toBeVisible();
+
+  await goBackToSettings(page, isMobile);
+
+  await expect(card).toBeFocused();
 });

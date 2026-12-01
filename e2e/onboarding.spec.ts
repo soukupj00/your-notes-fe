@@ -63,7 +63,9 @@ test.describe('the Welcome', () => {
     await welcome(page).getByRole('button', { name: 'Got it' }).click();
     await expectAppBack(page);
     await expect(page.getByText('No notes yet')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    // Back where a cold start leaves it, at the top.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 
     await page.reload();
     await expect(page.getByText('No notes yet')).toBeVisible();

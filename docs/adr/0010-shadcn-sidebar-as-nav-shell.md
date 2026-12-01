@@ -126,7 +126,7 @@ Back still navigates; a history entry that lets Back close only the drawer was c
 
 Dismissing without navigating (Esc, the overlay, the X) now hands focus back to what held it when the drawer opened, the trigger for a keyboard user.
 Radix returns focus only to a `Dialog.Trigger`, and the hamburger is a plain button outside the `Sheet`, so the drawer records the opener itself and restores it on close.
-A close that a navigation caused restores nothing, so the destination heading keeps the focus `useFocusOnMount` gives it.
+A close that a navigation caused restores nothing, so the destination heading keeps the focus `useFocusAfterNavigation` gives it.
 
 ## Amended 2026-11-28: the content is the `main`
 

@@ -194,7 +194,7 @@ const Sidebar = React.forwardRef<
             style={{ '--sidebar-width': SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
             side={side}
             // ADR 0010: Radix returns focus only to a `Dialog.Trigger`, which the drawer lacks;
-            // after a navigation, the heading `useFocusOnMount` focuses wins.
+            // after a navigation, the heading `useFocusAfterNavigation` focuses wins.
             onOpenAutoFocus={() => {
               focusedBeforeOpen.current = document.activeElement;
             }}

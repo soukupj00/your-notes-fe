@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeading } from '@/components/PageHeading.tsx';
 
@@ -20,9 +20,15 @@ export function SettingsFrame({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const frameRef = useRef<HTMLDivElement>(null);
+  // Back from a subpage lands on the link that opened it, not above every row.
+  const linkTo = (path: string) =>
+    [...(frameRef.current?.querySelectorAll('a') ?? [])].find(
+      (link) => link.getAttribute('href') === path
+    );
 
   return (
-    <div className="mx-auto max-w-2xl" data-settled={settled || undefined}>
+    <div ref={frameRef} className="mx-auto max-w-2xl" data-settled={settled || undefined}>
       {/* Below `sm:` the app bar's Back arrow does this. */}
       {!home && (
         <Link
@@ -33,7 +39,7 @@ export function SettingsFrame({
           {t('nav.settings')}
         </Link>
       )}
-      <PageHeading>{t(titleKey)}</PageHeading>
+      <PageHeading returnTarget={home ? linkTo : undefined}>{t(titleKey)}</PageHeading>
       {children}
     </div>
   );

@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog.tsx';
 import { Spinner } from '@/components/ui/Spinner.tsx';
 import type { NoteFeedScope } from '@/hooks/data/useNoteFeed.ts';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
-import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
+import { useFocusAfterNavigation } from '@/hooks/useFocusAfterNavigation.ts';
 import { hardwareKeySeen, useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useOpenNote } from '@/hooks/useOpenNote.ts';
 import { useShortcuts } from '@/hooks/useShortcuts.ts';
@@ -41,7 +41,7 @@ export function NotesView({
   showCapture?: boolean;
 }) {
   const { t } = useTranslation();
-  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const headingRef = useFocusAfterNavigation<HTMLHeadingElement>();
   // The Feed is the app's home, so it carries the app's name alone.
   useDocumentTitle(scope.state === 'active' && !scope.tagId ? undefined : title);
   const { openNoteId, opened, openNote, closeNote, dismissMissingNote } = useOpenNote();

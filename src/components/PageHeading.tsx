@@ -1,13 +1,19 @@
 import { useDocumentTitle } from '@/hooks/useDocumentTitle.ts';
-import { useFocusOnMount } from '@/hooks/useFocusOnMount.ts';
+import { useFocusAfterNavigation } from '@/hooks/useFocusAfterNavigation.ts';
 
 /**
  * A page's `h1`, its focus target on arrival and its document title. Below `sm:` the topbar carries
  * the title, but the heading stays in the DOM: a title in the bar would move focus above
  * `#main-content` and strand the skip link.
  */
-export function PageHeading({ children }: { children: string }) {
-  const ref = useFocusOnMount<HTMLHeadingElement>();
+export function PageHeading({
+  children,
+  returnTarget,
+}: {
+  children: string;
+  returnTarget?: (from: string) => HTMLElement | undefined;
+}) {
+  const ref = useFocusAfterNavigation<HTMLHeadingElement>(returnTarget);
   useDocumentTitle(children);
   return (
     <h1

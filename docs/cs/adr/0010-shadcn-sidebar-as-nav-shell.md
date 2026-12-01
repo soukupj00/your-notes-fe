@@ -140,7 +140,7 @@ Zpět dál naviguje; záznam v historii, díky němuž by Zpět zavřelo jen zá
 
 Zavření bez navigace (Esc, pozadí, křížek) teď vrací fokus tam, kde byl při otevření zásuvky, u uživatele klávesnice na spouštěcí prvek.
 Radix vrací fokus jen na `Dialog.Trigger` a hamburger je obyčejné tlačítko mimo `Sheet`, takže si zásuvka otevírající prvek zapamatuje sama a při zavření ho obnoví.
-Zavření způsobené navigací nic neobnovuje, takže nadpis cíle si ponechá fokus, který mu dá `useFocusOnMount`.
+Zavření způsobené navigací nic neobnovuje, takže nadpis cíle si ponechá fokus, který mu dá `useFocusAfterNavigation`.
 
 ## Doplněno 2026-11-28: obsah je `main`
 
