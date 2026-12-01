@@ -30,9 +30,10 @@ async function expectStep(page: Page, step: number) {
   await expect(popover(page)).toContainText(`Step ${step} of ${STEP_TITLES.length}`);
   await expect(popover(page).getByRole('heading')).toHaveText(STEP_TITLES[step - 1]);
   const body = await popover(page).locator('h2 + p').innerText();
-  await expect(
-    page.getByRole('dialog', { name: STEP_TITLES[step - 1] })
-  ).toHaveAccessibleDescription(body);
+  const dialog = page.getByRole('dialog', { name: STEP_TITLES[step - 1] });
+  await expect(dialog).toHaveAccessibleDescription(body);
+  // The rest of the page is inert, so a toast with a button waits for the Tour.
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
   await expect(page).toHaveURL(/\/settings$/);
 }
 

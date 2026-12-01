@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
+import { actionToast } from '@/lib/action-toast.ts';
 import { appUpdate } from '@/lib/appUpdate.ts';
 import { registerAppServiceWorker } from '@/lib/registerServiceWorker.ts';
 
@@ -25,7 +25,7 @@ export function PwaUpdatePrompt() {
       onNeedRefresh: () => {
         appUpdate.reloadOnTakeover();
         const translate = translateRef.current;
-        toast(translate('pwa.update.available'), {
+        actionToast(translate('pwa.update.available'), {
           id: 'pwa-update-available',
           duration: Number.POSITIVE_INFINITY,
           action: {

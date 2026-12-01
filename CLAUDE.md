@@ -338,6 +338,8 @@ Red → green → refactor, applied per layer ([ADR 0003](./docs/adr/0003-testin
 - **An effect that awaits:** `useAsyncEffect(effect, deps)` owns the cancel flag; the effect writes state only while `alive()` is true.
 - **A user-started call that toasts its outcome:** `useAction()` gives `busy` and `run(act, { success, failure })`; the button takes `aria-disabled={busy}` (A11y above).
 - **A lifecycle move (pin, archive, trash, restore):** `useUndoableLifecycle()`, which toasts its undo; the Card and the open Note both go through it.
+- **A toast with a button (an Undo, Show conflicts, Reload):** `actionToast` (`lib/action-toast.ts`), which holds it until no modal is open, because under one its button can be neither pressed nor reached; a toast without a button is plain `toast`.
+  A modal is whatever carries `aria-modal="true"` (`lib/modal.ts`): `ui/dialog.tsx` and `ui/sheet.tsx` set it on every modal, the Welcome and the Tour's popover on their own.
 - **Tailwind v4:** CSS-based config in `globals.css`, no `tailwind.config.js`.
   `cn` (`lib/utils.ts`) is told the app's own type sizes, shadows and radii, so a new `--text-*`, `--shadow-*` or `--radius-*` token joins its list there; `utils.test.ts` fails until it does.
 - **Browser support:** anything a feature depends on must be Baseline Widely available.

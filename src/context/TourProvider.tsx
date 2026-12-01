@@ -102,6 +102,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
         // Driver names its dialog by its own title and description, which hold placeholders.
         popover.wrapper.setAttribute('aria-labelledby', TOUR_TITLE_ID);
         popover.wrapper.setAttribute('aria-describedby', TOUR_BODY_ID);
+        // Everything else is inert while the Tour runs; driver never says so.
+        popover.wrapper.setAttribute('aria-modal', 'true');
         // Driver focuses the box's first button, Skip, as this returns, and the move above blurs
         // the pressed one; a Back gone on step 1 hands its focus to Next.
         const pressed = pressedRef.current;

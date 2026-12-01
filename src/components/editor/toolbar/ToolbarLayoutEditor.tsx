@@ -1,13 +1,13 @@
 import { ChevronLeft, Group, Ungroup } from 'lucide-react';
 import { type ComponentType, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import { icons } from '@/components/icons';
 import { Button } from '@/components/ui/button.tsx';
 import { SortableList, SortableRow } from '@/components/ui/SortableList.tsx';
 import { Switch } from '@/components/ui/switch.tsx';
 import { Toggle } from '@/components/ui/toggle.tsx';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
+import { actionToast } from '@/lib/action-toast.ts';
 import { moveById } from '@/lib/move-by-id.ts';
 import { COMPACT_FOLD_SLOTS, foldIndex } from './foldMarker';
 import { moveMember, setMemberOn, updateFamily } from './layoutEdits';
@@ -86,13 +86,16 @@ export function ToolbarLayoutEditor({
   const reset = (preset: ToolbarPresetId) => {
     const before = preferences.toolbar[widthClass];
     void write(toolbarPreset(preset, widthClass));
-    toast(t('settings.toolbar.reset.done', { preset: t(`settings.toolbar.preset.${preset}`) }), {
-      action: {
-        label: t('notes.undo'),
-        onClick: () =>
-          void setPreference('toolbar', (stored) => ({ ...stored, [widthClass]: before })),
-      },
-    });
+    actionToast(
+      t('settings.toolbar.reset.done', { preset: t(`settings.toolbar.preset.${preset}`) }),
+      {
+        action: {
+          label: t('notes.undo'),
+          onClick: () =>
+            void setPreference('toolbar', (stored) => ({ ...stored, [widthClass]: before })),
+        },
+      }
+    );
   };
 
   const familyName = (id: string) => {
