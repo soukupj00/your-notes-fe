@@ -23,6 +23,7 @@ import { EditorToolbar } from '@/components/editor/toolbar/EditorToolbar.tsx';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
 import { useSync } from '@/context/SyncProvider.tsx';
 import { useAttachmentActions } from '@/hooks/data/useAttachmentActions.ts';
+import { useIsMobile } from '@/hooks/use-mobile.tsx';
 import { useLatest } from '@/hooks/useLatest.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
 import { useShortcuts } from '@/hooks/useShortcuts.ts';
@@ -79,6 +80,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 ) {
   const { t, i18n } = useTranslation();
   const { preferences } = usePreferences();
+  const isMobile = useIsMobile();
+  const toolbarPinned = Boolean(stickyToolbarOnMobile) && isMobile;
   const reducedMotion = useReducedMotion();
   // Math node onClick handlers need the live editor, which does not exist yet when
   // the extensions array is built; a ref lets those closures reach it at click time.
@@ -274,13 +277,10 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         className={cn('relative flex flex-col rounded-xl border p-4', className)}
         onMouseDown={editable ? focusOnEmptyClick : undefined}
       >
-        {/* First in the DOM; with `stickyOnMobile` it is ordered under the note bar. */}
-        {editable && (
-          <EditorToolbar
-            editor={editor}
-            layouts={preferences.toolbar}
-            stickyOnMobile={stickyToolbarOnMobile}
-          />
+        {/* One key at both places, so crossing the breakpoint moves the bar instead of remounting
+            it and closing whatever it has open. */}
+        {editable && !toolbarPinned && (
+          <EditorToolbar key="toolbar" editor={editor} layouts={preferences.toolbar} />
         )}
 
         <EditorContent
@@ -296,6 +296,17 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             where a link points. */}
         {editable && <LinkBubbleMenu editor={editor} t={t} />}
         {editable && <TextPromptHost editor={editor} t={t} />}
+
+        {/* Pinned to the bottom edge, so last in the DOM too: Tab and a screen reader meet it
+            where it is drawn. */}
+        {editable && toolbarPinned && (
+          <EditorToolbar
+            key="toolbar"
+            editor={editor}
+            layouts={preferences.toolbar}
+            stickyOnMobile
+          />
+        )}
       </div>
 
       <ExcalidrawDialogHost

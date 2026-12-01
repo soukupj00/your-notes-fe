@@ -70,7 +70,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             // indicator and the keyboard itself. `--keyboard-inset` is 0 wherever the
             // layout viewport already shrank (`useKeyboardInset`), as on Android.
             stickyOnMobile &&
-              'sticky bottom-0 z-10 order-last bg-note-surface pt-1.5 pb-[calc(0.5rem+var(--safe-bottom)+var(--keyboard-inset))] sm:static sm:order-none sm:py-0',
+              'sticky bottom-0 z-10 bg-note-surface pt-1.5 pb-[calc(0.5rem+var(--safe-bottom)+var(--keyboard-inset))]',
             className
           )}
         >

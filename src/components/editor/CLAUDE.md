@@ -34,6 +34,7 @@ The "Editor content syncing" tests are the guard.
 
 On mobile the note bar (labels, colour, pin, reminder) is handed in as `footer` instead of being rendered after the `Editor`, because a sticky element cannot leave its parent's box.
 The note bar is in the flow, not pinned: the format toolbar is the only fixed chrome, since a second permanent strip costs the vertical space a phone has least of.
+Where the sheet pins the toolbar to the bottom edge, the `Editor` renders it last rather than first, so Tab and a screen reader meet body, note bar and toolbar in the order the screen draws them; CSS `order` would move only the pixels.
 
 ### `ActionButton`
 

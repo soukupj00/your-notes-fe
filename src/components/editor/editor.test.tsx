@@ -297,3 +297,58 @@ describe('Editor in editable mode', () => {
     expect(queryByRole('button', { name: leaf })).not.toBeInTheDocument();
   });
 });
+
+// Where the sheet pins the bar to the bottom edge, it is also last in the DOM, so Tab and a
+// screen reader's swipe meet it where it is drawn.
+describe('Editor toolbar reading order', () => {
+  it.each([
+    ['a phone sheet', 390, true, ['body', 'footer', 'toolbar']],
+    ['a phone without the pinned bar', 390, false, ['toolbar', 'body', 'footer']],
+    ['a wide window', 1024, true, ['toolbar', 'body', 'footer']],
+  ])('on %s', async (_case, width, sticky, expected) => {
+    setViewport(width);
+    const { findByTestId, container } = render(
+      <TooltipProvider>
+        <Editor
+          editable
+          content="<p>hi</p>"
+          getNoteId={vi.fn()}
+          stickyToolbarOnMobile={sticky}
+          footer={<div data-testid="footer" />}
+        />
+      </TooltipProvider>
+    );
+
+    const parts = {
+      toolbar: await findByTestId('editor-toolbar'),
+      body: container.querySelector('.tiptap') as Element,
+      footer: await findByTestId('footer'),
+    };
+    const inDomOrder = Object.entries(parts)
+      .sort(([, a], [, b]) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+      )
+      .map(([name]) => name);
+    expect(inDomOrder).toEqual(expected);
+  });
+
+  // A remount would close whatever the bar has open, a Link being typed among them.
+  it('moves the same bar across the breakpoint rather than remounting it', async () => {
+    setViewport(1024);
+    const getNoteId = vi.fn();
+    // A new element each time: the same one would let React skip the render.
+    const ui = () => (
+      <TooltipProvider>
+        <Editor editable content="<p>hi</p>" getNoteId={getNoteId} stickyToolbarOnMobile />
+      </TooltipProvider>
+    );
+    const { findByTestId, rerender, getByTestId } = render(ui());
+    const wide = await findByTestId('editor-toolbar');
+
+    setViewport(390);
+    rerender(ui());
+
+    expect(getByTestId('editor-toolbar')).toBe(wide);
+    expect(wide).toHaveClass('sticky');
+  });
+});
