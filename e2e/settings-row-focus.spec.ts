@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { signedInServer, skipTour } from './helpers.ts';
+import { signedInServer, skipTour, wordsWhileFading } from './helpers.ts';
 
 /**
  * A Device removed by keyboard hands focus to the next row's Remove, else the previous one's,
@@ -85,4 +85,13 @@ test('Escape on the Remove dialog hands focus back to its Remove', async ({ page
 
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(remove).toBeFocused();
+});
+
+test('the Remove dialog keeps naming its Device while it fades out', async ({ page }) => {
+  await serverWithDevices(page, ['Laptop'], 0);
+  await page.goto('/settings/account');
+  await page.getByRole('button', { name: 'Remove Laptop' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  expect(await wordsWhileFading(page)).toMatchObject({ state: 'closed', title: 'Remove Laptop?' });
 });

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -47,13 +47,20 @@ export function ConfirmDialog({
   children,
   onCloseAutoFocus,
 }: ConfirmDialogProps) {
+  // Held while it fades out: callers clear what the dialog was about as it closes.
+  const [words, setWords] = useState({ title, description });
+  if (open && (words.title !== title || words.description !== description)) {
+    setWords({ title, description });
+  }
+  const shown = open ? { title, description } : words;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent className="sm:max-w-sm" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{shown.title}</DialogTitle>
+          <DialogDescription>{shown.description}</DialogDescription>
         </DialogHeader>
         {body}
         <DialogFooter>
