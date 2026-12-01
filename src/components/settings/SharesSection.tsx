@@ -60,9 +60,9 @@ export function SharesSection() {
               className="min-h-11"
               data-row-action
               aria-disabled={busy}
-              onClick={(event) => {
-                leave(event.currentTarget);
-                void stop(row);
+              onClick={async (event) => {
+                const stay = leave(event.currentTarget);
+                if (!(await stop(row))) stay();
               }}
               aria-label={t('share.stopNamed', { name })}
             >

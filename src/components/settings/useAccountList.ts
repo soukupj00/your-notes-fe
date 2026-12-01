@@ -11,6 +11,7 @@ const ALWAYS = () => true;
 /**
  * A list the server keeps for this Account, read once per signed-in session, so another Device's
  * change shows up on the next visit. `null` reads nothing; a failed read toasts and keeps the list.
+ * `reload` answers what it read, or nothing when the read failed.
  */
 export function useAccountList<T>(read: ((service: AccountService) => Promise<T[]>) | null) {
   const { t } = useTranslation();
@@ -25,6 +26,7 @@ export function useAccountList<T>(read: ((service: AccountService) => Promise<T[
       try {
         const found = await current(service);
         if (alive()) setItems(found);
+        return found;
       } catch {
         if (alive()) toast.error(t('account.errors.unknown'));
       }
@@ -35,8 +37,8 @@ export function useAccountList<T>(read: ((service: AccountService) => Promise<T[
   const accountId = session?.accountId;
   const reads = read !== null;
   useAsyncEffect(
-    (alive) => {
-      if (accountId && reads) return load(alive);
+    async (alive) => {
+      if (accountId && reads) await load(alive);
     },
     [accountId, reads, load]
   );

@@ -22,20 +22,21 @@ export function DevicesSection() {
   const [removing, setRemoving] = useState<Device | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const addDevice = useRef<HTMLButtonElement>(null);
-  const { section, leave, onCloseAutoFocus } = useFocusAfterRowLeaves(addDevice);
+  const { section, leave } = useFocusAfterRowLeaves(addDevice);
   const { busy, run } = useAction();
 
   if (!session || !service) return null;
 
   // The reload is part of the act, so `busy` holds the row until it is gone, not just until the
   // server answers; it runs after a failure too, since a 404 means another Device removed it.
-  const remove = (device: Device) =>
+  const remove = (device: Device, stay: () => void) =>
     run(
       async () => {
         try {
           await service.revokeDevice(device.id);
         } finally {
-          await reload();
+          const listed = await reload();
+          if (!listed || listed.some((d) => d.id === device.id)) stay();
         }
       },
       { success: 'account.devices.removed' }
@@ -85,14 +86,13 @@ export function DevicesSection() {
         confirmLabel={t('account.devices.remove')}
         cancelLabel={t('account.cancel')}
         onConfirm={() => {
-          if (!removing) return;
-          if (opener.current) leave(opener.current);
-          void remove(removing);
+          if (!removing || !opener.current) return;
+          void remove(removing, leave(opener.current));
         }}
         onCloseAutoFocus={(event) => {
-          // One dialog serves every row, so it has no trigger for Radix to hand focus back to.
-          onCloseAutoFocus(event);
-          if (event.defaultPrevented || !opener.current?.isConnected) return;
+          // One dialog serves every row, so it has no trigger for Radix to hand focus back to;
+          // a row gone meanwhile has handed focus on already.
+          if (!opener.current?.isConnected) return;
           event.preventDefault();
           opener.current.focus();
         }}

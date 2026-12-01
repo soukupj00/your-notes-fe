@@ -23,6 +23,7 @@ import { IconTooltip } from '@/components/ui/tooltip.tsx';
 import { useTagActions } from '@/hooks/data/useTagActions.ts';
 import { useTagNoteCounts } from '@/hooks/data/useTagNoteCounts.ts';
 import { useTags } from '@/hooks/data/useTags.ts';
+import { around, useFocusAfterLeave } from '@/hooks/useFocusAfterLeave.ts';
 import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
 import { isComposing } from '@/lib/ime.ts';
@@ -282,39 +283,30 @@ function LabelRow({ tag, tags, noteCount, justCreated, onLeave }: LabelRowProps)
 }
 
 /**
- * Focus goes to the row after a label that leaves while it holds focus, else the row before, else
- * the new-label field, or the heading where that would raise a software keyboard; without this
- * Chrome drops focus to `body` with the row.
+ * A label that leaves hands focus to the next row's drag handle, else the previous one's, else the
+ * new-label field, or the heading where that would raise a software keyboard.
  */
-function useFocusAfterLeave(liveTags: Tag[]) {
+function useFocusAfterLabelLeaves() {
   const keyboard = useKeyboardAffordances();
   const newLabelField = useRef<HTMLInputElement>(null);
-  const leaving = useRef<{ id: string; neighbours: string[] } | null>(null);
+  const handOn = useFocusAfterLeave();
 
   const rememberLeaving = (tags: Tag[], id: string) => {
-    const at = tags.findIndex((tag) => tag.id === id);
-    const neighbours = [tags[at + 1], tags[at - 1]].flatMap((tag) => (tag ? [tag.id] : []));
-    const left = { id, neighbours };
-    leaving.current = left;
-    return () => {
-      if (leaving.current === left) leaving.current = null;
-    };
-  };
-
-  useEffect(() => {
-    const left = leaving.current;
-    if (!left || liveTags.some((tag) => tag.id === left.id)) return;
-    leaving.current = null;
-    if (document.activeElement && document.activeElement !== document.body) return;
-    const neighbour = left.neighbours.find((id) => liveTags.some((tag) => tag.id === id));
-    const handle = neighbour
-      ? document.querySelector<HTMLElement>(
-          `[data-label-id="${CSS.escape(neighbour)}"] [data-slot="sortable-handle"]`
+    const row = document.querySelector(`[data-label-id="${CSS.escape(id)}"]`);
+    if (!row) return () => {};
+    const neighbours = around(
+      tags,
+      tags.findIndex((tag) => tag.id === id)
+    );
+    return handOn(row, () => [
+      ...neighbours.map((tag) =>
+        document.querySelector<HTMLElement>(
+          `[data-label-id="${CSS.escape(tag.id)}"] [data-slot="sortable-handle"]`
         )
-      : null;
-    const fallback = keyboard ? newLabelField.current : document.querySelector<HTMLElement>('h1');
-    (handle ?? fallback)?.focus();
-  }, [liveTags, keyboard]);
+      ),
+      keyboard ? newLabelField.current : document.querySelector<HTMLElement>('h1'),
+    ]);
+  };
 
   return { newLabelField, rememberLeaving };
 }
@@ -340,7 +332,7 @@ export default function LabelsPage() {
 
   useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
-  const { newLabelField, rememberLeaving } = useFocusAfterLeave(liveTags);
+  const { newLabelField, rememberLeaving } = useFocusAfterLabelLeaves();
 
   const highlight = (tag: Tag) => {
     setJustCreated(tag.id);
