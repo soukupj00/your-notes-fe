@@ -4,7 +4,7 @@ import { signedInServer, skipTour } from './helpers.ts';
 /**
  * A Device removed by keyboard hands focus to the next row's Remove, else the previous one's,
  * else Add a Device. A fast server takes the row while the confirm dialog is still fading out, a
- * slow one after it has gone; both used to leave focus on `body`.
+ * slow one after it has gone; both used to leave focus on `body`, as a dismissed dialog did.
  */
 
 const AT = '2026-01-01T00:00:00.000Z';
@@ -72,3 +72,17 @@ for (const [server, answerAfterMs] of [
     await expect(page.getByRole('button', { name: 'Add a Device' })).toBeFocused();
   });
 }
+
+test('Escape on the Remove dialog hands focus back to its Remove', async ({ page }) => {
+  await serverWithDevices(page, ['Laptop'], 0);
+  await page.goto('/settings/account');
+  const remove = page.getByRole('button', { name: 'Remove Laptop' });
+
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(remove).toBeFocused();
+});

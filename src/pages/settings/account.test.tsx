@@ -284,6 +284,21 @@ describe('focus after a row leaves', () => {
     );
   });
 
+  it.each([
+    ['Cancel', () => userEvent.click(screen.getByRole('button', { name: 'account.cancel' }))],
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+  ])('%s on the Remove dialog hands focus back to its Remove', async (_name, dismiss) => {
+    mount(await serverWith({ devices: ['Phone', 'Tablet'] }));
+
+    await pressByKeyboard('account.devices.removeNamed Tablet');
+    await screen.findByRole('dialog');
+    await dismiss();
+
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName('account.devices.removeNamed Tablet')
+    );
+  });
+
   it('leaves focus alone when the user has moved it before the row goes', async () => {
     let finish = () => {};
     mount(
