@@ -1,7 +1,8 @@
 import type { Editor } from '@tiptap/core';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { icons } from '@/components/icons';
+import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useLatest } from '@/hooks/useLatest.ts';
 import { AttachmentError, appMadeName, fileExtension } from '@/lib/attachments.ts';
 import { formatElapsed } from '@/lib/format.ts';
@@ -43,7 +44,38 @@ export function AudioRecorderHost({ editor, getDeps }: AudioRecorderHostProps) {
     return () => capture.setRecording(false);
   }, [capture, recording]);
 
+  // Every take starts from a press, so focus follows it to Stop, which also tells a screen
+  // reader the take began; Cancel hands it back.
+  const stopRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!recording) return;
+    openerRef.current = document.activeElement;
+    stopRef.current?.focus();
+  }, [recording]);
+
+  // The text by its own command, which restores its caret where a DOM focus would not.
+  const returnFocus = () => {
+    const opener = openerRef.current;
+    const outsideText =
+      opener instanceof HTMLElement &&
+      opener !== document.body &&
+      opener.isConnected &&
+      !editor.view.dom.contains(opener);
+    if (outsideText) opener.focus();
+    else editor.commands.focus();
+  };
+
+  const onCancel = () => {
+    returnFocus();
+    rec.cancel();
+  };
+
+  const keyboard = useKeyboardAffordances();
   const onStop = async () => {
+    // Without a keyboard the text would raise the software one over the new clip.
+    if (keyboard) editor.commands.focus();
+    else returnFocus();
     const out = await rec.stop();
     if (!out) return;
     const d = deps();
@@ -76,12 +108,13 @@ export function AudioRecorderHost({ editor, getDeps }: AudioRecorderHostProps) {
       <div className="flex items-center justify-end gap-2">
         <button
           type="button"
-          onClick={() => rec.cancel()}
+          onClick={onCancel}
           className="touch-target rounded-md px-2 py-1 text-muted-foreground text-xs hover:bg-muted"
         >
           {t('editor.audio.cancel')}
         </button>
         <button
+          ref={stopRef}
           type="button"
           onClick={() => void onStop()}
           className="touch-target flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-primary-foreground text-xs transition-colors hover:bg-primary/90"

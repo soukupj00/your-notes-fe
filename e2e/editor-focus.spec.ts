@@ -153,6 +153,42 @@ test.describe('keys', () => {
     await expect(toolbar.getByRole('button', { name: 'Redo' })).toBeFocused();
   });
 
+  // Playwright, not Vitest: the modal menu's focus trap and its delayed close decide where
+  // focus goes, and jsdom records nothing.
+  test('a take started from the toolbar by keyboard moves focus to Stop and back', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['microphone']);
+    // Compact, where the default bar keeps Record in the media menu.
+    await page.setViewportSize({ width: 600, height: 900 });
+    await startNote(page, 'Note');
+    const insert = page.getByTestId('toolbar-family-media');
+    const stop = page.getByRole('button', { name: 'Stop', exact: true });
+
+    // Read as Stop takes focus: the closing menu once still hid the page from a screen reader.
+    await page.evaluate(`document.addEventListener('focusin', (event) => {
+      if (event.target.textContent === 'Stop') window.stopHidden = !!event.target.closest('[aria-hidden="true"]');
+    })`);
+    await insert.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Record audio' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(stop).toBeFocused();
+    expect(await page.evaluate('window.stopHidden')).toBe(false);
+    await expect(page.getByRole('button', { name: 'Record audio' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
+    await expect(insert).toBeFocused();
+
+    await insert.press('Enter');
+    await page.getByRole('button', { name: 'Record audio' }).press('Enter');
+    await expect(stop).toBeFocused();
+    await stop.press('Enter');
+    await expect(page.locator('.tiptap')).toBeFocused();
+    await expect(page.locator('.tiptap audio')).toHaveCount(1);
+  });
+
   test('Shift+Enter, or an Enter that ends an IME composition, stays in the title', async ({
     page,
   }) => {

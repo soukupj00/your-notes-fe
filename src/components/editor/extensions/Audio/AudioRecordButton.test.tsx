@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CloseMenuProvider } from '@/components/ui/ActionButton.tsx';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AudioRecordButton } from './AudioRecordButton';
 import { createAudioCaptureCoordinator } from './audioCapture';
@@ -54,5 +55,25 @@ describe('AudioRecordButton', () => {
     expect(button).not.toBeDisabled();
     await userEvent.click(button);
     expect(start).not.toHaveBeenCalled();
+  });
+
+  // The modal menu's focus trap would otherwise pull focus back from Stop.
+  it('closes the family menu it sits in as it asks for a take', async () => {
+    const { editor, capture } = makeEditor();
+    const start = vi.fn();
+    const closeMenu = vi.fn();
+    capture.registerRecorder(start);
+    render(
+      <TooltipProvider>
+        <CloseMenuProvider value={closeMenu}>
+          <AudioRecordButton editor={editor} getDeps={getDeps} tooltip="Record" />
+        </CloseMenuProvider>
+      </TooltipProvider>
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Record' }));
+
+    expect(closeMenu).toHaveBeenCalledTimes(1);
+    expect(start).toHaveBeenCalledTimes(1);
   });
 });

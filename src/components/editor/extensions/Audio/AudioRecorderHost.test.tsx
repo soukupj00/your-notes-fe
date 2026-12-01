@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
-import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { AttachmentError } from '@/lib/attachments.ts';
+import { setViewport } from '@/test/viewport.ts';
 import { AudioRecorderHost } from './AudioRecorderHost';
 import { createAudioCaptureCoordinator } from './audioCapture';
 import type { AudioRecorder } from './useAudioRecorder';
@@ -27,9 +28,17 @@ const t = (key: string) => key;
 function makeEditor() {
   const capture = createAudioCaptureCoordinator();
   const chain = { focus: () => chain, insertAudioAttachment: () => chain, run: vi.fn() };
+  const commands = { focus: vi.fn() };
+  const view = { dom: document.createElement('div') };
   return {
     capture,
-    editor: { storage: { audioAttachment: { capture } }, chain: () => chain } as never,
+    commands,
+    editor: {
+      storage: { audioAttachment: { capture } },
+      chain: () => chain,
+      commands,
+      view,
+    } as never,
   };
 }
 
@@ -130,5 +139,71 @@ describe('AudioRecorderHost', () => {
     await userEvent.click(screen.getByRole('button', { name: 'editor.audio.stop' }));
 
     expect(deps.onError).toHaveBeenCalledWith('too-large', 'audio');
+  });
+
+  // A keyboard or screen reader user was not told the take began, and lost focus twice.
+  describe('focus', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    function startTakeFrom(opener: HTMLElement) {
+      const made = makeEditor();
+      document.body.append(opener);
+      opener.focus();
+      const view = render(<AudioRecorderHost editor={made.editor} getDeps={getDeps} />);
+      recorder.status = 'recording';
+      view.rerender(<AudioRecorderHost editor={made.editor} getDeps={getDeps} />);
+      return made;
+    }
+
+    function button(name: string) {
+      const element = document.createElement('button');
+      element.textContent = name;
+      return element;
+    }
+
+    it('moves to Stop when a take starts', () => {
+      startTakeFrom(button('Record'));
+
+      expect(screen.getByRole('button', { name: 'editor.audio.stop' })).toHaveFocus();
+    });
+
+    it('goes back to where it was when the take is cancelled', async () => {
+      const record = button('Record');
+      const { commands } = startTakeFrom(record);
+
+      await userEvent.click(screen.getByRole('button', { name: 'editor.audio.cancel' }));
+
+      expect(record).toHaveFocus();
+      expect(commands.focus).not.toHaveBeenCalled();
+      record.remove();
+    });
+
+    it('goes to the text when what it came from is gone', async () => {
+      const record = button('Record');
+      const { commands } = startTakeFrom(record);
+      record.remove();
+
+      await userEvent.click(screen.getByRole('button', { name: 'editor.audio.cancel' }));
+
+      expect(commands.focus).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['with a keyboard, to the text where the clip lands', 1024, 'text'],
+      ['on touch, back where it was, so no software keyboard rises', 390, 'opener'],
+    ])('goes, as Stop is pressed, %s', async (_case, width, target) => {
+      setViewport(width);
+      let finish: (value: null) => void = () => {};
+      vi.mocked(recorder.stop).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+      const record = button('Record');
+      const { commands } = startTakeFrom(record);
+
+      await userEvent.click(screen.getByRole('button', { name: 'editor.audio.stop' }));
+
+      if (target === 'text') expect(commands.focus).toHaveBeenCalled();
+      else expect(record).toHaveFocus();
+      finish(null);
+      record.remove();
+    });
   });
 });

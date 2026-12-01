@@ -36,6 +36,18 @@ ToggleLookButton.displayName = 'ToggleLookButton';
 
 export const MenuRowLabelProvider = MenuRowLabelContext.Provider;
 
+/**
+ * Closes the collapsed family's menu a row sits in, focus back on its trigger as after Escape.
+ * For a row whose act moves focus on, which the open modal menu's focus trap would pull back.
+ */
+const CloseMenuContext = React.createContext<(() => void) | null>(null);
+
+export const CloseMenuProvider = CloseMenuContext.Provider;
+
+export function useCloseMenu(): (() => void) | null {
+  return React.useContext(CloseMenuContext);
+}
+
 /** Set by the editor toolbar around its own row; its menus' rows are not on it. */
 const ToolbarRowContext = React.createContext(false);
 
