@@ -1,3 +1,4 @@
+import * as ToolbarPrimitive from '@radix-ui/react-toolbar';
 import type { Editor } from '@tiptap/react';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +20,16 @@ interface EditorToolbarProps {
   /** Mobile only: pin the bar to the bottom so it rides above the virtual keyboard. */
   stickyOnMobile?: boolean;
   className?: string;
+}
+
+/**
+ * Radix lets focus rest on the bar itself after any press inside it, as a pressed button need not
+ * take focus; the bar is never a stop of its own, so focus goes on to its current item.
+ */
+function enterAtTabStop(event: React.FocusEvent<HTMLDivElement>) {
+  if (event.target !== event.currentTarget) return;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button'));
+  (items.find((item) => item.tabIndex === 0) ?? items[0])?.focus();
 }
 
 /**
@@ -52,8 +63,10 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
     // Compact's one row sits on the bottom edge, where above is the only room for a tooltip.
     <TooltipFloorProvider value={compact ? null : scrollRef}>
       <ToolbarRowProvider value>
-        <div
+        <ToolbarPrimitive.Root
           ref={scrollRef}
+          aria-label={t('editor.toolbar.label')}
+          onFocus={enterAtTabStop}
           data-testid="editor-toolbar"
           data-width-class={widthClass}
           data-overflow-start={fade.start || undefined}
@@ -111,7 +124,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
               </div>
             );
           })}
-        </div>
+        </ToolbarPrimitive.Root>
       </ToolbarRowProvider>
     </TooltipFloorProvider>
   );

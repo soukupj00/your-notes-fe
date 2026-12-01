@@ -39,13 +39,16 @@ Where the sheet pins the toolbar to the bottom edge, the `Editor` renders it las
 ### `ActionButton`
 
 The shared toolbar button (`src/components/ui/ActionButton.tsx`).
-Three things to know before adding a button:
+Five things to know before adding a button:
 
 - **A menu row's name comes from context** (`MenuRowLabelProvider`), not a prop, because half the leaves are custom components that wrap an `ActionButton` and could never be handed a label.
 - **The keyboard shortcut is drawn only in the tooltip**, once there is a keyboard (ADR 0028), never on a menu row; on the bar assistive tech hears it through `aria-keyshortcuts` either way.
 - **Active styling is a class**, not only `data-[state=on]`, because a popover trigger overwrites `data-state` with its own.
 - **`toggle` is for on/off buttons only**: its `aria-pressed` follows `isActive`.
   A popover or sheet trigger (it says `aria-expanded`) and an action such as Clear take `toggleLook`, the same look with no pressed state.
+- **On the bar it is one of the toolbar's arrow-key stops** (`ToolbarRowItem`, which the font selects use too), and its `disabled` is `aria-disabled`: an unavailable button keeps focus and its stop, and refuses the press itself.
+  The bar is a Radix `Toolbar`: one Tab stop that comes back to the last item used, the arrows, Home and End.
+  Focus that lands on the bar itself goes on to its current item: Radix lets it rest there after any press inside the bar, because a pressed button need not take focus (Bold hands it to the text).
 
 ## Pattern A
 

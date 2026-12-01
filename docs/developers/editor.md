@@ -39,6 +39,7 @@ The slash menu uses the same ids, so the two cannot disagree.
 
 Which Items show, and in what order, is a Preference with one Layout per Width Class: Compact for narrow windows, Wide for the rest ([ADR 0016](../adr/0016-width-decides-layout-pointer-decides-affordances.md)).
 `reconcileLayout` (`toolbar/resolveLayout.ts`) brings a stored Layout up to date with the registry without losing anything, so an Item added in a release takes its default place with no migration.
+To the keyboard the bar is one Tab stop: a Radix `Toolbar`, whose arrow keys, Home and End move between the Items, and an unavailable Item stays reachable (`aria-disabled`).
 
 ## Two rules that keep it fast
 

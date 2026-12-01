@@ -37,15 +37,22 @@ describe('AudioRecordButton', () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
-  it('is disabled while a take is running', () => {
+  // Unavailable, not `disabled`: a press that disabled it threw focus out of the toolbar.
+  it('is unavailable while a take is running, and keeps focus', async () => {
     const { editor, capture } = makeEditor();
+    const start = vi.fn();
+    capture.registerRecorder(start);
     capture.setRecording(true);
     render(
       <TooltipProvider>
         <AudioRecordButton editor={editor} getDeps={getDeps} tooltip="Record" />
       </TooltipProvider>
     );
+    const button = screen.getByRole('button', { name: 'Record' });
 
-    expect(screen.getByRole('button', { name: 'Record' })).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    await userEvent.click(button);
+    expect(start).not.toHaveBeenCalled();
   });
 });

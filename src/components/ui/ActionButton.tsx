@@ -1,4 +1,5 @@
 import { Slot } from '@radix-ui/react-slot';
+import * as ToolbarPrimitive from '@radix-ui/react-toolbar';
 import type { TooltipContentProps } from '@radix-ui/react-tooltip';
 import type { VariantProps } from 'class-variance-authority';
 import * as React from 'react';
@@ -47,13 +48,32 @@ export function useOnToolbarRow(): boolean {
   return onRow && menuRowLabel === null;
 }
 
+/** On the toolbar's row a control is one of the bar's arrow-key stops; elsewhere it is itself. */
+export const ToolbarRowItem = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentPropsWithoutRef<typeof Slot>
+>((props, ref) =>
+  useOnToolbarRow() ? (
+    <ToolbarPrimitive.Button asChild {...props} ref={ref} />
+  ) : (
+    <Slot {...props} ref={ref} />
+  )
+);
+ToolbarRowItem.displayName = 'ToolbarRowItem';
+
+/** An unavailable button refuses the press before any handler, a popover trigger's included. */
+function refusePress(event: React.MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 export interface ActionButtonProps {
+  /** Drawn and announced unavailable (`aria-disabled`); it keeps focus and its arrow-key stop. */
   disabled?: boolean;
   shortcutKeys?: string[];
   className?: string;
   /** For runtime-only values: the colour triggers wear the colour they would apply. */
   style?: React.CSSProperties;
-  loading?: boolean;
   tooltip?: string;
   tooltipOptions?: TooltipContentProps;
   action?: ButtonViewReturnComponentProps['action'];
@@ -74,7 +94,6 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     {
       disabled = false,
       className,
-      loading,
       shortcutKeys,
       tooltip,
       tooltipOptions,
@@ -113,41 +132,46 @@ const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
     return (
       <Tooltip {...floor.root}>
         <TooltipTrigger asChild {...floor.trigger}>
-          <Comp
-            ref={ref}
-            onClick={action}
-            disabled={disabled || loading}
-            {...(toggle && { pressed: active })}
-            data-state={active ? 'on' : 'off'}
-            size="sm"
-            // Icon-only buttons need an accessible name; the tooltip does not describe the button.
-            aria-label={tooltip}
-            // Not on a menu row: the keys act from the text, never from inside the menu.
-            aria-keyshortcuts={
-              shortcutKeys?.length && menuRowLabel === null
-                ? ariaKeyShortcuts(shortcutKeys.join('-'))
-                : undefined
-            }
-            className={cn(
-              'flex size-8 items-center justify-center p-0',
-              flatButton,
-              'hover:bg-muted hover:text-foreground',
-              activeToggle,
-              // Before `className`, so a caller can still override the menu-row shape.
-              menuRowLabel !== null && 'h-9 coarse:min-h-11 w-full justify-start gap-2 px-2.5',
-              onToolbarRow && 'touch-slot',
-              // Not `.touch-target`: the toggle's `min-w-8` is a utility and outranks that rule.
-              menuRowLabel === null && !onToolbarRow && 'coarse:min-h-11 coarse:min-w-11',
-              className
-            )}
-            {...rest}
-          >
-            {Icon && <Icon className="size-4" />}
-            {menuRowLabel !== null && (
-              <span className="flex-1 text-left font-normal text-sm">{menuRowLabel}</span>
-            )}
-            {children}
-          </Comp>
+          <ToolbarRowItem>
+            <Comp
+              ref={ref}
+              onClick={action}
+              onClickCapture={disabled ? refusePress : undefined}
+              aria-disabled={disabled || undefined}
+              {...(toggle && { pressed: active })}
+              data-state={active ? 'on' : 'off'}
+              size="sm"
+              // Icon-only buttons need an accessible name; the tooltip does not describe the button.
+              aria-label={tooltip}
+              // Not on a menu row: the keys act from the text, never from inside the menu.
+              aria-keyshortcuts={
+                shortcutKeys?.length && menuRowLabel === null
+                  ? ariaKeyShortcuts(shortcutKeys.join('-'))
+                  : undefined
+              }
+              className={cn(
+                'flex size-8 items-center justify-center p-0',
+                flatButton,
+                'hover:bg-muted hover:text-foreground',
+                // Forced colours draws a `disabled` button in GrayText, and no `aria-disabled` one.
+                'aria-disabled:pointer-events-none aria-disabled:opacity-50 forced-colors:aria-disabled:text-[GrayText]',
+                activeToggle,
+                // Before `className`, so a caller can still override the menu-row shape.
+                menuRowLabel !== null && 'h-9 coarse:min-h-11 w-full justify-start gap-2 px-2.5',
+                onToolbarRow && 'touch-slot',
+                // Not `.touch-target`: the toggle's `min-w-8` is a utility and outranks that rule.
+                menuRowLabel === null && !onToolbarRow && 'coarse:min-h-11 coarse:min-w-11',
+                className
+              )}
+              {...rest}
+            >
+              {Icon && <Icon className="size-4" />}
+              {menuRowLabel !== null && (
+                <span className="flex-1 text-left font-normal text-sm">{menuRowLabel}</span>
+              )}
+              {children}
+            </Comp>
+          </ToolbarRowItem>
         </TooltipTrigger>
 
         {/* Inside a menu the name is already on the row, and a tooltip would float

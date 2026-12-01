@@ -121,6 +121,38 @@ test.describe('keys', () => {
     await expect(title).toHaveValue('Kept');
   });
 
+  // Playwright, not Vitest: Radix moves focus a task after the key, and a press in the bar
+  // (its empty end, or Bold, which hands focus to the text) once made the next Tab stop on the
+  // bar itself.
+  test('the toolbar is one Tab stop between the title and the text, crossed by arrows', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone draws the bar below the text');
+    await startNote(page, 'Note');
+    const title = page.getByRole('textbox', { name: 'Title' });
+    const toolbar = page.getByRole('toolbar', { name: 'Editor' });
+    const bar = await toolbar.boundingBox();
+    if (!bar) throw new Error('the toolbar is not drawn');
+    await page.mouse.click(bar.x + bar.width - 4, bar.y + bar.height / 2);
+
+    await title.focus();
+    await page.keyboard.press('Tab');
+    await expect(toolbar.getByRole('button', { name: 'Undo' })).toBeFocused();
+    await toolbar.getByRole('button', { name: 'Bold' }).click();
+    await title.focus();
+    await page.keyboard.press('Tab');
+    await expect(toolbar.getByRole('button', { name: 'Bold' })).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(toolbar.getByRole('button', { name: 'Undo' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(toolbar.getByRole('button', { name: 'Redo' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.tiptap')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(toolbar.getByRole('button', { name: 'Redo' })).toBeFocused();
+  });
+
   test('Shift+Enter, or an Enter that ends an IME composition, stays in the title', async ({
     page,
   }) => {
