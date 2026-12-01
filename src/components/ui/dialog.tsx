@@ -53,6 +53,8 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        // Vendored edit: Radix hides the page but never says modal; toasts and Shortcuts wait on it.
+        aria-modal="true"
         // Vendored edit: a dialog taller than a landscape phone keeps its title and buttons
         // reachable.
         className={cn(
