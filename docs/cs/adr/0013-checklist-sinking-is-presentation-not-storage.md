@@ -118,3 +118,10 @@ Starý plugin ji uměl vrátit jen na *začátek bloku zaškrtnutých*, což byl
   `text-decoration` animovat nelze a předstírat to škálovaným gradientem by nakreslilo čáru přes text ve stejném okamžiku, kdy řádek klouže dolů: dvě animace soupeřící o jedno oko.
   `line-through` naskočí okamžitě, zatímco `color` přechází na `--muted-foreground`, takže řádek při propadání ustupuje do pozadí.
 - Pojem se v `CONTEXT.md` objevuje jako **Sinking** v části *Core entities*.
+
+## Doplněno 2026-12-02: fokus a čtečky obrazovky sledují vykreslené pořadí
+
+Se samotným `order` procházely Tab i čtečka obrazovky napsané pořadí, zatímco oko vidělo propadlé, na kartě i v editoru.
+Propadající seznam teď nastavuje i `reading-flow: flex-visual`, takže obojí sleduje vykreslené pořadí.
+Jde o Limited availability (Chrome a Edge), zaznamenanou výjimku z pravidla podpory prohlížečů; kde se ignoruje, procházejí napsané pořadí jako dřív.
+Kurzor, kopírování a serializace se nemění a šipky na úchytu dál posouvají řádek podle uloženého pořadí.

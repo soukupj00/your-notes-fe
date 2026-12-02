@@ -161,7 +161,7 @@ A Settings subpage goes back up through the app bar's Back below `sm:`, and from
 
 **Quick capture** is one list of Starts (`notes/quickCaptureActions.ts`) rendered two ways: a `＋` speed dial on mobile (`QuickCaptureBar`) and inline icons on the desktop "Take a note" bar.
 That bar keeps its whole prompt and shows the Starts that fit, measured before paint (`useStartsThatFit`); the rest wait, in order, behind a ⋯ menu.
-The prompt rotates only where its longest copy leaves room for every Start, else it rests on "Take a note…".
+The prompt turns through its copies once per page load, to keep the motion short (WCAG 2.2.2), and only while the bar is shown and where its longest copy leaves room for every Start; otherwise, and after that round, it rests on "Take a note…", the button's name.
 Their order and the dial's side are Preferences.
 Each Start carries at most one Intent.
 Image and Camera are picker Starts: `useStartPicker` opens the OS picker inside the tap itself, because the tap's user activation does not survive the route change to the editor.
@@ -357,5 +357,6 @@ Red → green → refactor, applied per layer ([ADR 0003](./docs/adr/0003-testin
   The targets are Safari on iOS (the installed app), Chrome and Edge, and Firefox in a tab.
   In use: the slash menu's `popover="manual"` (Newly available); without it the menu is clipped by the Note's dialog and its rows still work.
   Also the empty alt text on the Body hint's `content` (Newly available); without it the hint is not drawn and the textbox's `aria-placeholder` still says it.
+  One recorded exception below Newly available: `reading-flow: flex-visual` on the sinking checklist (Limited, Chrome and Edge; ADR 0013), one line with no fallback; elsewhere Tab and screen readers walk the authored order.
 - **Files stay under 500 lines.**
 - **Vendored and generated files are never edited:** `src/contract/index.ts` (refreshed by `pnpm contract:pull`, which copies it from the `ni-dip-be` repository checked out next to this one), `src/routeTree.gen.ts`.
