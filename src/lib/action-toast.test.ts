@@ -54,12 +54,12 @@ describe('actionToast', () => {
     expect(toast).toHaveBeenCalledOnce();
   });
 
-  it('sees a modal deep in the page, as the Welcome is', async () => {
+  it('sees a modal deep in the page', async () => {
     const root = document.createElement('div');
     document.body.append(root);
-    const welcome = openModal(root);
+    const modal = openModal(root);
     actionToast('Update ready', undo);
-    welcome.remove();
+    modal.remove();
     await settle();
     expect(toast).toHaveBeenCalledOnce();
   });

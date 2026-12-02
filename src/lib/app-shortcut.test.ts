@@ -71,7 +71,7 @@ describe('isAppShortcut', () => {
       { key: 'n' },
       'n',
     ],
-    // The launch Welcome holds the app inert, and a click on its scrim leaves focus on body.
+    // A modal holds the app inert even while focus is outside it, on body.
     [
       'a modal open elsewhere',
       '<div role="dialog" aria-modal="true"></div><div id="target"></div>',

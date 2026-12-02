@@ -1,5 +1,6 @@
-// The primitives in `components/ui` mark every modal so; the Welcome and the Tour mark their own.
-const OPEN_MODAL = '[aria-modal="true"]';
+// A native modal `<dialog>` (the Welcome) is `:modal`; the primitives in `components/ui` and the
+// Tour mark theirs with `aria-modal`.
+const OPEN_MODAL = ':modal, [aria-modal="true"]';
 
 /** Whether a modal holds the page, leaving everything outside it out of reach. */
 export function modalIsOpen(): boolean {
@@ -20,7 +21,7 @@ export function whenNoModal(then: () => void): () => void {
   observer.observe(document.body, {
     childList: true,
     subtree: true,
-    attributeFilter: ['aria-modal'],
+    attributeFilter: ['aria-modal', 'open'],
   });
   return () => observer.disconnect();
 }

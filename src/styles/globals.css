@@ -627,7 +627,7 @@
 
 /* Under a modal a toast's button can be neither pressed nor reached, so such a toast waits hidden,
    as `actionToast` holds a new one (`lib/modal.ts` names a modal the same way). */
-body:has([aria-modal="true"]) [data-sonner-toast]:has([data-button]) {
+body:has(:modal, [aria-modal="true"]) [data-sonner-toast]:has([data-button]) {
   visibility: hidden;
 }
 

@@ -286,7 +286,7 @@ Neither creates or changes Notes.
 - **The Tour never navigates**, so any navigation is the user leaving and ends it.
 - **Everything except the popover is `inert`** for the Tour's lifetime (`lib/tour/inert.ts`), kept as a standing rule by a `MutationObserver` because what portals to `body` can mount later.
   An element that was already inert is never released.
-  The Welcome holds the same rule around its own overlay.
+  The Welcome needs no such rule: it is a native modal `<dialog>`, and the top layer makes the rest inert.
 - **Settings anchors** are the Settings home's Editor toolbar, Quick capture and data rows (`data-tour` on `SettingsLinkRow`, declared in `src/pages/settings/index.tsx`), so no subpage knows the Tour exists.
   The Tour is offered on the home only; a first visit straight to a subpage waits for the home.
   The data row renders on every Device, so every step has a cutout.
@@ -345,7 +345,7 @@ Red → green → refactor, applied per layer ([ADR 0003](./docs/adr/0003-testin
 - **A user-started call that toasts its outcome:** `useAction()` gives `busy` and `run(act, { success, failure })`; the button takes `aria-disabled={busy}` (A11y above).
 - **A lifecycle move (pin, archive, trash, restore):** `useUndoableLifecycle()`, which toasts its undo; the Card and the open Note both go through it.
 - **A toast with a button (an Undo, Show conflicts, Reload):** `actionToast` (`lib/action-toast.ts`), which holds it until no modal is open, because under one its button can be neither pressed nor reached; a toast without a button is plain `toast`.
-  A modal is whatever carries `aria-modal="true"` (`lib/modal.ts`): `ui/dialog.tsx` and `ui/sheet.tsx` set it on every modal, the Welcome and the Tour's popover on their own.
+  A modal is a native modal `<dialog>` (`:modal`, the Welcome) or whatever carries `aria-modal="true"` (`lib/modal.ts`): `ui/dialog.tsx` and `ui/sheet.tsx` set it on every modal, the Tour's popover on its own.
   A toast leaves after 3 s, paused while the pointer is over it; an Undo with no other way back (an Arrange, a toolbar reset) stays 10 s (`SOLE_UNDO_MS`), and the signed-out and Reload toasts until closed.
   Such an Undo has a fixed id, so a newer one replaces it, and a later edit of the same data closes it (`dismissActionToast`, held or shown), because its snapshot would drop that edit.
   Every toast has a close button.

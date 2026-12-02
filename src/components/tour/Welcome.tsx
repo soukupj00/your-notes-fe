@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button.tsx';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
 import { useAsyncEffect } from '@/hooks/useAsyncEffect.ts';
 import { nowIso } from '@/lib/rows.ts';
-import { holdBodyInert } from '@/lib/tour/inert.ts';
 import { stageRadiusOf } from '@/lib/tour/steps.ts';
 import { waitForTarget } from '@/lib/tour/waitFor.ts';
 import { type Box, placeCallout, WELCOME_MARKS } from '@/lib/tour/welcome.ts';
@@ -62,9 +61,8 @@ export function Welcome() {
     width: window.innerWidth,
     height: window.innerHeight,
   }));
-  const [host] = useState(() => document.createElement('div'));
   const offeredRef = useRef(false);
-  const dismissRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Stamped when offered, like the Tour (ADR 0015). Waits for the marks, never a timer, and also
   // for the fonts, since a callout measured in the fallback face would land elsewhere.
@@ -85,32 +83,18 @@ export function Welcome() {
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement;
-    document.body.append(host);
-    const release = holdBodyInert((node) => node === host);
-    // Not `autoFocus`: React focuses while the host is still detached, and that focus is lost.
-    dismissRef.current?.focus();
+    dialogRef.current?.showModal();
     // The app is inert, so a navigation is Back or Forward: the user has left the Feed it marks.
     const stopListening = router.subscribe('onBeforeNavigate', (event) => {
       if (event.pathChanged) setElements(null);
     });
     const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      setElements(null);
-    };
     window.addEventListener('resize', onResize);
-    document.addEventListener('keydown', onKeyDown);
     return () => {
       stopListening();
-      release();
-      host.remove();
-      if (previous instanceof HTMLElement) previous.focus();
       window.removeEventListener('resize', onResize);
-      document.removeEventListener('keydown', onKeyDown);
     };
-  }, [open, host, router]);
+  }, [open, router]);
 
   if (!elements) return null;
 
@@ -118,13 +102,14 @@ export function Welcome() {
   const width = Math.min(16 * rootFontPx(), viewport.width - 32);
 
   return createPortal(
-    <div
+    // Got it and Escape close the dialog first, so the browser returns focus before React removes it.
+    <dialog
+      ref={dialogRef}
       data-testid="welcome"
-      role="dialog"
-      aria-modal="true"
       aria-labelledby="welcome-title"
       aria-describedby="welcome-body"
-      className="fixed inset-0 z-50"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent"
+      onClose={() => setElements(null)}
     >
       <svg className="absolute inset-0 size-full" aria-hidden="true">
         <defs>
@@ -199,15 +184,14 @@ export function Welcome() {
           {t('welcome.body')}
         </p>
         <Button
-          ref={dismissRef}
           type="button"
           className="min-h-11 self-end"
-          onClick={() => setElements(null)}
+          onClick={() => dialogRef.current?.close()}
         >
           {t('welcome.dismiss')}
         </Button>
       </div>
-    </div>,
-    host
+    </dialog>,
+    document.body
   );
 }
