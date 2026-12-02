@@ -65,6 +65,93 @@ test.describe('checklist', () => {
     await expect(order.locator('li[data-type="taskItem"]')).toHaveText(['Two', 'Three', 'One']);
   });
 
+  test.describe('a checklist taller than the Note', () => {
+    const count = 30;
+    const names = Array.from({ length: count }, (_, i) => `Item ${i + 1}`);
+
+    test.beforeEach(async ({ page }) => {
+      await startNote(page, 'Checklist');
+      await page.locator('.tiptap').click();
+      await page.keyboard.type(names.join('\n'));
+      await page.getByRole('textbox', { name: 'Title' }).fill('Long');
+    });
+
+    test('a row held at the bottom edge scrolls the Note and lands below the fold', async ({
+      page,
+    }) => {
+      const note = page.getByRole('dialog');
+      const rows = page.locator('.tiptap ul[data-type="taskList"] > li');
+      await expect(rows).toHaveCount(count);
+      await note.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      const noteBox = await note.boundingBox();
+      const first = rows.nth(0);
+      await first.hover();
+      const gripBox = await first.getByRole('button', { name: 'Reorder Item 1' }).boundingBox();
+      if (!noteBox || !gripBox) throw new Error('not laid out');
+      const x = gripBox.x + gripBox.width / 2;
+      const scrollTop = () => note.evaluate((el) => el.scrollTop);
+      const scrollEnd = await note.evaluate((el) => el.scrollHeight - el.clientHeight);
+      expect(scrollEnd).toBeGreaterThan(0);
+
+      await page.mouse.move(x, gripBox.y + gripBox.height / 2);
+      await page.mouse.down();
+      // On a phone the bottom edge is under the pinned toolbar: held there, the Note still scrolls.
+      await page.mouse.move(x, noteBox.y + noteBox.height - 2, { steps: 8 });
+      // `scrollHeight` is rounded, so the end the browser allows may be a fraction short of it.
+      await expect.poll(scrollTop).toBeGreaterThanOrEqual(scrollEnd - 1);
+      await page.mouse.up();
+
+      await expect(rows).toHaveText([...names.slice(1), 'Item 1']);
+    });
+
+    test('a row held at the top edge scrolls the Note back and lands first', async ({ page }) => {
+      const note = page.getByRole('dialog');
+      const rows = page.locator('.tiptap ul[data-type="taskList"] > li');
+      await expect(rows).toHaveCount(count);
+      await note.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      const noteBox = await note.boundingBox();
+      const last = rows.nth(count - 1);
+      await last.hover();
+      const gripBox = await last.getByRole('button', { name: 'Reorder Item 30' }).boundingBox();
+      if (!noteBox || !gripBox) throw new Error('not laid out');
+      const x = gripBox.x + gripBox.width / 2;
+
+      await page.mouse.move(x, gripBox.y + gripBox.height / 2);
+      await page.mouse.down();
+      // Into the sheet's top padding, past the edge, where a phone's status bar sits.
+      await page.mouse.move(x, noteBox.y + 2, { steps: 8 });
+      await expect.poll(() => note.evaluate((el) => el.scrollTop)).toBe(0);
+      await page.mouse.up();
+
+      await expect(rows).toHaveText(['Item 30', ...names.slice(0, -1)]);
+    });
+
+    test('Escape cancels a drag and leaves the Note open', async ({ page }) => {
+      const rows = page.locator('.tiptap ul[data-type="taskList"] > li');
+      const first = rows.nth(0);
+      await first.hover();
+      const gripBox = await first.getByRole('button', { name: 'Reorder Item 1' }).boundingBox();
+      const thirdBox = await rows.nth(2).boundingBox();
+      if (!gripBox || !thirdBox) throw new Error('not laid out');
+      const x = gripBox.x + gripBox.width / 2;
+
+      await page.mouse.move(x, gripBox.y + gripBox.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x, thirdBox.y + thirdBox.height, { steps: 4 });
+      await expect(first).toHaveClass(/task-item-dragging/);
+      await page.keyboard.press('Escape');
+      await expect(first).not.toHaveClass(/task-item-dragging/);
+      await page.mouse.up();
+
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(rows).toHaveText(names);
+    });
+  });
+
   test('a long press on a card row opens the note', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'press-and-hold is a touch gesture');
     await newTextNote(page, 'Held');

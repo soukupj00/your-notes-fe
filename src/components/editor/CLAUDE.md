@@ -134,6 +134,10 @@ Do not reintroduce a document mutation here: the stored order is what a Backup a
 
 `extensions/TaskItem/` adds the reorder grip in the editable node view only, driven by pointer events so a finger can use it; the stored Body and the Card never carry a grip.
 Its `ignoreMutation` must keep treating the row's own attribute changes as non-edits, or a rebuilt node view drops the row from under the pointer mid-drag.
+A drag starts only for the primary button of the primary pointer, and Escape cancels it, marked handled on `window` before the Note's dialog would close on it.
+A row held near the top or bottom edge of the Note's content box scrolls the Note, faster the further in and on past the edge, up to the scroll's end as it was when the drag began, because the moved row itself grows the overflow.
+On a phone the bottom edge is the pinned toolbar's top and the top edge sits below the status bar's padding, so a finger has room past both.
+A drag whose row is rebuilt under it (a Sync) ends itself on the next frame.
 A row is named by its words (`taskItemName`), and its box takes that name through TipTap's `a11y.checkboxLabel`, whose own fallback is English.
 The grip is named "Reorder <row>" like a Settings handle, and the extension places two things beside the editor: one hidden hint its `aria-describedby` points at (`aria-description` is not Widely available), and one `role="status"` that speaks a keyboard move.
 The position a move announces is the stored one, which is what the keys change, even with Sinking on.
