@@ -945,7 +945,7 @@
 }
 
 /* A capped body fades instead of slicing a glyph; a mask needs no knowledge of the note's
-   colour (ADR 0013). `NoteCard` sets `data-clipped` only on a real overflow. */
+   colour (ADR 0013). `markCardCap` sets `data-clipped` only on a real overflow. */
 .note-card-body[data-clipped] {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent 100%);
 }
