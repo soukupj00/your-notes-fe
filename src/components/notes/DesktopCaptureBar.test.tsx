@@ -1,8 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PREFERENCES_STORAGE_KEY, PreferencesProvider } from '@/context/PreferencesProvider.tsx';
-import { DesktopCaptureBar } from './DesktopCaptureBar.tsx';
+import { PREFERENCES_STORAGE_KEY } from '@/context/PreferencesProvider.tsx';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -13,11 +12,40 @@ vi.mock('@/hooks/useReducedMotion.ts', () => ({
   useReducedMotion: () => motion.reduced,
 }));
 
+const view = { phone: false, roomToTurn: true };
+vi.mock('@/hooks/use-mobile.tsx', () => ({
+  useIsMobile: () => view.phone,
+}));
+// jsdom measures nothing, so the real hook always leaves room to turn.
+vi.mock('./useStartsThatFit.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./useStartsThatFit.ts')>();
+  return {
+    ...real,
+    useStartsThatFit: (...args: Parameters<typeof real.useStartsThatFit>) => ({
+      ...real.useStartsThatFit(...args),
+      rotate: view.roomToTurn,
+    }),
+  };
+});
+
+let DesktopCaptureBar: typeof import('./DesktopCaptureBar.tsx').DesktopCaptureBar;
+let PreferencesProvider: typeof import('@/context/PreferencesProvider.tsx').PreferencesProvider;
+
+// The prompt's one round is module state for the page load, so every test starts a fresh load;
+// the provider has to come from the same module graph as the bar.
+beforeEach(async () => {
+  vi.resetModules();
+  ({ DesktopCaptureBar } = await import('./DesktopCaptureBar.tsx'));
+  ({ PreferencesProvider } = await import('@/context/PreferencesProvider.tsx'));
+});
+
 beforeEach(() => {
   // Only the rotation's interval. The bar now reads the preferences store, and
   // faking the whole clock stalls Dexie's async read so hydration never lands.
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
   motion.reduced = false;
+  view.phone = false;
+  view.roomToTurn = true;
 });
 
 afterEach(() => {
@@ -60,6 +88,93 @@ describe('DesktopCaptureBar', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(promptKey()).toBe('notes.placeholders.todo');
+  });
+
+  // The motion stays short (WCAG 2.2.2) and stops on the copy that matches the button's name.
+  it('makes one round, then rests on the resting copy', () => {
+    render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+
+    act(() => {
+      vi.advanceTimersByTime(4 * 5000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.remember');
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.default');
+
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.default');
+  });
+
+  it('rests from the start when Home is shown again on the same page load', () => {
+    const { unmount } = render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    unmount();
+
+    render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.default');
+  });
+
+  it.each([
+    ['under reduced motion', () => (motion.reduced = true)],
+    ['on a phone, where the bar is hidden', () => (view.phone = true)],
+    ['on a bar too narrow to turn', () => (view.roomToTurn = false)],
+  ])('leaves the round for a later mount when the first one rests %s', (_case, rest) => {
+    rest();
+    const { unmount } = render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.default');
+    unmount();
+
+    motion.reduced = false;
+    view.phone = false;
+    view.roomToTurn = true;
+    render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.thought');
+  });
+
+  // The measurement lands after the first commit, which briefly lets a narrow bar turn.
+  it('leaves the round for a later mount when the bar stops turning before its first turn', () => {
+    const { rerender, unmount } = render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    view.roomToTurn = false;
+    rerender(<DesktopCaptureBar onStart={vi.fn()} />);
+    unmount();
+
+    view.roomToTurn = true;
+    render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.thought');
+  });
+
+  it('holds the round while the page is in the background', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    render(<DesktopCaptureBar onStart={vi.fn()} />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.default');
+
+    hidden.mockReturnValue(false);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(promptKey()).toBe('notes.placeholders.thought');
   });
 
   // Translations arrive over HTTP, so on a cold load the resting copy changes

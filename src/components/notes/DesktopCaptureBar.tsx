@@ -1,11 +1,12 @@
 import { animate, m, useMotionValue, useTransform } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CaptureStarts } from '@/components/notes/CaptureStarts.tsx';
 import { resolveDesktopQuickCapture } from '@/components/notes/quickCaptureLayout.ts';
 import { useStartPicker } from '@/components/notes/useStartPicker.tsx';
 import { useStartsThatFit } from '@/components/notes/useStartsThatFit.ts';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
+import { useIsMobile } from '@/hooks/use-mobile.tsx';
 import { useFinePointer } from '@/hooks/useFinePointer.ts';
 import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
@@ -27,15 +28,20 @@ const ROTATE_MS = 5000;
 // Per character: the longest prompt (22 chars in cs) types in under a second.
 const CHAR_MS = 45;
 
+/** One round per page load keeps the motion short (WCAG 2.2.2) and ends on the button's name. */
+let roundStarted = false;
+
 /**
  * The desktop twin of the mobile speed-dial, minus plain text, which the bar itself is.
- * The rotating prompt is decoration, so reduced motion, or a bar where turning would cost a
- * Start (`planCaptureBar`), pins it to the resting copy.
+ * The rotating prompt is decoration, so reduced motion, a round already played, or a bar where
+ * turning would cost a Start (`planCaptureBar`), pins it to the resting copy.
  */
 export function DesktopCaptureBar({ onStart }: { onStart: (intent?: Intent) => void }) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  const hidden = useIsMobile();
+  const [step, setStep] = useState(0);
+  const [roundPlayed] = useState(() => roundStarted);
   const { preferences } = usePreferences();
   const finePointer = useFinePointer();
   const actions = resolveDesktopQuickCapture(preferences.quickCapture, finePointer);
@@ -43,28 +49,32 @@ export function DesktopCaptureBar({ onStart }: { onStart: (intent?: Intent) => v
   const showShortcut = useKeyboardAffordances();
   // A picker Start opens the OS picker here, inside the click (`useStartPicker`).
   const picker = useStartPicker(onStart);
-  const candidates = reducedMotion ? PLACEHOLDER_KEYS.slice(0, 1) : PLACEHOLDER_KEYS;
+  const rests = reducedMotion || roundPlayed;
+  const candidates = rests ? PLACEHOLDER_KEYS.slice(0, 1) : PLACEHOLDER_KEYS;
   const { rotate, fit, barRef, promptRef, measureRef, shortcutRef, startsRef } = useStartsThatFit(
     actions.length,
     `${candidates.length}:${showShortcut}:${newNoteKey}`
   );
-  const turning = !reducedMotion && rotate;
+  const turning = !rests && rotate && !hidden;
   const shownPrompts = turning ? PLACEHOLDER_KEYS : PLACEHOLDER_KEYS.slice(0, 1);
 
   // Until a rotation fires, a prompt appears rather than types: on a cold load the copy swaps
   // from its raw key to words as translations arrive, which nobody should watch being typed.
-  const hasRotated = useRef(false);
+  const hasRotated = step > 0;
+  const roundDone = step >= PLACEHOLDER_KEYS.length;
 
   useEffect(() => {
-    if (!turning) return;
+    if (!turning || roundDone) return;
+    // Spent by the first turn someone could see, not by a mount that was about to stop turning.
     const id = setInterval(() => {
-      hasRotated.current = true;
-      setIndex((i) => (i + 1) % PLACEHOLDER_KEYS.length);
+      if (document.hidden) return;
+      roundStarted = true;
+      setStep((s) => s + 1);
     }, ROTATE_MS);
     return () => clearInterval(id);
-  }, [turning]);
+  }, [turning, roundDone]);
 
-  const key = PLACEHOLDER_KEYS[turning ? index : 0];
+  const key = PLACEHOLDER_KEYS[turning ? step % PLACEHOLDER_KEYS.length : 0];
   const placeholder = t(key);
 
   // A MotionValue writes each character to the DOM directly, rather than re-rendering the
@@ -73,10 +83,9 @@ export function DesktopCaptureBar({ onStart }: { onStart: (intent?: Intent) => v
   const typed = useTransform(revealed, (count) => placeholder.slice(0, Math.round(count)));
 
   // Keyed on the string, so a language switch retypes instead of truncating. A layout effect,
-  // or every new prompt paints in full for a frame before typing. `hasRotated` needs no
-  // dependency: only the rotation flips it, and that changes `placeholder` in the same tick.
+  // or every new prompt paints in full for a frame before typing.
   useLayoutEffect(() => {
-    const instant = !turning || !hasRotated.current;
+    const instant = !turning || !hasRotated;
     // From 1, not 0 - the swap should never flash an empty line.
     if (!instant) revealed.jump(1);
     const animation = animate(
@@ -88,7 +97,7 @@ export function DesktopCaptureBar({ onStart }: { onStart: (intent?: Intent) => v
       })
     );
     return () => animation.stop();
-  }, [placeholder, turning, revealed]);
+  }, [placeholder, turning, hasRotated, revealed]);
 
   return (
     // As wide as the navbar's search container, so `--feed-column` agrees with the search box.
