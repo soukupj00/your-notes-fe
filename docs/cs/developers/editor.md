@@ -91,6 +91,7 @@ Seznam úkolů je task list TipTapu uvnitř těla poznámky.
 Odškrtnuté položky propadají pod neodškrtnuté díky CSS pravidlu `order`, nikdy jejich přesunem v dokumentu ([ADR 0013](../adr/0013-checklist-sinking-is-presentation-not-storage.md)).
 Uložené pořadí je pořadí, v jakém je uživatel napsal, a právě to přenáší záloha i synchronizace.
 `extensions/TaskList/ChecklistFlip.ts` jen animuje přesun mezi oběma místy.
+Úchyt pro přeuspořádání se řídí tím, co je vykresleno: tažením i šipkami přesune položku jen mezi položkami se stejným stavem zaškrtnutí a přesun z klávesnice oznámí vykreslenou pozici (`extensions/TaskItem/drawnOrder.ts`).
 
 ## Testování rozšíření
 

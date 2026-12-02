@@ -124,4 +124,5 @@ Starý plugin ji uměl vrátit jen na *začátek bloku zaškrtnutých*, což byl
 Se samotným `order` procházely Tab i čtečka obrazovky napsané pořadí, zatímco oko vidělo propadlé, na kartě i v editoru.
 Propadající seznam teď nastavuje i `reading-flow: flex-visual`, takže obojí sleduje vykreslené pořadí.
 Jde o Limited availability (Chrome a Edge), zaznamenanou výjimku z pravidla podpory prohlížečů; kde se ignoruje, procházejí napsané pořadí jako dřív.
-Kurzor, kopírování a serializace se nemění a šipky na úchytu dál posouvají řádek podle uloženého pořadí.
+Kurzor, kopírování a serializace se nemění.
+Šipky na úchytu posouvají řádek mezi řádky vykreslenými vedle něj, zaškrtnuté mezi zaškrtnutými, a oznamují jeho vykreslenou pozici (`TaskItem/drawnOrder.ts`); uložené pořadí ostatních řádků zůstává.

@@ -140,7 +140,7 @@ On a phone the bottom edge is the pinned toolbar's top and the top edge sits bel
 A drag whose row is rebuilt under it (a Sync) ends itself on the next frame.
 A row is named by its words (`taskItemName`), and its box takes that name through TipTap's `a11y.checkboxLabel`, whose own fallback is English.
 The grip is named "Reorder <row>" like a Settings handle, and the extension places two things beside the editor: one hidden hint its `aria-describedby` points at (`aria-description` is not Widely available), and one `role="status"` that speaks a keyboard move.
-The position a move announces is the stored one, which is what the keys change, even with Sinking on.
+With Sinking on, the drag and the arrow keys move a row only among the rows drawn beside it, ticked among ticked, and a keyboard move announces the drawn position (`drawnOrder.ts`); the stored order of every other row stays as it was.
 
 List buttons convert the whole list when the cursor is collapsed inside one (`extensions/list-toggle.ts`), because a task list uses a different item type from the other two.
 

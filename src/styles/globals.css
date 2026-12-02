@@ -907,7 +907,8 @@ body:has(:modal, [aria-modal="true"]) [data-sonner-toast]:has([data-button]) {
 
 /* ---- Sinking (ADR 0013) -------------------------------------------------
    Checked items are shown last while the stored order stays as typed. The `>`
-   combinators are load-bearing: without them a nested checklist sorts the outer list. */
+   combinators are load-bearing: without them a nested checklist sorts the outer list.
+   The grip's arrow keys read the same order from `TaskItem/drawnOrder.ts`; change both. */
 [data-sink-checked] .prose ul[data-type="taskList"] {
   @apply flex flex-col;
   /* Focus and screen readers follow the sunk order; Chrome and Edge only (ADR 0013). */

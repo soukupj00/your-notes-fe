@@ -124,4 +124,5 @@ The old plugin could only float it back to the *top of the checked block*, which
 With `order` alone, Tab and a screen reader walked the authored order while the eye saw the sunk one, on the Card and in the Editor.
 The sinking list now also sets `reading-flow: flex-visual`, so both follow the drawn order.
 It is Limited availability (Chrome and Edge), a recorded exception to the browser support rule; where it is ignored they walk the authored order as before.
-The caret, copy and serialisation are unaffected, and the grip's arrow keys still move a row by its stored position.
+The caret, copy and serialisation are unaffected.
+The grip's arrow keys move a row among the rows drawn beside it, ticked among ticked, and announce its drawn position (`TaskItem/drawnOrder.ts`); the stored order of every other row stays.

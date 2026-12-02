@@ -3,6 +3,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Plugin } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import type { TFunction } from '../button-types';
+import { drawnOrder, sinkingOn } from './drawnOrder';
 import { startTaskItemDrag } from './taskItemDrag';
 
 export interface TaskItemExtensionOptions extends TaskItemOptions {
@@ -151,19 +152,25 @@ export const TaskItem = TiptapTaskItem.extend<TaskItemExtensionOptions, TaskItem
         const pos = getPos();
         if (typeof pos !== 'number') return;
         const $pos = editor.state.doc.resolve(pos);
-        const to = $pos.index() + (event.key === 'ArrowUp' ? -1 : 1);
-        const row = editor.state.doc.nodeAt(pos);
-        if (!row || to < 0 || !editor.commands.moveTaskItem({ pos, to })) return;
+        const row = $pos.parent.child($pos.index());
+        const sinking = sinkingOn();
+        const drawn = drawnOrder($pos.parent, sinking);
+        // The drawn neighbour's slot. Across the seam the stored move would not match the drawn
+        // one, so the row stays.
+        const to = drawn[drawn.indexOf($pos.index()) + (event.key === 'ArrowUp' ? -1 : 1)];
+        if (to === undefined) return;
+        if (sinking && $pos.parent.child(to).attrs.checked !== row.attrs.checked) return;
+        if (!editor.commands.moveTaskItem({ pos, to })) return;
         // The move rebuilds the row's node view, so focus follows to the new row's grip.
         const listStart = $pos.start();
-        const moved = editor.view.nodeDOM(
-          childPos(editor.state.doc.resolve(listStart).parent, listStart, to)
-        );
+        const list = editor.state.doc.resolve(listStart).parent;
+        const moved = editor.view.nodeDOM(childPos(list, listStart, to));
         if (moved instanceof HTMLElement)
           moved.querySelector<HTMLElement>('.task-item-grip')?.focus();
         const status = statusOf(editor.view);
         if (!status) return;
-        const message = t('dnd.over', { name: taskItemName(row, t), position: to + 1 });
+        const position = drawnOrder(list, sinking).indexOf(to) + 1;
+        const message = t('dnd.over', { name: taskItemName(row, t), position });
         // A live region speaks only a change, so a repeat gets an invisible difference.
         status.textContent = status.textContent === message ? `${message}\u00A0` : message;
       });

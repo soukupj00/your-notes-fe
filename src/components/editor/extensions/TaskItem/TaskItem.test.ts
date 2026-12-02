@@ -225,6 +225,55 @@ describe('TaskItem extension', () => {
 
       expect(status()?.textContent).toBe('');
     });
+
+    describe('with Sinking on, the keys follow the drawn order', () => {
+      // Stored A, B (ticked), C, D (ticked); drawn A, C, B, D.
+      beforeEach(() => {
+        document.documentElement.setAttribute('data-sink-checked', '');
+        mounted.commands.setContent(list(item('A'), item('B', true), item('C'), item('D', true)));
+      });
+
+      afterEach(() => {
+        document.documentElement.removeAttribute('data-sink-checked');
+      });
+
+      const press = (row: string, key: string) => {
+        const grip = [...mounted.view.dom.querySelectorAll<HTMLElement>('.task-item-grip')].find(
+          (g) => g.getAttribute('aria-label') === `dnd.handle ${row}`
+        );
+        if (!grip) throw new Error(`no grip for ${row}`);
+        grip.focus();
+        grip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      };
+
+      it.each([
+        { row: 'A', key: 'ArrowDown', stored: ['B', 'C', 'A', 'D'], said: 'dnd.over A 2' },
+        { row: 'C', key: 'ArrowUp', stored: ['C', 'A', 'B', 'D'], said: 'dnd.over C 1' },
+        { row: 'D', key: 'ArrowUp', stored: ['A', 'D', 'B', 'C'], said: 'dnd.over D 3' },
+        { row: 'B', key: 'ArrowDown', stored: ['A', 'C', 'D', 'B'], said: 'dnd.over B 4' },
+      ])(
+        '$key on $row passes its drawn neighbour of the same state',
+        ({ row, key, stored, said }) => {
+          press(row, key);
+
+          expect(labels(mounted)).toEqual(stored);
+          expect(status()?.textContent).toBe(said);
+          expect(document.activeElement?.closest('li')?.textContent).toBe(row);
+        }
+      );
+
+      it.each([
+        { row: 'C', key: 'ArrowDown', at: 'the seam' },
+        { row: 'B', key: 'ArrowUp', at: 'the seam' },
+        { row: 'A', key: 'ArrowUp', at: 'the top' },
+        { row: 'D', key: 'ArrowDown', at: 'the end' },
+      ])('$key on $row at $at moves nothing and says nothing', ({ row, key }) => {
+        press(row, key);
+
+        expect(labels(mounted)).toEqual(['A', 'B', 'C', 'D']);
+        expect(status()?.textContent).toBe('');
+      });
+    });
   });
 
   it('serialises no grip: the stored Body is the same markup as before', () => {
