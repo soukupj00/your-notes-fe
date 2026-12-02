@@ -23,6 +23,32 @@ test('a formula is asked for in the app, previewed, and lands at the cursor', as
   await expect(body).toContainText('done');
 });
 
+for (const key of ['ControlOrMeta+Shift+M', 'Enter']) {
+  test(`a formula selected from the keyboard is edited on ${key}`, async ({ page }) => {
+    await skipTour(page);
+    await page.goto('/');
+    await startNote(page, 'Note');
+    const body = page.locator('.tiptap');
+    await body.click();
+    await page.keyboard.type('Area $$x^2$$');
+    const formula = body.locator('[data-type="inline-math"]');
+    await expect(formula).toHaveAttribute('data-latex', 'x^2');
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(formula).toHaveClass(/ProseMirror-selectednode/);
+    await page.keyboard.press(key);
+    const prompt = page.getByRole('dialog', { name: 'Enter LaTeX' });
+    await expect(prompt.getByRole('textbox')).toHaveValue('x^2');
+    await prompt.getByRole('textbox').fill('y^3');
+    await prompt.getByRole('button', { name: 'Apply' }).click();
+
+    await expect(prompt).toBeHidden();
+    await expect(formula).toHaveCount(1);
+    await expect(formula).toHaveAttribute('data-latex', 'y^3');
+    await expect(body.locator('p')).toHaveCount(1);
+  });
+}
+
 test('Escape closes the prompt and leaves the note open', async ({ page }) => {
   await skipTour(page);
   await page.goto('/');

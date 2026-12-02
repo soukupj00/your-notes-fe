@@ -3,7 +3,7 @@ import type { TFunction } from '../button-types';
 import { toggleDefaultHighlight } from '../Highlight/Highlight';
 import { openLinkPrompt } from '../Link/linkPrompt';
 import { toggleWholeList } from '../list-toggle';
-import { insertMath } from '../Mathematics/Mathematics';
+import { openMath } from '../Mathematics/Mathematics';
 
 type Action = (editor: Editor, t: TFunction) => unknown;
 
@@ -39,6 +39,6 @@ export const EDITOR_ACTIONS: Record<string, Action> = {
   'align-right': align('right'),
   blockquote: (editor) => editor.commands.toggleBlockquote(),
   'code-block': (editor) => editor.commands.toggleCodeBlock(),
-  math: insertMath,
+  math: openMath,
   link: openLinkPrompt,
 };
