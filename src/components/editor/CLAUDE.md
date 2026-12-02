@@ -231,6 +231,9 @@ The commit goes to the selection captured when the popover opened, without focus
 ## Other extensions
 
 - **Mathematics** is the bundled TipTap extension: `$$...$$` inline, `$$$...$$$` block, or the toolbar button; clicking a rendered node edits it.
+  A formula selected from the keyboard is edited by the Math button or its Shortcut (`openMath`), and an inline one by Enter too.
+  On a block formula Enter keeps adding a line below it, the keyboard's only way past a formula that ends the Body.
+  That Enter is a DOM `keydown` handler, not a keymap: ProseMirror skips the Enter keydown on Chrome for Android, and a keymap would also come after a list item's Enter, which splits the line.
 - **Typography** skips its rules inside a formula still being typed, before the closing `$$` makes it a math node, or `x^2` and `->` would be rewritten out of the LaTeX.
 - **Clear** is not a mark: its button clears nodes and marks.
 - **BodyHint** is TipTap's `Placeholder` for the untouched Body ("press '/' for commands").

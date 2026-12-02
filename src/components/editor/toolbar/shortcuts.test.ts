@@ -172,6 +172,24 @@ describe('editor shortcuts', () => {
     expect(editor.isActive('heading', { level: 1 })).toBe(false);
   });
 
+  it('the Math key edits a selected formula', async () => {
+    const editor = createEditor(
+      '<p>area <span data-type="inline-math" data-latex="x^2"></span></p>'
+    );
+    const asked = vi.fn();
+    editor.storage.textPrompt.registerHost((request, answer) => {
+      asked(request);
+      answer('y^3');
+    });
+    editor.commands.setNodeSelection(6);
+
+    press(editor, ctrl('M', 77, { shiftKey: true }));
+
+    expect(asked).toHaveBeenCalledWith(expect.objectContaining({ initial: 'x^2' }));
+    await vi.waitFor(() => expect(editor.getHTML()).toContain('data-latex="y^3"'));
+    expect(editor.getHTML()).not.toContain('x^2');
+  });
+
   it('clears formatting on Mod+Backslash', () => {
     const editor = createEditor('<p><strong>bold</strong></p>');
     editor.commands.selectAll();
