@@ -179,7 +179,7 @@ export async function drawText(page: Page, text: string) {
 export async function closeNote(page: Page) {
   const back = page.getByRole('button', { name: 'Back' });
   if (await back.isVisible()) await back.click();
-  else await page.getByRole('button', { name: 'Close' }).click();
+  else await page.getByRole('button', { name: 'Close', exact: true }).click();
   // Closing pops history, which lands later: a `goto` or `reload` sent before then is aborted.
   await expect(page).not.toHaveURL(/[?&]note=/);
   // Until its exit fade ends, the dialog's heading names the Note and the feed stays hidden.

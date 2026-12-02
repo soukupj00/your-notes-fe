@@ -272,6 +272,8 @@ The 44px Touch Rule has two mechanisms that are not interchangeable: `.touch-tar
 A third, `.touch-slot`, is for a control on a dense bar (the editor toolbar): it keeps the drawn size and gives a hit box 44px tall and as wide as its slot.
 `.touch-target` is a base-layer rule, so a `min-w-*` or `min-h-*` utility on the same control outranks it (the Radix `Toggle`'s `min-w-8`); such a control takes `coarse:min-w-11 coarse:min-h-11` instead.
 
+Sonner's stylesheet is unlayered, so no utility reaches a toast: the toasts take the theme through Sonner's own colour variables (`ui/sonner.tsx`), and what those miss is an unlayered rule in `globals.css`.
+
 ### Onboarding (`src/lib/tour/`, `src/context/TourProvider.tsx`, `src/components/tour/`)
 
 Onboarding is two guides ([ADR 0024](./docs/adr/0024-a-welcome-at-launch-the-tour-in-settings.md), which supersedes ADR 0023 and 0015).
@@ -344,6 +346,10 @@ Red → green → refactor, applied per layer ([ADR 0003](./docs/adr/0003-testin
 - **A lifecycle move (pin, archive, trash, restore):** `useUndoableLifecycle()`, which toasts its undo; the Card and the open Note both go through it.
 - **A toast with a button (an Undo, Show conflicts, Reload):** `actionToast` (`lib/action-toast.ts`), which holds it until no modal is open, because under one its button can be neither pressed nor reached; a toast without a button is plain `toast`.
   A modal is whatever carries `aria-modal="true"` (`lib/modal.ts`): `ui/dialog.tsx` and `ui/sheet.tsx` set it on every modal, the Welcome and the Tour's popover on their own.
+  A toast leaves after 3 s, paused while the pointer is over it; an Undo with no other way back (an Arrange, a toolbar reset) stays 10 s (`SOLE_UNDO_MS`), and the signed-out and Reload toasts until closed.
+  Such an Undo has a fixed id, so a newer one replaces it, and a later edit of the same data closes it (`dismissActionToast`, held or shown), because its snapshot would drop that edit.
+  Every toast has a close button.
+  A toast with a button already on screen hides while a modal is open (`globals.css`), and on a phone toasts stand above the floating ＋ or pill (`--toast-bottom`).
 - **Tailwind v4:** CSS-based config in `globals.css`, no `tailwind.config.js`.
   `cn` (`lib/utils.ts`) is told the app's own type sizes, shadows and radii, so a new `--text-*`, `--shadow-*` or `--radius-*` token joins its list there; `utils.test.ts` fails until it does.
 - **Browser support:** anything a feature depends on must be Baseline Widely available.

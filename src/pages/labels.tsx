@@ -25,7 +25,7 @@ import { useTags } from '@/hooks/data/useTags.ts';
 import { around, useFocusAfterLeave } from '@/hooks/useFocusAfterLeave.ts';
 import { useKeyboardAffordances } from '@/hooks/useKeyboardAffordances.ts';
 import { useReducedMotion } from '@/hooks/useReducedMotion.ts';
-import { actionToast } from '@/lib/action-toast.ts';
+import { actionToast, dismissActionToast, SOLE_UNDO_MS } from '@/lib/action-toast.ts';
 import { isComposing } from '@/lib/ime.ts';
 import type { ArrangeKind } from '@/lib/label-order.ts';
 import { moveById } from '@/lib/move-by-id.ts';
@@ -35,6 +35,7 @@ import type { Tag } from '@/models.ts';
 
 const ARRANGE_KINDS: ArrangeKind[] = ['az', 'za', 'newest', 'oldest'];
 const HIGHLIGHT_MS = 2000;
+const ARRANGE_UNDO_TOAST = 'labels-arrange-undo';
 
 /** New-label row: the only place a label is created without going through a note. */
 function CreateLabelRow({
@@ -78,8 +79,11 @@ function ArrangeLabelsMenu() {
 
   const arrange = async (kind: ArrangeKind) => {
     const undo = await arrangeTags(kind);
+    // The custom order it overwrites has no other way back.
     actionToast(t(`labels.arrange.done_${kind}`), {
+      id: ARRANGE_UNDO_TOAST,
       action: { label: t('notes.undo'), onClick: () => void undo() },
+      duration: SOLE_UNDO_MS,
     });
   };
 
@@ -326,6 +330,8 @@ export default function LabelsPage() {
   const tags = dropped?.order ?? liveTags;
 
   const reorder = (activeId: string, overId: string) => {
+    // Its Undo would put back the order from before the Arrange, dropping this move.
+    dismissActionToast(ARRANGE_UNDO_TOAST);
     setDropped({ order: moveById(liveTags, activeId, overId), over: liveTags });
     moveTag(activeId, overId).catch(() => setDropped(null));
   };

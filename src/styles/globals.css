@@ -106,6 +106,9 @@
   @media (width < 40rem) {
     :root:has([data-under-floating-bar]) {
       scroll-padding-bottom: calc(6rem + var(--safe-bottom));
+      /* Toasts stand above the floating ＋ or pill: its 1.5rem lift and 3.5rem, and a gap
+         (`floatingBottomBar.ts`); read by `ui/sonner.tsx`. */
+      --toast-bottom: calc(var(--safe-bottom) + 5.5rem);
     }
   }
 
@@ -608,6 +611,24 @@
 [data-sonner-toaster] [data-sonner-toast]:focus-visible,
 [data-sonner-toaster] [data-sonner-toast] :is([data-button], [data-close-button]):focus-visible {
   @apply focus-outline;
+}
+
+/* By day Sonner paints the close button in its own greys, not the variables `ui/sonner.tsx` sets. */
+[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled] [data-close-button] {
+  border-color: var(--normal-border);
+  background: var(--normal-bg);
+  color: var(--normal-text);
+
+  &:hover {
+    border-color: var(--normal-border);
+    background: linear-gradient(var(--accent) 0 0), var(--normal-bg);
+  }
+}
+
+/* Under a modal a toast's button can be neither pressed nor reached, so such a toast waits hidden,
+   as `actionToast` holds a new one (`lib/modal.ts` names a modal the same way). */
+body:has([aria-modal="true"]) [data-sonner-toast]:has([data-button]) {
+  visibility: hidden;
 }
 
 /* `[data-styled]` outranks Sonner's own focus shadow, which ties without it and loads later. */

@@ -1,8 +1,8 @@
 import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { actionToast } from './action-toast.ts';
+import { actionToast, dismissActionToast } from './action-toast.ts';
 
-vi.mock('sonner', () => ({ toast: vi.fn() }));
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }));
 
 const undo = { action: { label: 'Undo', onClick: () => undefined } };
 
@@ -20,6 +20,7 @@ describe('actionToast', () => {
   afterEach(() => {
     document.body.replaceChildren();
     vi.mocked(toast).mockClear();
+    vi.mocked(toast.dismiss).mockClear();
   });
 
   it('shows at once when no modal is open', () => {
@@ -61,5 +62,32 @@ describe('actionToast', () => {
     welcome.remove();
     await settle();
     expect(toast).toHaveBeenCalledOnce();
+  });
+
+  it('dismisses a shown toast by its id', () => {
+    actionToast('Arranged', { ...undo, id: 'arrange' });
+    dismissActionToast('arrange');
+    expect(toast.dismiss).toHaveBeenCalledWith('arrange');
+  });
+
+  it('cancels a held toast, which then never shows', async () => {
+    const modal = openModal();
+    actionToast('Toolbar reset', { ...undo, id: 'reset' });
+    dismissActionToast('reset');
+
+    modal.remove();
+    await settle();
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('replaces a held toast with a newer one of the same id', async () => {
+    const modal = openModal();
+    actionToast('Reset to Minimal', { ...undo, id: 'reset' });
+    actionToast('Reset to Everything', { ...undo, id: 'reset' });
+
+    modal.remove();
+    await settle();
+    expect(toast).toHaveBeenCalledOnce();
+    expect(toast).toHaveBeenCalledWith('Reset to Everything', { ...undo, id: 'reset' });
   });
 });

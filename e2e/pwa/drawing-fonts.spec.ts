@@ -41,7 +41,7 @@ test('offline, a Drawing saved with text still embeds its font', async ({ page, 
     timeout: 20_000,
   });
   await drawText(page, 'Online');
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
 
   await context.setOffline(true);
   await drawText(page, 'Offline');

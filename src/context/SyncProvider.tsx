@@ -118,10 +118,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         label: t('account.section.signIn'),
         onClick: () => void navigate({ to: '/settings' }),
       },
-      cancel: {
-        label: t('account.section.close'),
-        onClick: () => undefined,
-      },
     });
   });
   useEffect(() => {

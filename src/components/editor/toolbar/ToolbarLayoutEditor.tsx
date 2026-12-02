@@ -7,7 +7,7 @@ import { SortableList, SortableRow } from '@/components/ui/SortableList.tsx';
 import { Switch } from '@/components/ui/switch.tsx';
 import { Toggle } from '@/components/ui/toggle.tsx';
 import { usePreferences } from '@/context/PreferencesProvider.tsx';
-import { actionToast } from '@/lib/action-toast.ts';
+import { actionToast, dismissActionToast, SOLE_UNDO_MS } from '@/lib/action-toast.ts';
 import { moveById } from '@/lib/move-by-id.ts';
 import { COMPACT_FOLD_SLOTS, foldIndex } from './foldMarker';
 import { moveMember, setMemberOn, updateFamily } from './layoutEdits';
@@ -15,7 +15,7 @@ import { DEFAULT_PRESET, type ToolbarPresetId, toolbarPreset } from './presets';
 import { getToolbarFamily, itemsInFamily, TOOLBAR_ITEMS } from './registry';
 import { reconcileLayout } from './resolveLayout';
 import { ToolbarPreviewStrip } from './ToolbarPreviewStrip';
-import type { ToolbarFamilyPref, ToolbarLayout } from './types';
+import type { ToolbarFamilyPref, ToolbarLayout, WidthClass } from './types';
 import { useWidthClass } from './useWidthClass';
 
 const PRESETS: ToolbarPresetId[] = ['minimal', 'balanced', 'everything'];
@@ -56,6 +56,8 @@ function SheetSection({
   );
 }
 
+const resetUndoToast = (widthClass: WidthClass) => `toolbar-reset-undo-${widthClass}`;
+
 /**
  * Mounted in Settings and over the editor (ADR 0011, decision 10). It edits the Layout of the
  * Width Class this screen is in, and writes straight through: the bar behind the sheet is the
@@ -77,23 +79,31 @@ export function ToolbarLayoutEditor({
   // Reconciled, because the stored blob may be empty or predate half the registry,
   // and the editor must show every family the user could turn on.
   const layout = reconcileLayout(preferences.toolbar[widthClass], widthClass);
-  const write = (next: ToolbarLayout) =>
+  const store = (next: ToolbarLayout) =>
     setPreference('toolbar', { ...preferences.toolbar, [widthClass]: next });
+  // A hand edit closes a reset's Undo, which would put back the layout from before the reset.
+  const write = (next: ToolbarLayout) => {
+    dismissActionToast(resetUndoToast(widthClass));
+    return store(next);
+  };
 
   // A stamp, not a mode (decision 9): nothing remembers it, so there is no active state. One tap
   // wipes a hand-built layout, so the Undo is what makes it safe. It merges into what is stored
   // then, so it never touches the other Width Class.
   const reset = (preset: ToolbarPresetId) => {
     const before = preferences.toolbar[widthClass];
-    void write(toolbarPreset(preset, widthClass));
+    void store(toolbarPreset(preset, widthClass));
+    // The hand-built layout it overwrites has no other way back.
     actionToast(
       t('settings.toolbar.reset.done', { preset: t(`settings.toolbar.preset.${preset}`) }),
       {
+        id: resetUndoToast(widthClass),
         action: {
           label: t('notes.undo'),
           onClick: () =>
             void setPreference('toolbar', (stored) => ({ ...stored, [widthClass]: before })),
         },
+        duration: SOLE_UNDO_MS,
       }
     );
   };

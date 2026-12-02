@@ -633,6 +633,9 @@
   "dialog": {
     "close": "Close"
   },
+  "toast": {
+    "close": "Close notification"
+  },
   "colors": {
     "default": "No colour",
     "red": "Red",
