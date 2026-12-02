@@ -889,6 +889,8 @@
    combinators are load-bearing: without them a nested checklist sorts the outer list. */
 [data-sink-checked] .prose ul[data-type="taskList"] {
   @apply flex flex-col;
+  /* Focus and screen readers follow the sunk order; Chrome and Edge only (ADR 0013). */
+  reading-flow: flex-visual;
 }
 
 [data-sink-checked] .prose ul[data-type="taskList"] > li {

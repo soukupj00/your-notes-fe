@@ -33,6 +33,50 @@ test.describe('checklist', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
+  // `reading-flow` is Chrome and Edge only (FE CLAUDE.md, Browser support); elsewhere Tab
+  // walks the stored order.
+  test('Tab follows the sunk order on a card and in the editor', async ({ page }) => {
+    await startNote(page, 'Checklist');
+    await page.locator('.tiptap').click();
+    await page.keyboard.type('Alpha');
+    for (const item of ['Bravo', 'Charlie', 'Delta']) {
+      await page.keyboard.press('Enter');
+      await page.keyboard.type(item);
+    }
+    await page.locator('.tiptap ul[data-type="taskList"] > li input').first().click();
+    await page.getByRole('textbox', { name: 'Title' }).fill('Sunk');
+    await closeNote(page);
+
+    const sunk = card(page, 'Sunk');
+    await sunk.locator('[data-slot="note-card-open"]').focus();
+    const body = sunk.locator('.note-card-body');
+    const boxes: string[] = [];
+    for (let step = 0; step < 8 && boxes.length < 4; step++) {
+      await page.keyboard.press('Tab');
+      const name = await body.evaluate((el) => {
+        const active = el.ownerDocument.activeElement;
+        return active && el.contains(active) ? active.getAttribute('aria-label') : null;
+      });
+      if (name) boxes.push(name);
+    }
+    expect(boxes).toEqual(['Bravo', 'Charlie', 'Delta', 'Alpha']);
+
+    await sunk.locator('[data-slot="note-card-open"]').focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('textbox', { name: 'Title' }).focus();
+    const editor = page.locator('.tiptap');
+    const grips: string[] = [];
+    for (let step = 0; step < 16 && grips.length < 4; step++) {
+      await page.keyboard.press('Tab');
+      const name = await editor.evaluate((el) => {
+        const label = el.ownerDocument.activeElement?.getAttribute('aria-label');
+        return label?.startsWith('Reorder ') ? label : null;
+      });
+      if (name) grips.push(name);
+    }
+    expect(grips).toEqual(['Reorder Bravo', 'Reorder Charlie', 'Reorder Delta', 'Reorder Alpha']);
+  });
+
   test('the grip reorders an item, and the order is what is saved', async ({ page }) => {
     await startNote(page, 'Checklist');
     await page.locator('.tiptap').click();

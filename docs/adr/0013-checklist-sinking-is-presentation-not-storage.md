@@ -118,3 +118,10 @@ The old plugin could only float it back to the *top of the checked block*, which
   `text-decoration` is not animatable, and faking it with a scaling gradient would draw a line across the text at the same moment the row glides downward: two animations competing for one eye.
   `line-through` lands instantly while `color` transitions to `--muted-foreground`, so the row recedes as it falls.
 - Vocabulary lands in `CONTEXT.md` as **Sinking**, under *Core entities*.
+
+## Amended 2026-12-02: focus and screen readers follow the drawn order
+
+With `order` alone, Tab and a screen reader walked the authored order while the eye saw the sunk one, on the Card and in the Editor.
+The sinking list now also sets `reading-flow: flex-visual`, so both follow the drawn order.
+It is Limited availability (Chrome and Edge), a recorded exception to the browser support rule; where it is ignored they walk the authored order as before.
+The caret, copy and serialisation are unaffected, and the grip's arrow keys still move a row by its stored position.
