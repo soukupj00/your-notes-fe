@@ -99,7 +99,12 @@ describe('TaskItem extension', () => {
       expect(grip).not.toBeNull();
 
       grip.dispatchEvent(
-        new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse' })
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          pointerId: 1,
+          pointerType: 'mouse',
+          isPrimary: true,
+        })
       );
       // Mutation observers report asynchronously.
       await new Promise((resolve) => setTimeout(resolve, 0));
