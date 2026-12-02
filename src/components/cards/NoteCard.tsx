@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CardActions } from '@/components/cards/CardActions.tsx';
 import { CardMedia } from '@/components/cards/CardMedia.tsx';
 import { CardPin } from '@/components/cards/CardPin.tsx';
+import { watchCardCap } from '@/components/cards/cardCap.ts';
 import { untitledCardName } from '@/components/cards/untitledCardName.ts';
 import { NoteBody } from '@/components/NoteBody.tsx';
 import { ReminderChip } from '@/components/reminders/ReminderChip.tsx';
@@ -100,14 +101,17 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, attachments, onSelect 
     [note.id, updateNote, reducedMotion]
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `hasProse` is the trigger; the container exists only while it is true, and a ref cannot be watched.
+  useLayoutEffect(() => {
+    const root = proseRef.current;
+    if (root) return watchCardCap(root);
+  }, [hasProse]);
+
   // Before paint is the only moment the rows can animate from where they were. The rebuild
   // replaces every node, so rows match by index, not identity (`flip-rows.ts`).
   // biome-ignore lint/correctness/useExhaustiveDependencies: `prose` is the trigger; the effect reads only refs and must rerun after each body re-render.
   useLayoutEffect(() => {
     const root = proseRef.current;
-    // Fade only real overflow: on a note that simply ends it would promise text that is not there.
-    if (root) root.toggleAttribute('data-clipped', root.scrollHeight > root.clientHeight + 1);
-
     const before = flipRef.current;
     flipRef.current = null;
     if (before && root) playRows(root, before);
@@ -216,8 +220,9 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, attachments, onSelect 
             html={prose}
             onClick={handleChecklistClick}
             // `line-clamp-6` silently does nothing on a checklist, whose rows are flex (measured),
-            // so `max-height` is the bound that actually holds.
-            className="note-card-body wrap-anywhere line-clamp-6 max-h-[calc(6*1.45em)] min-w-0 max-w-full overflow-hidden text-body text-foreground [&_*]:max-w-full [&_li]:text-body [&_p]:text-body"
+            // so `max-height` is the bound that actually holds. Clipped, not hidden, because find
+            // in page and focus scroll a hidden body and leave it scrolled.
+            className="note-card-body wrap-anywhere line-clamp-6 max-h-[calc(6*1.45em)] min-w-0 max-w-full overflow-clip text-body text-foreground [&_*]:max-w-full [&_li]:text-body [&_p]:text-body"
           />
         )}
 
