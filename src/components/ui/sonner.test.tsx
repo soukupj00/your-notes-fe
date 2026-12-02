@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { toast } from 'sonner';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Toaster } from './sonner.tsx';
+
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 describe('Toaster', () => {
   // Sonner's Alt+T is Option+T on a Mac, which types a character there.
@@ -26,5 +28,12 @@ describe('Toaster', () => {
     expect(document.querySelector<HTMLElement>('[data-sonner-toaster]')?.style.fontFamily).toBe(
       'var(--font-sans)'
     );
+  });
+
+  it('gives every toast a close button, named in the app’s language', async () => {
+    render(<Toaster />);
+    act(() => void toast('Saved'));
+
+    expect(await screen.findByRole('button', { name: 'toast.close' })).toBeInTheDocument();
   });
 });

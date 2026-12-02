@@ -22,7 +22,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('sonner', () => ({ toast: vi.fn() }));
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }));
 
 /** The Width Class of the screen the editor is shown on, which is the one it edits. */
 let screenWidthClass: WidthClass = 'wide';
@@ -88,6 +88,7 @@ function stubRowGeometry() {
 beforeEach(() => setWidth(1280));
 afterEach(async () => {
   vi.mocked(toast).mockClear();
+  vi.mocked(toast.dismiss).mockClear();
   // The geometry stub is a prototype spy, and this suite has no `restoreMocks`:
   // left in place it would hand fabricated rects to every test that follows,
   // and a second `stubRowGeometry` would capture the spy as its own original.
@@ -418,7 +419,7 @@ describe('a reset', () => {
     vi.mocked(toast).mock.calls[call][1]?.action as unknown as { onClick: () => void };
 
   it.each(['compact', 'wide'] as const)(
-    'on %s stamps the preset, toasts with Undo, and marks that Width Class default',
+    'on %s stamps the preset, toasts a ten-second Undo, and marks that Width Class default',
     async (width) => {
       const user = userEvent.setup();
       renderEditor(width);
@@ -430,7 +431,11 @@ describe('a reset', () => {
       );
       expect(toast).toHaveBeenCalledWith(
         'settings.toolbar.reset.done:settings.toolbar.preset.minimal',
-        expect.objectContaining({ action: expect.objectContaining({ label: 'notes.undo' }) })
+        expect.objectContaining({
+          id: `toolbar-reset-undo-${width}`,
+          action: expect.objectContaining({ label: 'notes.undo' }),
+          duration: 10_000,
+        })
       );
       expect(preset(DEFAULT_PRESET[width])).toHaveTextContent('settings.toolbar.preset.isDefault');
     }
@@ -462,6 +467,20 @@ describe('a reset', () => {
 
     await waitFor(async () => expect((await storedToolbar()).compact).toEqual(before));
     expect((await storedToolbar()).wide).toEqual(wideAfter);
+  });
+
+  it('a later edit of that Width Class closes the Undo, which would drop the edit', async () => {
+    const user = userEvent.setup();
+    renderEditor('compact');
+    await user.click(preset('minimal'));
+    await waitFor(async () =>
+      expect((await storedToolbar()).compact).toEqual(toolbarPreset('minimal', 'compact'))
+    );
+    expect(toast.dismiss).not.toHaveBeenCalledWith('toolbar-reset-undo-compact');
+
+    await user.click(switchFor('history'));
+
+    expect(toast.dismiss).toHaveBeenCalledWith('toolbar-reset-undo-compact');
   });
 });
 

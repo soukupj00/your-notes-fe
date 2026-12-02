@@ -11,8 +11,11 @@ import LabelsPage from './labels.tsx';
 // The real Toaster removes a dismissed toast on a timer of its own that outlives the test file's
 // window; the Undo button itself is driven in e2e/label-order.spec.ts.
 const toastMock = vi.fn();
+const dismissMock = vi.fn();
 vi.mock('sonner', () => ({
-  toast: (...args: unknown[]) => toastMock(...args),
+  toast: Object.assign((...args: unknown[]) => toastMock(...args), {
+    dismiss: (...args: unknown[]) => dismissMock(...args),
+  }),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -341,7 +344,7 @@ describe('label order', () => {
     await waitFor(async () => expect((await tagById(testStore, 't1'))?.name).toBe('Home office'));
   });
 
-  it('Arrange A to Z reorders, toasts, and Undo puts the order back', async () => {
+  it('Arrange A to Z reorders, toasts a ten-second Undo, and Undo puts the order back', async () => {
     await putTag('t1', 'Beta', undefined, 'a0');
     await putTag('t2', 'Alpha', undefined, 'a1');
     render(<LabelsPage />);
@@ -353,11 +356,30 @@ describe('label order', () => {
 
     await waitFor(() => expect(rowNames()).toEqual(['Alpha', 'Beta']));
     expect(toastMock).toHaveBeenCalledWith('labels.arrange.done_az', {
+      id: 'labels-arrange-undo',
       action: { label: 'notes.undo', onClick: expect.any(Function) },
+      duration: 10_000,
     });
 
     toastMock.mock.lastCall?.[1].action.onClick();
     await waitFor(() => expect(rowNames()).toEqual(['Beta', 'Alpha']));
+  });
+
+  it('a later move closes the Arrange Undo, which would drop that move', async () => {
+    await putTag('t1', 'Beta', undefined, 'a0');
+    await putTag('t2', 'Alpha', undefined, 'a1');
+    render(<LabelsPage />);
+    await screen.findByRole('textbox', { name: 'labels.rename:Beta' });
+    await userEvent.click(screen.getByRole('button', { name: 'labels.arrange.label' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'labels.arrange.az' }));
+    await waitFor(() => expect(rowNames()).toEqual(['Alpha', 'Beta']));
+    expect(dismissMock).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'labels.dragHandle:Alpha' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'dnd.moveDown' }));
+
+    await waitFor(() => expect(rowNames()).toEqual(['Beta', 'Alpha']));
+    expect(dismissMock).toHaveBeenCalledWith('labels-arrange-undo');
   });
 });
 

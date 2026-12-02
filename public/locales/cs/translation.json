@@ -645,6 +645,9 @@
   "dialog": {
     "close": "Zavřít"
   },
+  "toast": {
+    "close": "Zavřít oznámení"
+  },
   "colors": {
     "default": "Bez barvy",
     "red": "Červená",

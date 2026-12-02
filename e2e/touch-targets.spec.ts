@@ -275,6 +275,23 @@ test('a label pill is removed by a fingertip', async ({ page }) => {
   }
 });
 
+// The disc sits on the toast's top-left corner, 19px from the screen's edge, so its halo's left
+// half is partly off screen; the rest is checked.
+test("a toast's close button is reached by a fingertip", async ({ page }) => {
+  await page.goto('/labels');
+  await page.getByRole('textbox', { name: 'Label name' }).fill('Alpha');
+  await page.getByRole('button', { name: 'Create label' }).click();
+  await page.getByRole('button', { name: 'Arrange labels' }).click();
+  await page.getByRole('menuitem', { name: 'Z to A' }).click();
+
+  await expectLandsAt(page.getByRole('button', { name: 'Close notification' }), [
+    [REACH, -REACH],
+    [REACH, REACH],
+    [0, -REACH],
+    [0, REACH],
+  ]);
+});
+
 test('the text and highlight swatches are fingertip-sized', async ({ page }) => {
   await everythingOnTheBar(page);
   await startNote(page, 'Note');

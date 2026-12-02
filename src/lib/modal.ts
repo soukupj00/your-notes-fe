@@ -6,11 +6,11 @@ export function modalIsOpen(): boolean {
   return document.querySelector(OPEN_MODAL) !== null;
 }
 
-/** Runs `then` now, or as soon as no modal is open. */
-export function whenNoModal(then: () => void): void {
+/** Runs `then` now, or as soon as no modal is open; the returned function cancels a wait. */
+export function whenNoModal(then: () => void): () => void {
   if (!modalIsOpen()) {
     then();
-    return;
+    return () => undefined;
   }
   const observer = new MutationObserver(() => {
     if (modalIsOpen()) return;
@@ -22,4 +22,5 @@ export function whenNoModal(then: () => void): void {
     subtree: true,
     attributeFilter: ['aria-modal'],
   });
+  return () => observer.disconnect();
 }
