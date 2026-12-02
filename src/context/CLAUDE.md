@@ -8,7 +8,7 @@ App-wide providers.
 `routes/__root.tsx` adds `TourProvider` around `SyncProvider` around the nav shell, because both need the router:
 
 - The Tour reads the location, marks the whole body inert and portals past the app, so it sits above the shell.
-  The Welcome, beside the shell, does the same for launch.
+  The Welcome, beside the shell, is a native modal `<dialog>` at launch, so the top layer makes the rest inert.
 - Sync shows toasts that link into the app, so it sits inside the router.
 
 `/share/$token` gets neither (root `CLAUDE.md`, Routing).

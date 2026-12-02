@@ -47,7 +47,7 @@ test('N under the launch Welcome opens nothing', async ({ page, isMobile }) => {
   await page.goto('/');
   const welcome = page.getByTestId('welcome');
   await expect(welcome).toBeVisible();
-  // A click on the scrim leaves focus on body, outside the Welcome's dialog.
+  // A click on the scrim takes focus off its button, so only the open modal holds the key.
   await welcome.click({ position: { x: 5, y: 5 } });
   await expect(welcome).toBeVisible();
 
