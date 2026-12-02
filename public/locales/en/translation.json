@@ -176,6 +176,7 @@
       "remove": "Remove link"
     },
     "slash": {
+      "label": "Commands",
       "noResults": "Nothing matches"
     },
     "toolbar": {

@@ -259,6 +259,9 @@ The commit goes to the selection captured when the popover opened, without focus
 - The slash menu mounts inside the dialog, never on `body`.
   A Radix modal sets `pointer-events: none` on `body` and locks scrolling outside its own subtree, so a menu on `body` shows but takes no click, tap or wheel.
   The dialog scrolls and is transformed, which would clip a fixed child, so the menu is a `popover="manual"` shown in the top layer.
+- The slash menu never takes focus, or the query could not be typed, so the text owns it while it is open: `aria-controls` and `aria-activedescendant` on the text point at the listbox and its highlighted option.
+  `SlashMenu.ts` sets and clears them itself, since ProseMirror rewrites only the attributes it set, and the list unmounts a moment after the menu closes.
+  `aria-expanded` is left out: ARIA does not allow it on a textbox, and Chrome drops it.
 
 ## Testing extensions
 
