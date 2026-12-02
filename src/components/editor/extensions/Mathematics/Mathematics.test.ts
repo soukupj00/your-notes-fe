@@ -145,6 +145,16 @@ describe('Mathematics extension', () => {
         initial: 'x^2',
       });
     });
+
+    it.each([
+      ['an empty', ''],
+      ['a blank', '  '],
+    ])('applying %s answer deletes that formula and keeps the text', async (_, value) => {
+      answerPrompts(editor, value);
+      getButtonProps(editor).action?.();
+      await vi.waitFor(() => expect(formulas(editor)).toEqual([]));
+      expect(editor.getText()).toContain('area');
+    });
   });
 
   const inline = '<span data-type="inline-math" data-latex="x^2"></span>';

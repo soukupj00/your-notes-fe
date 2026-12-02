@@ -40,9 +40,14 @@ async function editMath(
   if (latex === null) {
     return;
   }
-  const update = kind === 'inlineMath' ? 'updateInlineMath' : 'updateBlockMath';
-  // Pass `pos` explicitly: without it the update command reads the original cursor
+  // Pass `pos` explicitly: without it the command reads the original cursor
   // selection (not the clicked node) and would no-op inside a chain.
+  if (!latex.trim()) {
+    const remove = kind === 'inlineMath' ? 'deleteInlineMath' : 'deleteBlockMath';
+    editor.chain()[remove]({ pos }).focus().run();
+    return;
+  }
+  const update = kind === 'inlineMath' ? 'updateInlineMath' : 'updateBlockMath';
   editor.chain()[update]({ latex, pos }).focus().run();
 }
 
