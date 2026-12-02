@@ -1,3 +1,5 @@
+import { sinkingOn } from './drawnOrder';
+
 /** `candidates` are stored indices in visual order. Indices above the item's own shift
  *  down by one once it is removed, which is all the arithmetic there is. */
 export function dropIndex(stored: number, candidates: number[], slot: number): number {
@@ -85,7 +87,7 @@ export function startTaskItemDrag({ event, item, onDrop }: TaskItemDragArgs): vo
     (el): el is HTMLElement => el instanceof HTMLElement && el !== item
   );
   const group = item.dataset.checked;
-  const sinking = document.documentElement.hasAttribute('data-sink-checked');
+  const sinking = sinkingOn();
   const candidates = rows
     .filter((row) => !sinking || row.dataset.checked === group)
     .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);

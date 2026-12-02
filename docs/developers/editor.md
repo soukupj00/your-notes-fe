@@ -91,6 +91,7 @@ A Checklist is TipTap's task list inside the Body.
 Ticked items sink below unticked ones by a CSS `order` rule, never by moving them in the document ([ADR 0013](../adr/0013-checklist-sinking-is-presentation-not-storage.md)).
 The stored order is the order the user typed, and it is what a Backup and Sync carry.
 `extensions/TaskList/ChecklistFlip.ts` only animates the travel between the two places.
+The reorder grip follows what is drawn: its drag and arrow keys move a row only among rows of its own ticked state, and a keyboard move announces the drawn position (`extensions/TaskItem/drawnOrder.ts`).
 
 ## Testing an extension
 

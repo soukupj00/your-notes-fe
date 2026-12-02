@@ -109,6 +109,43 @@ test.describe('checklist', () => {
     await expect(order.locator('li[data-type="taskItem"]')).toHaveText(['Two', 'Three', 'One']);
   });
 
+  test('with Sinking on, the arrow keys move a row past the rows drawn beside it', async ({
+    page,
+  }) => {
+    await startNote(page, 'Checklist');
+    await page.locator('.tiptap').click();
+    for (const [i, words] of ['One', 'Two', 'Three', 'Four'].entries()) {
+      if (i > 0) await page.keyboard.press('Enter');
+      await page.keyboard.type(words);
+    }
+    const rows = page.locator('.tiptap ul[data-type="taskList"] > li');
+    await rows.nth(1).getByRole('checkbox').check();
+    const drawn = () =>
+      rows.evaluateAll((lis) =>
+        lis
+          .map((li) => ({ words: li.textContent?.trim(), top: li.getBoundingClientRect().top }))
+          .sort((a, b) => a.top - b.top)
+          .map((row) => row.words)
+      );
+    await expect.poll(drawn).toEqual(['One', 'Three', 'Four', 'Two']);
+
+    await page.getByRole('button', { name: 'Reorder One' }).focus();
+    await page.keyboard.press('ArrowDown');
+
+    await expect.poll(drawn).toEqual(['Three', 'One', 'Four', 'Two']);
+    await expect(page.getByRole('status').filter({ hasText: 'moved' })).toHaveText(
+      'One moved to position 2.'
+    );
+    await expect(page.getByRole('button', { name: 'Reorder One' })).toBeFocused();
+
+    // The ticked row is alone in its group, so no key moves it: Up meets the seam, Down the end.
+    const two = page.getByRole('button', { name: 'Reorder Two' });
+    await two.focus();
+    for (const key of ['ArrowUp', 'ArrowDown']) await page.keyboard.press(key);
+    await expect(rows).toHaveText(['Two', 'Three', 'One', 'Four']);
+    await expect(two).toBeFocused();
+  });
+
   test.describe('a checklist taller than the Note', () => {
     const count = 30;
     const names = Array.from({ length: count }, (_, i) => `Item ${i + 1}`);
