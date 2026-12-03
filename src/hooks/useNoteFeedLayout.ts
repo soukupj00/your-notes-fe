@@ -41,8 +41,7 @@ function layoutsMatch(
       a !== undefined &&
       b !== undefined &&
       Math.abs(a.x - b.x) <= PIXEL_TOLERANCE &&
-      Math.abs(a.y - b.y) <= PIXEL_TOLERANCE &&
-      Math.abs(a.width - b.width) <= PIXEL_TOLERANCE
+      Math.abs(a.y - b.y) <= PIXEL_TOLERANCE
     );
   });
 }

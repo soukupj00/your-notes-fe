@@ -17,8 +17,8 @@ describe('calculateNoteFeedLayout', () => {
     expect(layout.columns).toBe(1);
     expect(layout.itemWidth).toBe(704);
     expect(layout.placements).toEqual({
-      first: { x: 148, y: 0, width: 704 },
-      second: { x: 148, y: 114, width: 704 },
+      first: { x: 148, y: 0 },
+      second: { x: 148, y: 114 },
     });
     expect(layout.height).toBe(194);
   });
@@ -40,10 +40,10 @@ describe('calculateNoteFeedLayout', () => {
     expect(layout.columns).toBe(3);
     expect(layout.itemWidth).toBe(224);
     expect(layout.placements).toEqual({
-      first: { x: 0, y: 0, width: 224 },
-      second: { x: 238, y: 0, width: 224 },
-      third: { x: 476, y: 0, width: 224 },
-      fourth: { x: 476, y: 94, width: 224 },
+      first: { x: 0, y: 0 },
+      second: { x: 238, y: 0 },
+      third: { x: 476, y: 0 },
+      fourth: { x: 476, y: 94 },
     });
     expect(layout.height).toBe(200);
   });

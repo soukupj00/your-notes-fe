@@ -3,7 +3,6 @@ export type NoteFeedLayoutMode = 'masonry' | 'stack';
 type NoteFeedPlacement = {
   x: number;
   y: number;
-  width: number;
 };
 
 export type NoteFeedLayout = {
@@ -60,7 +59,6 @@ export function calculateNoteFeedLayout({
     placements[item.id] = {
       x: stackInset + targetColumn * (itemWidth + safeGap),
       y: columnHeights[targetColumn],
-      width: itemWidth,
     };
     columnHeights[targetColumn] += Math.max(0, item.height) + safeGap;
   }
