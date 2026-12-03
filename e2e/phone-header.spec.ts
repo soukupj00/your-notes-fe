@@ -77,17 +77,20 @@ for (const { path, title, state, tagged } of PAGES) {
   });
 }
 
-test('on a phone the header keeps one height from page to page', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the phone app bar');
+// Holds at both widths while search shares the header row; where it drops below (`feed-row`), a
+// feed's header is taller by that row.
+test('the header keeps one height from page to page', async ({ page, isMobile }) => {
   await skipTour(page);
-  const heights = new Set<number>();
-  for (const path of ['/', '/archive', '/trash', '/labels', '/settings', '/settings/general']) {
+  const header = page.locator('header');
+  const height = async () => (await header.boundingBox())?.height;
+  await page.goto('/');
+  await expect(header.getByRole('searchbox').filter({ visible: true })).toBeVisible();
+  if (isMobile) await expect.poll(height).toBe(70);
+  const feedHeight = await height();
+  for (const path of ['/archive', '/trash', '/labels', '/settings', '/settings/general']) {
     await page.goto(path);
-    await expect(page.locator('header [data-slot="app-bar"]')).toBeVisible();
-    const box = await page.locator('header').boundingBox();
-    heights.add(box?.height ?? 0);
+    await expect.poll(height, { message: path }).toBe(feedHeight);
   }
-  expect([...heights]).toHaveLength(1);
 });
 
 // Safari on iOS zooms the page when a field under 16px takes focus, and stays zoomed.

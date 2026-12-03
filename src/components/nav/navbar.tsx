@@ -46,7 +46,7 @@ function Navbar() {
           as wide as the bar's. The open sidebar decides whether one row fits; else search drops
           below. */}
       <div className="@container hidden px-4 py-2 sm:block">
-        <div className="grid feed-row:grid-cols-[minmax(var(--header-side),1fr)_var(--feed-column)_minmax(var(--header-side),1fr)] grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2">
+        <div className="grid min-h-(--search-pill-height) feed-row:grid-cols-[minmax(var(--header-side),1fr)_var(--feed-column)_minmax(var(--header-side),1fr)] grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2">
           <SidebarTrigger className="justify-self-start" />
 
           {searchable && (

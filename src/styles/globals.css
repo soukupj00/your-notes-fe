@@ -95,6 +95,10 @@
        column matches it so search stays centred. Search and the capture bar share one width. */
     --header-side: 9.75rem;
     --feed-column: min(32rem, 100cqw - 2 * var(--header-side) - 2rem);
+
+    /* The header's search pill, and from `sm:` up the header row's floor, so a page without search
+       keeps a feed's height. */
+    --search-pill-height: calc(2.75rem + 2px);
   }
 
   /* Focus and `scrollIntoView` stop clear of the sticky navbar (`publishNavHeight`), outline
