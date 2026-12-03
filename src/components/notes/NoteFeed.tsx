@@ -20,8 +20,8 @@ type NoteFeedProps = {
 };
 
 /**
- * One placement path for Masonry and Stack (DESIGN.md, Layout): only each card's x/y/width
- * target changes, so DOM order stays reading order through every switch.
+ * One placement path for Masonry and Stack (DESIGN.md, Layout): only each card's x/y target
+ * changes, so DOM order stays reading order through every switch.
  */
 export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedProps) {
   const ids = useMemo(() => notes.map((note) => note.id), [notes]);
@@ -78,8 +78,9 @@ export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedP
           }
 
           return (
-            // Animation targets, not static styles: a measurement can commit before Motion's
-            // snapshot, and static left/top/width would then jump instead of animating.
+            // Position is an animation target, not a static style: a measurement can commit before
+            // Motion's snapshot, and a static left/top would jump. Width is static on purpose: a
+            // width spring reflows and re-packs every card on every frame.
             <m.li
               key={note.id}
               data-note-feed-id={note.id}
@@ -87,23 +88,21 @@ export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedP
               initial={{
                 x: placement.x,
                 y: placement.y,
-                width: placement.width,
                 opacity: 0,
               }}
               animate={{
                 x: placement.x,
                 y: placement.y,
-                width: placement.width,
                 opacity: 1,
               }}
               exit={{ opacity: 0 }}
               transition={{
                 x: layoutTransition,
                 y: layoutTransition,
-                width: layoutTransition,
                 opacity: presenceTransition,
               }}
               className="absolute top-0 left-0"
+              style={{ width: layout.itemWidth }}
             >
               {card}
             </m.li>
