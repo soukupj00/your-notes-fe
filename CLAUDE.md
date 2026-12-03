@@ -217,6 +217,7 @@ When the Card is gone before the Note's dialog closes, `useOpenerFocus` applies 
 Its pills scroll sideways on one line above the Note's controls, which share the Label trigger's row, so however many labels a Note carries the controls stay on one row.
 It is handed the editor's Draft and labels after `draft.ensureSaved()`, so a Draft earns its row on its first label.
 `TagPills` renders a Note's labels read-only on the Card, tinted from the shared Note and Tag palette (`lib/note-colors.ts`).
+On a label's page the Cards leave that label off (`omitTagId`), so the three places and the `+N` count only the others; any other label picked in the filter row stays on, since its chip shows what matched.
 `/labels` is the manage view: create, order (drag or Arrange), rename, colour, merge, delete.
 A label deleted or merged there hands focus to the next row's drag handle, else the previous one's, else the new-label field, or the heading where keyboard affordances are off, so no software keyboard rises; focus the user has moved meanwhile stays.
 Every reorderable list shares `ui/SortableList.tsx`: a handle drags, moves by keyboard, or, tapped without a drag, opens Move up and Move down for anyone who cannot drag ([ADR 0011](./docs/adr/0011-toolbar-items-and-families.md), decision 12).

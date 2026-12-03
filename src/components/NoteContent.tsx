@@ -55,6 +55,7 @@ export function NoteContent({
         emptyKey={emptyKey}
         onSelect={onSelect}
         headingRef={headingRef}
+        omitTagId={scope.tagId}
       />
     </>
   );
@@ -66,12 +67,14 @@ function FeedBody({
   emptyKey,
   onSelect,
   headingRef,
+  omitTagId,
 }: {
   notes: Note[];
   loading: boolean;
   emptyKey: string;
   onSelect: (id: string, intent?: Intent) => void;
   headingRef: RefObject<HTMLElement | null>;
+  omitTagId?: string;
 }) {
   const { viewMode } = useViewMode();
   const { t } = useTranslation();
@@ -111,6 +114,7 @@ function FeedBody({
       label={t('notes.feed')}
       onSelect={onSelect}
       headingRef={headingRef}
+      omitTagId={omitTagId}
     />
   );
 }

@@ -36,16 +36,18 @@ interface NoteCardProps {
   /** Rows the feed already joined on; absent means the card resolves its own. */
   attachments?: NoteAttachments;
   onSelect: (id: string, intent?: Intent) => void;
+  /** The Tag its Feed is scoped to: every Card there carries it, and the page's heading names it. */
+  omitTagId?: string;
 }
 
-export const NoteCard: React.FC<NoteCardProps> = ({ note, attachments, onSelect }) => {
+export const NoteCard: React.FC<NoteCardProps> = ({ note, attachments, onSelect, omitTagId }) => {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const { updateNote } = useNoteActions();
   const lifecycle = useUndoableLifecycle();
   // A feed card reads the labels `useNoteFeed` joined on; only a bare note opens its own query.
   const liveTags = useTagsForNote(note.tags ? null : note.id);
-  const tags = note.tags ?? liveTags;
+  const tags = (note.tags ?? liveTags).filter((tag) => tag.id !== omitTagId);
 
   // CardMedia summarises attachments, so the preview is prose only and shows nothing twice.
   const prose = stripAttachmentNodes(note.body);

@@ -48,8 +48,16 @@ vi.mock('@/context/viewModeProvider.tsx', () => ({
 // Measurement and Motion have their own seams; this suite only verifies that
 // query results and the chosen mode reach the populated feed.
 vi.mock('@/components/notes/NoteFeed.tsx', () => ({
-  NoteFeed: ({ notes, mode }: { notes: Note[]; mode: 'masonry' | 'stack' }) => (
-    <ul data-testid="note-feed" data-layout={mode}>
+  NoteFeed: ({
+    notes,
+    mode,
+    omitTagId,
+  }: {
+    notes: Note[];
+    mode: 'masonry' | 'stack';
+    omitTagId?: string;
+  }) => (
+    <ul data-testid="note-feed" data-layout={mode} data-omit-tag-id={omitTagId}>
       {notes.map((note) => (
         <li key={note.id} data-testid="note-card">
           {note.id}
@@ -102,6 +110,19 @@ describe('NoteContent layout', () => {
     viewModeState.viewMode = 'stack';
     render(<NoteContent scope={{ state: 'active' }} onSelect={vi.fn()} headingRef={createRef()} />);
     expect(screen.getAllByTestId('note-card')).toHaveLength(3);
+  });
+
+  it.each([
+    [{ state: 'active', tagId: 'tag-1' } as const, 'tag-1'],
+    [{ state: 'active' } as const, undefined],
+    [{ state: 'archived' } as const, undefined],
+  ])("hands a %o feed's label to its Cards to leave out", (scope, omitted) => {
+    notesState.notes = [note('a')];
+    render(<NoteContent scope={scope} onSelect={vi.fn()} headingRef={createRef()} />);
+
+    const feed = screen.getByTestId('note-feed');
+    if (omitted) expect(feed).toHaveAttribute('data-omit-tag-id', omitted);
+    else expect(feed).not.toHaveAttribute('data-omit-tag-id');
   });
 });
 
