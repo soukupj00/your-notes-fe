@@ -25,7 +25,7 @@ The store itself is described in [`src/data/CLAUDE.md`](../../data/CLAUDE.md).
 | `useNoteActions()` | read one Note once (`getNote`), create, update and purge, plus the lifecycle moves (pin, archive, trash, restore, empty trash) |
 | `useTagActions()` | create, update, delete, merge, move and arrange, and link or unlink a Tag and a Note |
 | `useAttachmentActions()` | create, read, update, clone, and the two orphan sweeps |
-| `useBackup()` | export and import a Backup (`lib/`), bound to the store |
+| `useBackup()` | export and import a Backup (`lib/`), bound to the store, and whether the Device holds anything to save (`deviceIsEmpty`) |
 | `useSaveBackup()` | "Save a Backup" as one user act: `busy`, and `save`, which toasts its outcome |
 | `useEraseDevice()` | empties the store, the last step of a sign-out |
 

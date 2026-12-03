@@ -25,6 +25,7 @@ Rozhraní mluví jazykem domény: o poznámkách, štítcích a přílohách, ni
   Předvolby tu nejsou; žijí v `localStorage`, protože patří zařízení.
 - `sync` je to, co aplikace dluží serveru, a volá ho jen synchronizační engine.
 - `exportAll` a `importAll` jsou to, co záloha čte a zapisuje; import do úložiště přidává a nic neodebírá.
+  `isEmpty` importu řekne, zda je před ním co ukládat.
 
 Komponenty úložiště samy nikdy nevolají.
 Jdou přes hooky v `src/hooks/data/`: `useNoteFeed` pro přehled (feed), `useNoteActions`, `useTagActions` a `useAttachmentActions` pro změny a `useTags`, `useTagsForNote` a `useNoteAttachments` pro živá čtení.

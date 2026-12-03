@@ -293,6 +293,15 @@ export function createDexieLocalStore({
           attachments: plain(attachments),
         } satisfies Snapshot;
       }),
+    isEmpty: () =>
+      db.transaction('r', db.notes, db.tags, db.attachments, async () => {
+        const counts = await Promise.all([
+          db.notes.count(),
+          db.tags.count(),
+          db.attachments.count(),
+        ]);
+        return counts.every((count) => count === 0);
+      }),
     importAll: (snapshot) =>
       db.transaction(
         'rw',

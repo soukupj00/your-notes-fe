@@ -19,14 +19,16 @@ function errorKey(error: unknown): string {
 
 /**
  * An Import overwrites the Notes it recognises (ADR 0019), so the archive is validated before the
- * dialog opens and "back up first" lives in that dialog. Both flows pick a destination first.
+ * dialog opens and "back up first" lives in that dialog, unless the Device holds nothing to save.
+ * Both flows pick a destination first.
  */
 export function BackupSection() {
   const { t } = useTranslation();
-  const { exportBackup, importBackup } = useBackup();
+  const { exportBackup, importBackup, deviceIsEmpty } = useBackup();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<ParsedBackup | null>(null);
   const [backupFirst, setBackupFirst] = useState(true);
+  const [nothingToSave, setNothingToSave] = useState(false);
 
   const exporting = useSaveBackup();
   const importing = useAction();
@@ -40,7 +42,9 @@ export function BackupSection() {
     void importing.run(
       async () => {
         const parsed = await parseBackupZip(new Uint8Array(await file.arrayBuffer()));
-        setBackupFirst(true);
+        const empty = await deviceIsEmpty();
+        setNothingToSave(empty);
+        setBackupFirst(!empty);
         setPending(parsed);
       },
       { failure: errorKey }
@@ -53,6 +57,13 @@ export function BackupSection() {
     setPending(null);
     void importing.run(
       async () => {
+        // A first pull can fill the Device while the dialog is open, and the copy is then owed.
+        if (nothingToSave && !(await deviceIsEmpty())) {
+          setNothingToSave(false);
+          setBackupFirst(true);
+          setPending(backup);
+          return false;
+        }
         // Backing out of the safety copy backs out of the import: it could still overwrite the
         // Notes the user just declined to lose. A failed copy throws before the first write.
         if (backupFirst && (await exportBackup('-before-import')) === 'cancelled') {
@@ -129,11 +140,13 @@ export function BackupSection() {
         onConfirm={confirmImport}
         destructive={false}
         body={
-          <LabeledCheckbox
-            label={t('settings.backup.confirmImport.backupFirst')}
-            checked={backupFirst}
-            onToggle={() => setBackupFirst((value) => !value)}
-          />
+          nothingToSave ? undefined : (
+            <LabeledCheckbox
+              label={t('settings.backup.confirmImport.backupFirst')}
+              checked={backupFirst}
+              onToggle={() => setBackupFirst((value) => !value)}
+            />
+          )
         }
       />
     </SettingsSection>

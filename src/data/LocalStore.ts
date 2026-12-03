@@ -174,6 +174,8 @@ export interface LocalStore {
 
   /** A consistent copy of everything a Backup carries. */
   exportAll(): Promise<Snapshot>;
+  /** True while it holds no Note, in any state, no Tag and no Attachment. */
+  isEmpty(): Promise<boolean>;
   /**
    * Adds what an Import carries, atomically, and removes nothing (ADR 0019). A Note is written
    * over the one held under its id; a held Tag or Attachment stays as it is, a Tag also when only

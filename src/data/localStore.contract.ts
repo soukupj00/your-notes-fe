@@ -407,6 +407,22 @@ export function describeLocalStoreContract(makeStore: () => Promise<LocalStore>)
     });
 
     describe('whole store', () => {
+      it('isEmpty is true while it holds no Note, Tag or Attachment, whatever meta holds', async () => {
+        await store.meta.set('cursor', 'abc');
+
+        expect(await store.isEmpty()).toBe(true);
+      });
+
+      it.each<[string, (store: LocalStore) => Promise<void>]>([
+        ['a trashed Note', (s) => s.notes.add(note({ state: 'trashed', trashedAt: T0 }))],
+        ['a Tag', (s) => s.tags.add(tag())],
+        ['an Attachment', (s) => s.attachments.add(attachment(crypto.randomUUID()))],
+      ])('isEmpty is false once it holds %s', async (_, add) => {
+        await add(store);
+
+        expect(await store.isEmpty()).toBe(false);
+      });
+
       it('exportAll / importAll round-trip the four data stores and leave meta alone', async () => {
         const n = note();
         const t = tag();
