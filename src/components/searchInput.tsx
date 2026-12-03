@@ -46,7 +46,7 @@ function SearchInput({
   return (
     <search
       className={cn(
-        'has-[input:focus-visible]:focus-outline relative flex w-full items-center rounded-full border border-input bg-card shadow-rest',
+        'has-[input:focus-visible]:focus-outline relative flex h-(--search-pill-height) w-full items-center rounded-full border border-input bg-card shadow-rest',
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function SearchInput({
         placeholder={t('notes.searchPlaceholder')}
         aria-label={t('notes.searchLabel')}
         aria-describedby={scope ? scopeId : undefined}
-        className="h-11 min-w-0 flex-1 rounded-full border-0 bg-transparent py-2 pr-2 pl-9 text-foreground shadow-none outline-none placeholder:text-muted-foreground dark:bg-transparent"
+        className="h-full min-w-0 flex-1 rounded-full border-0 bg-transparent py-2 pr-2 pl-9 text-foreground shadow-none outline-none placeholder:text-muted-foreground dark:bg-transparent"
         value={search.q}
         // Typing is not navigation: replace the history entry so the back
         // button leaves the search rather than un-typing it letter by letter.
