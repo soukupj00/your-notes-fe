@@ -151,6 +151,19 @@
     cursor: pointer;
   }
 
+  /* Chromium draws a blue ×, a second accent (The One Accent Rule); this one takes the
+     magnifier's ink. Chromium and WebKit only: Firefox draws no clear button. */
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: var(--muted-foreground);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    cursor: pointer;
+  }
+
   /* Preflight leaves a bare `border` at `currentColor`, the ink, which drew white frames in
      the dark theme. Every such border wants `--border`; `border-current` opts back in to ink. */
   *,
@@ -604,6 +617,11 @@
 
   [role="switch"][aria-checked="true"] > span {
     background-color: HighlightText;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    forced-color-adjust: none;
+    background-color: CanvasText;
   }
 }
 
