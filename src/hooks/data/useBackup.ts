@@ -8,6 +8,7 @@ export function useBackup() {
   return {
     exportBackup: (suffix?: string) => exportBackup(store, suffix),
     importBackup: (backup: ParsedBackup) => importBackup(store, backup),
+    deviceIsEmpty: () => store.isEmpty(),
   };
 }
 

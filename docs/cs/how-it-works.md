@@ -77,7 +77,7 @@ Uchovávejte ho jinde než na zařízení, například na USB disku nebo ve slo�
 
 „Importovat zálohu“ vrátí soubor `.zip` zpět.
 Poznámky, štítky a přílohy ze zálohy přidá k tomu, co na zařízení je, a nic nesmaže.
-Poznámku, která na zařízení už je, nahradí její verze ze zálohy, proto vám import nejdřív nabídne uložit zálohu současného stavu.
+Poznámku, která na zařízení už je, nahradí její verze ze zálohy, proto vám import nejdřív nabídne uložit zálohu současného stavu, pokud na zařízení zatím něco je.
 S účtem se vše, co import přinese, poté synchronizuje na server jako každá jiná změna.
 Vaše volby v Nastavení, jako motiv, jazyk nebo tlačítka editoru, patří k zařízení a v záloze nejsou.
 

@@ -77,7 +77,7 @@ Keep it somewhere other than the Device, for example on a USB stick or in a fold
 
 "Import a backup" puts a `.zip` back.
 It adds the backup's Notes, labels and attachments to what is on the Device and deletes nothing.
-A Note that is already on the Device is replaced by the backup's version, so the import first offers to save a backup of what is there now.
+A Note that is already on the Device is replaced by the backup's version, so the import first offers to save a backup of what is there now, unless the Device holds nothing yet.
 With an account, everything the import brings is then synced to the server like any other change.
 Your choices in Settings, such as the theme, the language and the editor's buttons, belong to the Device and are not in a backup.
 

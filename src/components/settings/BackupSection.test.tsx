@@ -1,9 +1,10 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackupError, type ParsedBackup, type SaveTarget } from '@/lib/backup.ts';
-import { renderWithStore as render, testStore } from '@/test/store.tsx';
+import { newNote, nowIso } from '@/lib/rows.ts';
+import { clearStore, renderWithStore as render, testStore } from '@/test/store.tsx';
 import { BackupSection } from './BackupSection.tsx';
 
 vi.mock('react-i18next', () => ({
@@ -55,6 +56,11 @@ beforeEach(() => {
   backup.importBackup.mockResolvedValue(undefined);
   backup.requestSaveTarget.mockResolvedValue(saveTarget());
 });
+
+afterEach(clearStore);
+
+const holdTrashedNote = () =>
+  testStore.notes.add(newNote({ state: 'trashed', trashedAt: nowIso() }));
 
 describe('export', () => {
   it('asks where to save before building the zip', async () => {
@@ -115,13 +121,47 @@ describe('export', () => {
   });
 });
 
+describe('import on an empty Device', () => {
+  it('imports without offering to save the nothing it holds', async () => {
+    render(<BackupSection />);
+    await pickFile();
+
+    await screen.findByText('settings.backup.confirmImport.title');
+    expect(screen.queryByText('settings.backup.confirmImport.backupFirst')).not.toBeInTheDocument();
+    await confirmImport();
+
+    await waitFor(() => expect(backup.importBackup).toHaveBeenCalledWith(testStore, parsed));
+    expect(backup.requestSaveTarget).not.toHaveBeenCalled();
+  });
+
+  it('offers the safety copy again when Notes arrive while the dialog is open', async () => {
+    // A first pull on a just-paired Device can land under the open dialog.
+    render(<BackupSection />);
+    await pickFile();
+    await screen.findByText('settings.backup.confirmImport.title');
+    await holdTrashedNote();
+
+    await confirmImport();
+
+    expect(
+      await screen.findByText('settings.backup.confirmImport.backupFirst')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    expect(backup.importBackup).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+});
+
 describe('import', () => {
+  beforeEach(holdTrashedNote);
+
   it('asks for confirmation before importing anything', async () => {
     render(<BackupSection />);
 
     await pickFile();
 
     expect(await screen.findByText('settings.backup.confirmImport.title')).toBeInTheDocument();
+    expect(screen.getByText('settings.backup.confirmImport.backupFirst')).toBeInTheDocument();
     expect(backup.importBackup).not.toHaveBeenCalled();
     expect(backup.requestSaveTarget).not.toHaveBeenCalled();
   });

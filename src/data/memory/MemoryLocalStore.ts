@@ -409,6 +409,7 @@ export function createMemoryLocalStore(): LocalStore {
         noteTags: values(noteTags),
         attachments: plain([...attachments.values()]),
       }) satisfies Snapshot,
+    isEmpty: async () => notes.size + tags.size + attachments.size === 0,
     importAll: async (snapshot) => {
       const { tags: newTags, noteTags: links } = matchImport(snapshot, values(tags));
       for (const n of snapshot.notes) write(notes, n.id, n);

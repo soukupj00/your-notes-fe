@@ -47,7 +47,7 @@ Capitalized terms are canonical in [`CONTEXT.md`](../../CONTEXT.md).
 | Use case | Notes |
 |---|---|
 | Back up | Whole database to one `.zip` (manifest + attachment blobs). |
-| Import | Additive ([ADR 0019](../adr/0019-import-replaces-restore.md)), validated before any write: new Notes are added, a Note already held is overwritten by the file's version, nothing is emptied; the confirm dialog offers "save my current data first" by default. |
+| Import | Additive ([ADR 0019](../adr/0019-import-replaces-restore.md)), validated before any write: new Notes are added, a Note already held is overwritten by the file's version, nothing is emptied; the confirm dialog offers "save my current data first" by default, unless the Device holds nothing to save. |
 | Install as PWA | Prompted install; explicit in-app update flow. |
 | Persistent storage | Requested at the first user-saved note. |
 
