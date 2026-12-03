@@ -18,4 +18,31 @@ describe('NoteFeed', () => {
     // By label: the feed is hidden until its layout is measured, which jsdom never does.
     expect(screen.getByLabelText('Notes')).toHaveAttribute('role', 'list');
   });
+
+  it('hands the label to leave out to every Card', () => {
+    const now = new Date().toISOString();
+    const tag = (id: string) => ({ id, name: id, createdAt: now, updatedAt: now });
+    const note = {
+      id: 'n1',
+      header: 'Big shop',
+      body: '',
+      state: 'active' as const,
+      createdAt: now,
+      updatedAt: now,
+      tags: [tag('Errands'), tag('Home')],
+    };
+    render(
+      <NoteFeed
+        notes={[note]}
+        mode="stack"
+        label="Notes"
+        onSelect={vi.fn()}
+        headingRef={createRef()}
+        omitTagId="Errands"
+      />
+    );
+
+    expect(screen.getByText('Home')).toBeInTheDocument();
+    expect(screen.queryByText('Errands')).not.toBeInTheDocument();
+  });
 });

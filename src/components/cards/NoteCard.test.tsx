@@ -510,6 +510,39 @@ describe('NoteCard', () => {
     expect(screen.getByText('+2')).toBeInTheDocument();
   });
 
+  it('leaves out the label its Feed is scoped to, so the cap counts only the others', async () => {
+    const note = makeNote();
+    const now = new Date().toISOString();
+    for (let index = 1; index <= 5; index++) {
+      const tagId = `t${index}`;
+      await testStore.tags.add({
+        id: tagId,
+        name: `Label ${index}`,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await testStore.tags.link({ noteId: note.id, tagId, createdAt: now, updatedAt: now });
+    }
+
+    render(<NoteCard note={note} omitTagId="t1" onSelect={vi.fn()} />);
+
+    expect(await screen.findByText('Label 2')).toBeInTheDocument();
+    expect(screen.queryByText('Label 1')).not.toBeInTheDocument();
+    expect(screen.getByText('Label 4')).toBeInTheDocument();
+    expect(screen.getByText('+1')).toBeInTheDocument();
+  });
+
+  it("shows no labels when the Feed's own is the only one", () => {
+    const now = new Date().toISOString();
+    const work = { id: 't1', name: 'Work', createdAt: now, updatedAt: now };
+
+    render(<NoteCard note={makeNote({ tags: [work] })} omitTagId="t1" onSelect={vi.fn()} />);
+
+    expect(screen.getByRole('article')).toBeInTheDocument();
+    expect(screen.queryByText('Work')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
   describe('checklist (ADR 0013)', () => {
     const checklist = (...items: [string, boolean][]) =>
       `<ul data-type="taskList">${items

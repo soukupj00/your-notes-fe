@@ -17,13 +17,14 @@ type NoteFeedProps = {
   onSelect: (id: string, intent?: Intent) => void;
   /** Takes focus when a Card leaves with no Card left to take it. */
   headingRef: RefObject<HTMLElement | null>;
+  omitTagId?: string;
 };
 
 /**
  * One placement path for Masonry and Stack (DESIGN.md, Layout): only each card's x/y target
  * changes, so DOM order stays reading order through every switch.
  */
-export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedProps) {
+export function NoteFeed({ notes, mode, label, onSelect, headingRef, omitTagId }: NoteFeedProps) {
   const ids = useMemo(() => notes.map((note) => note.id), [notes]);
   // One query for the whole wall. Each note keeps its Map identity across refires, so a write
   // to one note does not re-mint every other card's thumbnails.
@@ -57,6 +58,7 @@ export function NoteFeed({ notes, mode, label, onSelect, headingRef }: NoteFeedP
               note={note}
               attachments={attachmentsByNote.get(note.id)}
               onSelect={onSelect}
+              omitTagId={omitTagId}
             />
           );
 
