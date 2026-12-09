@@ -1,16 +1,17 @@
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Editor, type EditorHandle } from '@/components/editor/editor.tsx';
 import { NoteEditorBar } from '@/components/notes/NoteEditorBar.tsx';
 import { EMPTY_CHECKLIST_BODY } from '@/components/notes/noteDrafts.ts';
+import { SaveStatusIcon } from '@/components/notes/SaveStatusIcon.tsx';
 import { TrashedNoteBar } from '@/components/notes/TrashedNoteBar.tsx';
 import { useNoteReminder } from '@/components/notes/useNoteReminder.ts';
+import { useSaveStatus } from '@/components/notes/useSaveStatus.ts';
 import { AppBar } from '@/components/ui/AppBar.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog.tsx';
-import { IconTooltip } from '@/components/ui/tooltip.tsx';
 import { useAttachmentActions } from '@/hooks/data/useAttachmentActions.ts';
 import { useNoteActions } from '@/hooks/data/useNoteActions.ts';
 import { useIsMobile } from '@/hooks/use-mobile.tsx';
@@ -30,28 +31,8 @@ import { cn } from '@/lib/utils.ts';
 import type { NoteState } from '@/models.ts';
 
 const AUTOSAVE_DELAY_MS = 600;
-const HEADER_CLASS = 'w-full font-semibold text-foreground text-xl';
-
-type SaveStatus = 'idle' | 'saving' | 'saved';
-
-/** Decoration only: the announcement is the one live region in the dialog. Sync arrows, not a
- *  tick: beside the close X a tick read as "confirm", as if the X would discard. */
-function SaveStatusIcon({ status }: { status: SaveStatus }) {
-  const { t } = useTranslation();
-  if (status === 'idle') return null;
-  return (
-    <IconTooltip
-      label={t(status === 'saving' ? 'notes.saveStatus.saving' : 'notes.saveStatus.savedHint')}
-    >
-      <span className="flex">
-        <RefreshCw
-          className={cn('size-4 text-muted-foreground', status === 'saving' && 'animate-spin')}
-          aria-hidden
-        />
-      </span>
-    </IconTooltip>
-  );
-}
+// From `sm:` the save status and the close X sit over the title's row; the padding clears both.
+const HEADER_CLASS = 'w-full font-semibold text-foreground text-xl sm:pr-26';
 
 type NoteEditorDialogProps = {
   /** The Note's id, the URL's from the moment the editor opens (ADR 0014). */
@@ -93,8 +74,8 @@ export function NoteEditorDialog({
   // A checklist draft opens seeded with one item and focused in the body, so that item is ready.
   const checklistDraft = isNew && intent?.kind === 'checklist';
   const [body, setBody] = useState(checklistDraft ? EMPTY_CHECKLIST_BODY : '');
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
-  const [hasSaved, setHasSaved] = useState(false);
+  const [saves, setSaves] = useState(0);
+  const saveStatus = useSaveStatus(noteId, saves);
 
   // Note-bar fields are written through on each tap, not debounced like header and body:
   // a colour or a pin is one deliberate tap, not a stream of keystrokes.
@@ -178,13 +159,9 @@ export function NoteEditorDialog({
     if (!dirtyRef.current) return;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      // Skip the status flicker when there's nothing to persist (empty draft).
+      // An empty new Draft writes nothing, so it has no save to show.
       if (!draft.saved && isEmpty(header, body)) return;
-      setSaveStatus('saving');
-      void draft.save(header, body).then(() => {
-        setSaveStatus('saved');
-        setHasSaved(true);
-      });
+      void draft.save(header, body).then(() => setSaves((n) => n + 1));
     }, AUTOSAVE_DELAY_MS);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -310,7 +287,7 @@ export function NoteEditorDialog({
             made after it mounted, and a second one would announce everything twice. Its text never
             changes after the first save, so it speaks once per open, not on every pause in typing. */}
         <div aria-live="polite" className="sr-only">
-          {hasSaved && t('notes.saveStatus.saved')}
+          {saves > 0 && t('notes.saveStatus.saved')}
         </div>
 
         {/* Mobile closes with Back top-left, where a thumb reaches; the far-corner X reads as
@@ -332,12 +309,15 @@ export function NoteEditorDialog({
               <ArrowLeft />
             </Button>
           }
-          right={<SaveStatusIcon status={saveStatus} />}
+          right={isMobile && <SaveStatusIcon status={saveStatus} />}
         />
 
-        <div className="absolute top-4 right-14 hidden size-8 items-center justify-center text-muted-foreground sm:flex">
-          <SaveStatusIcon status={saveStatus} />
-        </div>
+        {/* Mounted at one width only: a hidden twin's fade never ends, and resurfaces stale. */}
+        {!isMobile && (
+          <div className="absolute top-4 right-14 flex h-8 w-16 items-center justify-end">
+            <SaveStatusIcon status={saveStatus} />
+          </div>
+        )}
 
         {preview ? (
           header && (

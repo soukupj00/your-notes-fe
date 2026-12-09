@@ -102,7 +102,7 @@ The other way round - this Device edited a Note another Device purged - the edit
 
 - **Adopt on first sign-in**: a never-attached database bulk-marks every row dirty and pushes it (UUIDs cannot collide).
 - **Erase on sign-out**: full local wipe (the server holds everything; prevents the next user of a shared laptop adopting someone else's Notes), blocked while anything is dirty and offering the zip backup first.
-- The editor's "Saved" means *saved locally*; sync state is shown separately, as one pending count in Settings, so the local-first guarantee is never conflated with sync.
+- The editor's header shows the open Note's own state, worded so that "saved on this Device" stays a separate claim from "synced" ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)); Settings keeps the Device's count of what is owed.
 
 ## Re-evaluated 2026-08-30
 

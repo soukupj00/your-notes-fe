@@ -16,6 +16,7 @@ The store itself is described in [`src/data/CLAUDE.md`](../../data/CLAUDE.md).
 | `useTagNoteCounts()` | per Tag, how many of its Notes are not in the trash |
 | `useTagsForNote(noteId)` | one Note's Tags |
 | `useNoteAttachments(noteId)` | one Note's Attachments, by id |
+| `useNoteOwed(noteId, since)` | whether the server is still owed anything of one Note (ADR 0029); each `since` opens a fresh read and drops the last answer, unlike `useLive` |
 | `useAttachmentsByNote(noteIds)` | the same for a whole feed, in one query |
 
 **Mutations** are plain async functions returned from a hook.
@@ -72,5 +73,5 @@ The one shared query refires for any Attachment write, and the Card mints object
 
 ## Considered and not built
 
-Per-row sync state (dirty, synced, conflicted) on the hooks.
+Sync state (dirty, synced, conflicted) on the rows the hooks return.
 The app shows one pending count from `SyncProvider`, and a conflict arrives as an ordinary Note under the Conflicts Tag.

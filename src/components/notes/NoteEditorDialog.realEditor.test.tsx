@@ -49,14 +49,14 @@ async function seedNote(body: string) {
   });
 }
 
-function openNote() {
+function openNote(onClose = vi.fn()) {
   // The editor toolbar reads the stored Toolbar Layouts, so the real editor
   // needs the preferences provider the app always gives it.
   return render(
     withStore(
       <PreferencesProvider>
         <TooltipProvider>
-          <NoteEditorDialog noteId="n1" onClose={vi.fn()} />
+          <NoteEditorDialog noteId="n1" onClose={onClose} />
         </TooltipProvider>
       </PreferencesProvider>
     )
@@ -83,6 +83,25 @@ describe('opening a note with the real editor', () => {
     await waitFor(() => expect(screen.getByDisplayValue('Hello')).toBeInTheDocument());
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(screen.getByDisplayValue('Hello')).toBeInTheDocument();
+  });
+
+  // A read is not an edit: a write would bump `updatedAt`, sync as a change and move the Card.
+  it('writes nothing when the note is opened and closed untouched', async () => {
+    await seedNote('<p>some body text</p>');
+    const [before] = await allNotes(testStore);
+    const onClose = vi.fn();
+    openNote(onClose);
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'editor.body' })).toHaveTextContent(
+        'some body text'
+      )
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+
+    const [after] = await allNotes(testStore);
+    expect(after.updatedAt).toBe(before.updatedAt);
   });
 });
 

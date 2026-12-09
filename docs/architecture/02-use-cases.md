@@ -21,7 +21,7 @@ Capitalized terms are canonical in [`CONTEXT.md`](../../CONTEXT.md).
 | Edit rich text | TipTap Body: marks, headings, lists, blockquote, text/highlight color, fonts, alignment, links, code, math (KaTeX); slash menu; `mod+K`. |
 | Keep a Checklist | A task list *inside* the Body; checked items sink in presentation only ([ADR 0013](../adr/0013-checklist-sinking-is-presentation-not-storage.md)). |
 | Attach media | Image, audio (with in-app recording), video, arbitrary file, Excalidraw Drawing; via toolbar, paste, or drop; delete is always confirm-guarded. |
-| Autosave | Debounced; the "Saved" indicator means *saved locally* (a meaning kept distinct from sync state by design). |
+| Autosave | Debounced; the header says saved on this Device, and with sync whether the open Note is synced ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)). |
 
 ### Organize
 

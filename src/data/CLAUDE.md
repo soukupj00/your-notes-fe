@@ -47,6 +47,8 @@ flowchart LR
 
 - A synced row carries a `rev` (the Revision it last agreed with; absent means never pushed) and a dirty marker (owed to the server).
   Neither leaves the store on a read, and every write keeps the stored `rev`, so no caller can carry a stale Revision into a write.
+- The one answer that leaves is `notes.owed(id)`: whether the server is still owed one Note's row, a link of it or its Attachments' bytes ([ADR 0029](../../docs/adr/0029-the-editor-shows-the-open-notes-sync-state.md)).
+  It is a boolean on purpose; a Revision never leaves.
 - Every write owes its row.
   An Attachment write owes its Note, because an Attachment's metadata rides on the Note's Revision.
 - Removing a row the server has seen leaves a Tombstone with its `rev`; one never pushed leaves nothing, and putting the row back takes the Tombstone back.

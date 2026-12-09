@@ -4,6 +4,7 @@ import { allAttachments, allNotes, tagById } from '@/test/storeReads.ts';
 import type { LocalStore } from './LocalStore.ts';
 import type { Live } from './live.ts';
 import { describeLocalStoreLabelsContract } from './localStore.labels.contract.ts';
+import { describeNoteOwedContract } from './localStore.owed.contract.ts';
 import { describeLocalStorePullContract } from './localStore.pull.contract.ts';
 import { describeLocalStoreSyncContract } from './localStore.sync.contract.ts';
 
@@ -68,6 +69,7 @@ export function describeLocalStoreContract(makeStore: () => Promise<LocalStore>)
   describeLocalStoreSyncContract(makeStore);
   describeLocalStorePullContract(makeStore);
   describeLocalStoreLabelsContract(makeStore);
+  describeNoteOwedContract(makeStore);
 
   describe('LocalStore contract', () => {
     let store: LocalStore;

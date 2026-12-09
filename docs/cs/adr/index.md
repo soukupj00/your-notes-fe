@@ -34,3 +34,4 @@ Rozhodnutí týkající se samotného serveru jsou na [webu serveru](https://sou
 | [0026](./0026-shortcuts-are-one-preference-matched-by-one-key-name.md) | Klávesové zkratky jsou jedna předvolba s jedním názvem klávesy |
 | [0027](./0027-label-order-is-a-synced-fractional-position.md) | Pořadí štítků je synchronizovaná zlomková pozice |
 | [0028](./0028-a-hardware-key-earns-keyboard-affordances.md) | Ovládací prvky pro klávesnici si vyslouží hardwarová klávesa |
+| [0029](./0029-the-editor-shows-the-open-notes-sync-state.md) | Editor ukazuje stav synchronizace otevřené poznámky |

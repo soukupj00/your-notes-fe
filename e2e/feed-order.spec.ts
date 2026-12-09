@@ -8,7 +8,7 @@ test.describe('feed order on the default sort (ADR 0025)', () => {
   test.beforeEach(async ({ page }) => {
     await skipTour(page);
     await page.goto('/');
-    for (const title of ['A', 'B', 'C']) await newTextNote(page, title);
+    for (const title of ['A', 'B', 'C']) await newTextNote(page, title, `body ${title}`);
     await expect.poll(() => order(page)).toEqual(['C', 'B', 'A']);
   });
 

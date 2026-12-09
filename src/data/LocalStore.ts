@@ -76,6 +76,11 @@ export interface LocalStore {
     update(id: string, change: (note: Note) => Partial<Note>): Promise<NoteUpdate | null>;
     /** Removes the note, its links and its attachments. */
     purge(id: string): Promise<void>;
+    /**
+     * Live: whether the server is still owed anything of this Note, its row, its label links or
+     * its Attachments' bytes; false for a Note it does not hold (ADR 0029). Never its Revision.
+     */
+    owed(id: string): Live<boolean>;
   };
 
   readonly tags: {

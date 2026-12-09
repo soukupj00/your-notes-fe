@@ -68,7 +68,7 @@ Dnes se smyčka spustí, jakmile je přihlášen účet, a účet pochází z `A
 - **Převzetí při prvním přihlášení.** Databáze, která nikdy nebyla připojena k účtu, označí všechny řádky jako dlužné a odešle je všechny; id jsou náhodná UUID, takže se nemohou srazit.
 - **Smazání při odhlášení.** Odhlášení vymaže lokální úložiště, takže další člověk na sdíleném notebooku nikdy nepřevezme cizí poznámky.
   Dokud je cokoli dlužné, je odhlášení odmítnuto a místo toho nabídne zálohu.
-- „Uloženo“ v editoru znamená uloženo lokálně; stav synchronizace se zobrazuje zvlášť, jako počet čekajících změn, v Nastavení.
+- Záhlaví editoru ukazuje, jestli je otevřená poznámka uložená na tomto zařízení, synchronizuje se, je synchronizovaná, nebo čeká na server ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)); Nastavení ukazuje počet čekajících změn.
 
 ## Testování
 

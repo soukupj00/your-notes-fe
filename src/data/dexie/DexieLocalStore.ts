@@ -4,6 +4,7 @@ import type { Attachment, Note, NoteState, NoteTag, Tag } from '@/models.ts';
 import { matchImport } from '../importRows.ts';
 import type { AttachmentChanges, LocalStore, NoteFeedScope, Snapshot } from '../LocalStore.ts';
 import {
+  noteOwes,
   owed,
   type Stored,
   type StoredAttachment,
@@ -112,6 +113,17 @@ export function createDexieLocalStore({
           await db.attachments.where('noteId').equals(id).delete();
           // One Tombstone: the server removes the Note's links with it.
           if (stored?.rev !== undefined) await db.tombstones.put(tombstone(id, 'note', stored.rev));
+        }),
+      owed: (id) =>
+        live(async () => {
+          const [note, links, tombstones, attachments] = await Promise.all([
+            db.notes.get(id),
+            db.noteTags.where('noteId').equals(id).toArray(),
+            // A link's Tombstone id is the contract's `noteTagId`, `noteId:tagId`.
+            db.tombstones.where('id').startsWith(`${id}:`).toArray(),
+            db.attachments.where('noteId').equals(id).toArray(),
+          ]);
+          return noteOwes({ note, links, tombstones, attachments });
         }),
     },
 

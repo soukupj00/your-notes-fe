@@ -28,7 +28,7 @@ Rozhraní mluví jazykem domény: o poznámkách, štítcích a přílohách, ni
   `isEmpty` importu řekne, zda je před ním co ukládat.
 
 Komponenty úložiště samy nikdy nevolají.
-Jdou přes hooky v `src/hooks/data/`: `useNoteFeed` pro přehled (feed), `useNoteActions`, `useTagActions` a `useAttachmentActions` pro změny a `useTags`, `useTagsForNote` a `useNoteAttachments` pro živá čtení.
+Jdou přes hooky v `src/hooks/data/`: `useNoteFeed` pro přehled (feed), `useNoteActions`, `useTagActions` a `useAttachmentActions` pro změny a `useTags`, `useTagsForNote`, `useNoteAttachments` a `useNoteOwed` pro živá čtení.
 Vyhledávání, řazení a držené pořadí přehledu žijí v těchto hoocích, před úložištěm.
 
 ## Jeho pravidla
