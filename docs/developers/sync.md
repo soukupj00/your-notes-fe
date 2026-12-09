@@ -68,7 +68,7 @@ Today the loop starts once an Account is signed in, and the Account comes from t
 - **Adopt on first sign-in.** A database that was never attached to an Account marks every row owed and pushes it all; ids are random UUIDs, so they cannot collide.
 - **Erase on sign-out.** Signing out wipes the Local Store, so the next person on a shared laptop never adopts someone else's Notes.
   It is refused while anything is still owed, and offers a Backup instead.
-- The editor's "Saved" means saved locally; sync state is shown separately, as a count of changes waiting, in Settings.
+- The editor's header shows whether the open Note is saved on this Device, syncing, synced or waiting for the server ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)); Settings shows the count of changes waiting.
 
 ## Testing
 

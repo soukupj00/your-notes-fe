@@ -10,6 +10,7 @@ A Device is one phone, tablet or computer with the app installed.
 Everything you write is saved on that Device first, inside the browser's own storage.
 So the app works with no internet connection at all, and it is complete without a server.
 When the editor says "Saved", it means saved on this Device.
+When you sync with a server, a cloud icon shows instead whether the Note has reached the server too.
 
 The first time you save a Note, the app asks the browser to keep its storage even when space runs low.
 Settings shows whether the browser agreed, under "This Device" in "Sync and backup" ("Backup and storage" on a Device with no account).

@@ -10,6 +10,7 @@ Zařízení je jeden telefon, tablet nebo počítač s nainstalovanou aplikací.
 Vše, co napíšete, se nejdřív uloží na tomto zařízení, do vlastního úložiště prohlížeče.
 Aplikace proto funguje úplně bez připojení k internetu a je úplná i bez serveru.
 Když editor ukáže „Uloženo“, znamená to uloženo na tomto zařízení.
+Když synchronizujete se serverem, ukáže místo toho ikona mraku, jestli poznámka dorazila i na server.
 
 Když poprvé uložíte poznámku, aplikace požádá prohlížeč, aby její úložiště zachoval, i když dochází místo.
 V Nastavení, v části „Synchronizace a záloha“ (na zařízení bez účtu „Záloha a úložiště“), pod „Toto zařízení“, uvidíte, zda prohlížeč souhlasil.

@@ -98,7 +98,7 @@ Proto si od serveru vyžádá novější worker, aktivuje ho a záložku znovu n
 Tvar stanovuje [ADR 0017](../adr/0017-note-level-last-writer-wins-with-conflicted-copies.md); pravidla jsou v [`src/data/CLAUDE.md`](https://github.com/soukupj00/your-notes-fe/blob/main/src/data/CLAUDE.md).
 
 - **`rev` + indexovaný příznak změny** na `notes`, `tags`, `noteTags`. `rev` je serverová revize, se kterou se řádek naposledy shodoval; chybějící hodnota znamená, že řádek nebyl nikdy odeslán - což přesně odpovídá databázi z doby před synchronizací, takže nebylo potřeba nic doplňovat.
-  Obojí je soukromé pro úložiště: žádné čtení je nevrací, takže žádný volající nemůže do zápisu zanést zastaralou revizi.
+  Obojí je soukromé pro úložiště: žádné čtení je nevrací, takže žádný volající nemůže do zápisu zanést zastaralou revizi; jedinou výjimkou je `notes.owed(id)`, tedy jestli se jedna poznámka dluží ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)).
 - **Fronta offline změn je dotaz, ne tabulka**: řádky s příznakem změny. Úložiště fronty záměrně neexistuje - byl by to druhý zdroj pravdy, který by po pádu mohl zůstat v rozporu se samotnými řádky.
 - **Úložiště `tombstones`**, do kterého zapisuje jen trvalé smazání řádku, který server už viděl (má `rev`); řádek, který nebyl nikdy odeslán, nezanechá nic.
   Trvalé smazání poznámky nebo štítku zapíše jeden Tombstone a server s ním odstraní i jeho vazby; přesun do koše je aktualizace `state` a synchronizuje se jako běžná úprava.

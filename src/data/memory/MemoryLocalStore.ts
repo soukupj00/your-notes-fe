@@ -9,6 +9,7 @@ import {
   acceptedRows,
   fromServerNote,
   markOnServer,
+  noteOwes,
   owed,
   reconcileAttachments,
   removedInFlight,
@@ -142,6 +143,15 @@ export function createMemoryLocalStore(): LocalStore {
         for (const a of attachmentsFor(id)) attachments.delete(a.id);
         changed('notes', 'noteTags', 'attachments');
       },
+      owed: (id) =>
+        live(['notes', 'noteTags', 'attachments'], () =>
+          noteOwes({
+            note: notes.get(id),
+            links: [...noteTags.values()].filter((l) => l.noteId === id),
+            tombstones: [...tombstones.values()],
+            attachments: attachmentsFor(id),
+          })
+        ),
     },
 
     tags: {
@@ -389,10 +399,12 @@ export function createMemoryLocalStore(): LocalStore {
       onServer: async (id, blobId) => {
         const row = attachments.get(id);
         if (row) attachments.set(id, markOnServer(row, blobId));
+        changed('attachments');
       },
       tooLarge: async (id) => {
         const row = attachments.get(id);
         if (row) attachments.set(id, { ...row, tooLarge: 1 });
+        changed('attachments');
       },
       received: async (id, bytes) => {
         const row = attachments.get(id);

@@ -512,9 +512,11 @@
       "stack": "Zobrazení v jednom sloupci"
     },
     "saveStatus": {
-      "saving": "Ukládání…",
       "saved": "Uloženo",
-      "savedHint": "Uloženo v tomto zařízení"
+      "savedHint": "Uloženo v tomto zařízení",
+      "syncing": "Uloženo v tomto zařízení, synchronizuje se",
+      "synced": "Uloženo a synchronizováno",
+      "waiting": "Uloženo v tomto zařízení, synchronizace proběhne později"
     },
     "searchPlaceholder": "Hledat",
     "searchLabel": "Hledat v poznámkách",

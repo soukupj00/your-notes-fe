@@ -4,7 +4,8 @@ import type {
   RevisionedNoteTag,
   RevisionedTag,
 } from '@/contract/index.ts';
-import type { Attachment, Note } from '@/models.ts';
+import { parseNoteTagId } from '@/contract/index.ts';
+import type { Attachment, Note, NoteTag } from '@/models.ts';
 import type { AttachmentTransfer } from './LocalStore.ts';
 import type { PushBatch, PushOutcome, Tombstone } from './Remote.ts';
 
@@ -84,6 +85,34 @@ export function reconcileAttachments(
     put: metas.map((meta) => fromServerAttachment(meta, byId.get(meta.id))),
     remove: local.filter((row) => !listed.has(row.id)).map((row) => row.id),
   };
+}
+
+/** Bytes held here that the server lacks and has not refused: what the upload plan would move. */
+function bytesOwed(row: StoredAttachment): boolean {
+  if (row.tooLarge) return false;
+  const held = row.onServer ?? [];
+  const thumbnailOwed = row.thumbnail && !(row.thumbnailId && held.includes(row.thumbnailId));
+  return Boolean(thumbnailOwed || (row.blob && !held.includes(row.id)));
+}
+
+/** `notes.owed` from what the store holds about one Note; a Note it does not hold owes nothing. */
+export function noteOwes(held: {
+  note: Stored<Note> | undefined;
+  links: readonly Stored<NoteTag>[];
+  tombstones: readonly Tombstone[];
+  attachments: readonly StoredAttachment[];
+}): boolean {
+  const { note, links, tombstones, attachments } = held;
+  if (!note) return false;
+  const linkRemoved = tombstones.some(
+    (t) => t.kind === 'noteTag' && parseNoteTagId(t.id)?.noteId === note.id
+  );
+  return (
+    note.dirty === 1 ||
+    linkRemoved ||
+    links.some((l) => l.dirty === 1) ||
+    attachments.some(bytesOwed)
+  );
 }
 
 /** The row as `sync.transfers()` hands it out. */

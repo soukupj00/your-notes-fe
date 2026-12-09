@@ -504,9 +504,11 @@
       "stack": "Stack view"
     },
     "saveStatus": {
-      "saving": "Saving…",
       "saved": "Saved",
-      "savedHint": "Saved on this device"
+      "savedHint": "Saved on this device",
+      "syncing": "Saved on this device, syncing",
+      "synced": "Saved and synced",
+      "waiting": "Saved on this device, will sync later"
     },
     "searchPlaceholder": "Search",
     "searchLabel": "Search notes",

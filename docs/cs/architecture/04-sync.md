@@ -102,7 +102,7 @@ V opačném případě - toto zařízení upravilo poznámku, kterou jiné zař�
 
 - **Převzetí při prvním přihlášení**: databáze, která ještě nebyla připojena, hromadně označí všechny řádky jako změněné a odešle je (UUID nemohou kolidovat).
 - **Vymazání při odhlášení**: úplné lokální vymazání (server drží vše; brání tomu, aby další uživatel sdíleného notebooku převzal cizí poznámky), blokované, dokud je cokoli změněné, a s nabídkou zálohy do zipu předem.
-- „Uloženo“ v editoru znamená *uloženo lokálně*; stav synchronizace se zobrazuje zvlášť, jako jeden počet čekajících změn v Nastavení, takže záruka local-first se nikdy nesměšuje se synchronizací.
+- Záhlaví editoru ukazuje stav otevřené poznámky a formuluje ho tak, aby „uloženo na tomto zařízení“ zůstalo samostatným tvrzením vedle „synchronizováno“ ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)); Nastavení dál ukazuje počet toho, co zařízení dluží.
 
 ## Přehodnoceno 2026-08-30
 

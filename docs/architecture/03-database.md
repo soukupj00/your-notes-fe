@@ -98,7 +98,7 @@ So it asks the server for the newer worker, activates it, and reloads once that 
 Shape fixed by [ADR 0017](../adr/0017-note-level-last-writer-wins-with-conflicted-copies.md); the rules are in [`src/data/CLAUDE.md`](https://github.com/soukupj00/your-notes-fe/blob/main/src/data/CLAUDE.md).
 
 - **`rev` + an indexed dirty marker** on `notes`, `tags`, `noteTags`. `rev` is the server Revision the row last agreed with; absent means never pushed - which is exactly what a pre-sync database is, so no backfill was needed.
-  Both are store-private: no read returns them, so no caller can carry a stale Revision into a write.
+  Both are store-private: no read returns them, so no caller can carry a stale Revision into a write; the one exception is `notes.owed(id)`, whether one Note is owed ([ADR 0029](../adr/0029-the-editor-shows-the-open-notes-sync-state.md)).
 - **The Offline Mutation Queue is a query, not a table**: the rows with the dirty marker. There is deliberately no queue store - it would be a second source of truth a crash could leave disagreeing with the rows themselves.
 - **A `tombstones` store**, written only by a Purge of a row the server has seen (one with a `rev`); a row never pushed leaves nothing to tell.
   Purging a Note or Tag writes one Tombstone, and the server drops its links with it; trashing is a `state` update and syncs as an ordinary edit.
