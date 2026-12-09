@@ -27,6 +27,7 @@ flowchart LR
 
 **`content` is not a controlled value.**
 It is read once, at creation, and every later change reaches the document through a `setContent` effect.
+That `setContent` is not an edit, so it stays out of the undo history and fires no `onUpdate`: otherwise Undo on a freshly opened Note emptied its Body, and merely opening one saved it.
 The editor is never recreated, and TipTap re-checks its options on every render: any option that fails reference equality costs a full ProseMirror view pass on top of the keystroke's own.
 So the extensions array and `editorProps` are memoised and nothing in them may be reactive.
 A live value reaches a built extension through `useLatest`, a stable getter over a ref, and a consumer must call `t()` lazily, never store its result at build time.

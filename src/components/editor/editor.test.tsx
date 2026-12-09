@@ -104,6 +104,27 @@ describe('Editor content syncing', () => {
       expect(container.querySelector('.tiptap')?.textContent).toContain('second')
     );
   });
+
+  // A Note as it opened is not an edit: Undo must never take it away, and the Draft must not
+  // save it back as a change.
+  it.each([
+    ['an empty new Note', '', ''],
+    ['a Body that arrives after mount', '<p>Body typed by hand.</p>', 'Body typed by hand.'],
+  ])('opens %s with nothing to undo and no update', async (_case, body, text) => {
+    const ref = createRef<EditorHandle>();
+    const onUpdate = vi.fn();
+    const { container, rerender } = render(
+      <Editor ref={ref} content="" onUpdate={onUpdate} getNoteId={vi.fn()} />
+    );
+    await waitFor(() => expect(ref.current?.getEditor()).toBeTruthy());
+
+    rerender(<Editor ref={ref} content={body} onUpdate={onUpdate} getNoteId={vi.fn()} />);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector('.tiptap')?.textContent).toBe(text);
+    expect(ref.current?.getEditor()?.can().undo()).toBe(false);
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
 });
 
 describe('Editor autoplay-on-open', () => {

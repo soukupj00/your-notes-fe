@@ -209,8 +209,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     // phase, where TipTap's flushSync throws. The autoplay scan runs after it so it
     // sees the applied doc.
     queueMicrotask(() => {
+      // Content handed in is not an edit: in the undo history, Undo would empty the Body,
+      // and through `onUpdate` the Draft would save a Note that was only opened.
       if (content !== editor.getHTML()) {
-        editor.commands.setContent(content ?? '');
+        editor
+          .chain()
+          .setMeta('addToHistory', false)
+          .setContent(content ?? '', { emitUpdate: false })
+          .run();
       }
       if (autoplay && !autoplayScannedRef.current) {
         let firstAudioId: string | null = null;
