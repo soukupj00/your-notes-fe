@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <title>Sunset over a lake, a jetty and a rowing boat</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2b5f"/>
+      <stop offset="0.45" stop-color="#8a4f86"/>
+      <stop offset="0.8" stop-color="#e5826a"/>
+      <stop offset="1" stop-color="#f6c08a"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0a77f"/>
+      <stop offset="0.35" stop-color="#9a5a84"/>
+      <stop offset="1" stop-color="#2a2850"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe2a8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="310" fill="url(#sky)"/>
+  <circle cx="470" cy="222" r="130" fill="url(#glow)"/>
+  <circle cx="470" cy="222" r="36" fill="#ffd89a"/>
+  <path d="M0 250 L90 190 L150 225 L240 150 L330 215 L400 185 L470 240 L560 170 L650 228 L720 196 L800 236 L800 310 L0 310 Z" fill="#7c4f83"/>
+  <path d="M0 280 L70 246 L140 268 L210 222 L300 272 L380 250 L450 286 L540 254 L630 284 L700 262 L800 290 L800 310 L0 310 Z" fill="#553d72"/>
+  <rect y="310" width="800" height="210" fill="url(#water)"/>
+  <g fill="#ffd89a" opacity="0.75">
+    <rect x="438" y="318" width="64" height="3" rx="1.5"/>
+    <rect x="448" y="332" width="44" height="3" rx="1.5"/>
+    <rect x="430" y="348" width="80" height="3" rx="1.5"/>
+    <rect x="454" y="366" width="32" height="3" rx="1.5"/>
+    <rect x="442" y="386" width="56" height="2" rx="1"/>
+  </g>
+  <g fill="#1f1d3a">
+    <path d="M0 310 L0 200 L14 238 L22 212 L34 250 L44 226 L58 268 L72 244 L88 290 L110 310 Z"/>
+    <path d="M700 310 L716 262 L728 280 L742 236 L756 270 L768 224 L782 258 L800 214 L800 310 Z"/>
+    <path d="M150 520 L300 520 L372 408 L346 408 Z"/>
+    <rect x="160" y="500" width="8" height="20"/>
+    <rect x="282" y="500" width="8" height="20"/>
+    <rect x="300" y="452" width="5" height="22"/>
+    <rect x="344" y="440" width="5" height="18"/>
+    <path d="M590 392 Q640 404 690 392 L680 402 Q640 410 600 402 Z"/>
+  </g>
+</svg>
