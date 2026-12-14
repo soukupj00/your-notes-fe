@@ -91,33 +91,85 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # Builds the image, runs it and asks it for / and a client route, and only then publishes:
-  # `latest` from main, the git tag from a tag. The backend's image builds FROM this one.
+  # Builds the image natively on each architecture, runs it and asks it for / and a client route.
+  # Each one is pushed by digest only; `publish` tags them as one image once both pass.
+  # The backend's image builds FROM this one.
   image:
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     needs: [quality, secrets, test-unit, test-e2e, build]
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t "$IMAGE:${{ github.sha }}" .
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to ghcr.io
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,scope=image-${{ matrix.arch }},mode=max
       - name: Smoke test
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          docker run -d --name yournotes-fe -p 8080:80 "$IMAGE:${{ github.sha }}"
+          docker run -d --name yournotes-fe -p 8080:80 "$IMAGE@$DIGEST"
           for _ in $(seq 1 30); do
             curl -fs http://localhost:8080/ | grep -q '<title>YourNotes</title>' && break
             sleep 1
           done
           curl -fs http://localhost:8080/settings | grep -q '<title>YourNotes</title>' || { docker logs yournotes-fe; exit 1; }
+      # A matrix job cannot hand each leg's output on, so the digest travels as an empty file.
+      - name: Record the digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: mkdir -p digests && touch "digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # Joins the tested images into one multi-arch image and tags it with the commit,
+  # and with `latest` from main or the git tag from a tag.
+  publish:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
       - name: Log in to ghcr.io
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Publish
+        working-directory: digests
         run: |
-          if [ "${{ github.ref_type }}" = "tag" ]; then tag="${{ github.ref_name }}"; else tag=latest; fi
-          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:$tag"
-          docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:$tag"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag=latest; fi
+          sources=()
+          for digest in *; do sources+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:$tag" "${sources[@]}"
+          docker buildx imagetools inspect "$IMAGE:$tag"
