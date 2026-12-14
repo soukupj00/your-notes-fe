@@ -1,4 +1,4 @@
-# 0008 — TanStack Router over React Router
+# 0008 - TanStack Router over React Router
 
 - Status: Accepted
 - Date: 2026-07-25
@@ -18,9 +18,9 @@ Search/filter/sort/lifecycle state lives in **typed, validated search params**: 
 
 ## Considered options
 
-- **React Router** — mature, ubiquitous, lower contributor barrier for an open-source project.
+- **React Router** - mature, ubiquitous, lower contributor barrier for an open-source project.
   Rejected as the primary because its search-param story is stringly-typed (`useSearchParams` → `URLSearchParams`), requiring hand-rolled parsing and validation everywhere search/filter state is read - which is exactly the surface M4 leans on most.
-- **No router / a view-state context** (like the existing `ViewModeProvider`) — simplest, but forgoes URL addressability, deep-linking, and browser back/forward, and strains as views multiply.
+- **No router / a view-state context** (like the existing `ViewModeProvider`) - simplest, but forgoes URL addressability, deep-linking, and browser back/forward, and strains as views multiply.
 
 ## Consequences
 
