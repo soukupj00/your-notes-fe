@@ -1,6 +1,6 @@
 # 0018 - The sync server serves the PWA, and that decides auth, pairing and TLS
 
-- Status: Accepted
+- Status: Accepted, amended 2026-12-08 (the Owner, the TLS modes and the compose services)
 - Date: 2026-08-12
 
 ## Context
@@ -45,3 +45,11 @@ Everything else follows from it rather than being chosen separately:
 Taken as given in the synchronisation re-evaluation ([`docs/sync-evaluation.md`](https://github.com/soukupj00/your-notes-fe/blob/main/docs/sync-evaluation.md)) and scored against; the ready-made candidates strengthened rather than weakened it.
 CouchDB's cookie sessions are stateless with no per-Device revoke, PocketBase is a bearer token with no sessions and no logout, and the only backend-in-a-box with real `HttpOnly` sessions (Appwrite) costs 15-20 containers.
 Sessions are therefore a table, one row per Device, and a stateless encrypted cookie was considered and rejected for the same reason.
+
+## Amended 2026-12-08
+
+Three details of the decision changed as the server was built; the decision itself stands.
+
+- **The Owner is created by a Pairing Link** the server prints at its first start, not by the first visit, which was a race anyone on the network could win ([server ADR 0001](https://soukupj00.github.io/your-notes-be/adr/0001-the-owner-is-created-by-a-printed-pairing-link)).
+- **The domain mode uses HTTP-01**, a public certificate for a domain the user owns, not DNS-01.
+- **Compose runs the server and Caddy as two services**, not one container; optional profiles add PostgreSQL and an S3-compatible bucket.

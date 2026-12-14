@@ -1,78 +1,56 @@
 # Server
 
-Backend žije v samostatném repozitáři (`ni-dip-be`), ale jeho architektura byla rozhodnuta zde, protože omezuje kód tohoto repozitáře: [ADR 0018](../adr/0018-the-server-serves-the-pwa.md).
+Server žije ve vlastním repozitáři, [your-notes-be](https://github.com/soukupj00/your-notes-be), a má [vlastní web](https://soukupj00.github.io/your-notes-be/cs/) s návodem k nastavení a popisem svého vnitřku.
+O jeho podobě se rozhodlo zde, protože omezuje kód tohoto repozitáře: [ADR 0018](../adr/0018-the-server-serves-the-pwa.md), synchronizační server servíruje PWA.
+Tato stránka popisuje, co o něm potřebuje vědět aplikace.
 
-## Ústřední rozhodnutí: synchronizační server poskytuje PWA
+## Jeden origin
 
-Standardní podoba self-hostingu - frontend nasazený někde, backend jinde a textové pole „zadejte adresu serveru“ - je místo, kde to podstatná část netechnických uživatelů vzdá.
-Tři fakta o prohlížečích omezují víc než preference:
+Server servíruje sestavenou aplikaci ze svého vlastního originu, takže neexistuje obrazovka „zadejte adresu svého serveru“: aplikace je vždy už u svého serveru.
+Důvody uvádí ADR 0018: adresa v lokální síti není zabezpečený kontext, cookies mezi různými originy vyžadují `SameSite=None; Secure` a odhlášení ztraceného telefonu vyžaduje relace na straně serveru.
+Co z toho plyne pro aplikaci:
 
-1. **Adresa v LAN není zabezpečený kontext.** Na `http://192.168.x.x` prohlížeč odmítne service worker, instalaci, `storage.persist()` i `getUserMedia` - to není degradovaná PWA, to není žádná PWA, a znemožní to záznam z mikrofonu a kamery. Kvalifikují se jen HTTPS a `localhost` a pro privátní IP neexistuje důvěryhodný certifikát bez konfigurace.
-2. **Cookies napříč originy vyžadují `SameSite=None; Secure`**, takže samostatně hostovaný frontend nemůže přes čisté HTTP v LAN cookie autentizaci použít vůbec; náhradní řešení (bearer token v IndexedDB) je čitelné skriptem a bez serverového blocklistu ho nelze odvolat - to je tabulka relací s kroky navíc.
-3. **„Odhlásit můj ztracený telefon“ je skutečný požadavek** a ten si žádá relace na straně serveru.
-
-Rozhodnutí: **jeden container, jeden origin, jedna věc ke spuštění** - server poskytuje sestavenou PWA.
-Vše ostatní z toho vyplývá:
-
-- Žádná obrazovka s adresou serveru: aplikace je vždy už u svého serveru, protože ji prohlížeči předal právě server. Dva servery = dva originy = dvě instalace a dvě izolované databáze IndexedDB, což je správná izolace, ne omezení.
-- Autentizace je **session cookie `HttpOnly`, `SameSite=Lax`**, jeden řádek relace na zařízení, odvolatelný z Nastavení. JavaScript se jí nikdy nedotkne; na otázku „jsem přihlášený“ se odpovídá jedním dotazem na server při startu, ne prohlížením úložiště. Cookie se navíc zdarma veze na `EventSource` proudu signálů, který hlavičku `Authorization` poslat neumí.
-- **TLS má na starosti Caddy** ve stacku compose, ve třech zdokumentovaných režimech: **Tailscale** (doporučená cesta: skutečný důvěryhodný certifikát, žádná doména, žádné přesměrování portů, funguje i mimo domov), **DNS-01** s vlastní doménou a **interní CA** Caddy pro zcela offline provoz. Aplikační kód nikdy neví, který z nich běží. `http://localhost` zůstává plnohodnotnou volbou pro server na stejném stroji.
+- **Autentizaci zajišťuje session cookie s `HttpOnly` a `SameSite=Lax`**, jedna relace na zařízení.
+  JavaScript na ni nikdy nesáhne; na otázku „jsem přihlášený“ se odpovídá jedním dotazem na server při startu.
+  Cookie se veze i na `EventSource` proudu signálů, který hlavičku `Authorization` poslat neumí.
+- **Dva servery jsou dva originy**, tedy dvě instalace se dvěma oddělenými lokálními úložišti, což je žádoucí izolace.
+- **TLS má na starosti Caddy**, ve třech zdokumentovaných režimech: Tailscale (doporučená cesta: důvěryhodný certifikát bez domény), vlastní doména s veřejným certifikátem přes HTTP-01 a interní certifikační autorita Caddy pro síť bez internetu.
+  Aplikace nikdy neví, který režim běží; `http://localhost` zůstává plnohodnotnou cestou pro server na stejném počítači.
+- **Stack v compose spouští dvě služby**, server a Caddy před ním.
+  Volitelné profily přidávají PostgreSQL místo SQLite a bucket kompatibilní s S3 pro bajty příloh.
 
 ## Účty
 
-- První návštěva nového serveru vytvoří **vlastníka**; registrace se pak uzavře; další lokální účty vznikají uplatněním jednorázové **pozvánky**.
-- Účty jsou **soukromá sila**: poznámku nelze předat jinému účtu; dva lidé sdílejí stroj, ne své poznámky.
-- **Žádný e-mail, žádné SMTP** nikde v projektu, a tedy ani samoobslužný reset hesla: vlastník resetuje heslo člena v Nastavení; vlastní heslo vlastníka se resetuje jedním příkazem proti containeru.
-- Synchronizace je **volitelná**: aplikace je plně použitelná, včetně průvodce, úplně bez účtu. Přihlášení je vylepšení, nikdy brána. (Sémantika převzetí při přihlášení a vymazání při odhlášení: [04-sync.md](./04-sync.md).)
-
-## Stack
-
-Voleno společně, každá volba omezuje tu další (viz [`PLAN.md`](https://github.com/soukupj00/your-notes-fe/blob/main/PLAN.md) M5):
-
-| Vrstva | Volba | Zdůvodnění |
-|---|---|---|
-| Jazyk | TypeScript | Kontrakt komunikace se stane jedním sdíleným souborem Zod místo dvou definic, které se rozcházejí |
-| HTTP | Fastify | Rychlý, schema-first, `@fastify/static` poskytuje PWA |
-| Databáze | SQLite (`better-sqlite3`) + Drizzle | Záloha u self-hostingu má být „zkopírujte jeden soubor“; PostgreSQL a úložiště blobů kompatibilní s S3 jsou od přestavby úložiště volitelné backendy (repozitář backendu, `docs/setup-backends.md`) |
-| TLS / okraj | Caddy | Tři výše uvedené režimy bez zapojení aplikace |
-| Balení | Jeden container přes `compose.yml` | Cesta nastavení pro neprogramátory; build do jednoho spustitelného souboru je možná pozdější cesta, ne vyloučená |
+- **Vlastníka vytváří párovací odkaz**, který server vypíše při prvním spuštění; kdo ho otevře, stane se vlastníkem ([ADR 0001 serveru](https://soukupj00.github.io/your-notes-be/cs/adr/0001-the-owner-is-created-by-a-printed-pairing-link)).
+  Stejné jednorázové odkazy přidávají zařízení k účtu a nesou pozvánku pro nového člena.
+- **Účty jsou soukromá sila**: žádná poznámka nepřechází mezi účty; dva lidé sdílejí stroj, ne své poznámky.
+- **Nikde žádný e-mail**, a tedy ani samoobslužný reset hesla: vlastník resetuje heslo člena v Nastavení a své vlastní heslo resetuje jedním příkazem proti kontejneru.
+- **Synchronizace je volitelná**: aplikace je úplná i zcela bez účtu.
+  Přihlášení převezme poznámky zařízení a odhlášení je smaže ([synchronizace pro vývojáře](../developers/sync.md#ucty-a-lokalni-uloziste)).
 
 ## Styl API: REST s HAL
 
-Zadání se zavazuje k REST + HATEOAS a právě ADR 0017 udržuje tento závazek poctivý: nic v modelu synchronizace nepotřebuje trvalý socket.
-
-- Odpovědi jsou `application/hal+json`; proud změn (change feed) synchronizace je hypermediální kolekce, kde si zařízení jako kurzor ukládá neprůhlednou URL `_links.next` a nikdy si nesestavuje query string.
-- Stránky změn nesou silný `ETag` nad svým tělem a server odpovídá `304`, takže revalidace je levná; stránka není neměnná, protože znovu upravený řádek se přesune na nové pořadové číslo (Sequence).
-- **Kontrakt vlastní repozitář backendu** a sem je vendorovaný jako jeden commitnutý soubor (`pnpm contract:pull`); každá odpověď se na hranici validuje pomocí Zod, což zároveň slouží jako alarm na rozcházení repozitářů.
-- Endpoint signálů SSE je součástí API (přehodnoceno 2026-08-30, [04-sync.md](./04-sync.md)): `text/event-stream`, `id` události = pořadové číslo změn účtu, žádný payload; Caddy ho propouští bez konfigurace a session cookie se na něm veze.
-- Dávkový push hlásí výsledek po řádcích; `PUT` po jednotlivých zdrojích s `If-Match` je pozdější práce.
-- Pro Node neexistuje udržovaná knihovna pro HAL, takže `_links` / `_embedded` jsou ručně psané pro každý zdroj.
-- Relace jsou tabulka (jeden řádek na zařízení), protože odvolání po zařízeních potřebuje stav na straně serveru, který bezstavová šifrovaná cookie poskytnout nemůže.
+- Odpovědi jsou `application/hal+json` a aplikace sleduje odkazy, místo aby skládala URL; takovým odkazem je i kurzor synchronizace ([Synchronizace](./04-sync.md#kurzor)).
+- **Kontrakt komunikace vlastní server** a sem ho jako jeden soubor, `src/contract/index.ts`, kopíruje `pnpm contract:pull`.
+  Každá odpověď se na hranici parsuje jeho schématy Zod, takže změna na serveru, která aplikaci rozbije, selže hlasitě.
+- Push hlásí jeden výsledek na řádek; živá aktualizace je proud signálů přes Server-Sent Events ([Synchronizace](./04-sync.md#ziva-aktualizace-a-dohnani-zmen)).
 
 ## Co tento repozitář drží pro spojení
 
-- `AccountProvider`: stav přihlášení a aktuální zařízení, bez tokenu k držení a bez URL ke konfiguraci.
-- `SyncProvider`, který spouští smyčku ([04-sync.md](./04-sync.md)); síťová logika zůstává mimo komponenty.
-- Klient HAL (`src/data/http/`), který validuje každou odpověď proti vendorovanému kontraktu.
-- Nastavení: přihlášení na úvodní stránce Nastavení; stránka Účet s odhlášením, párovacími odkazy, seznamem zařízení s odvoláním, sdílenými poznámkami a pro vlastníka členy a pozvánkami; a „Synchronizace a záloha“, která odpovídá na otázku „jsou tu moje data v bezpečí“ (perzistence úložiště, poslední synchronizace, čekající změny).
-- `/pair`, kde párovací odkaz přihlásí nové zařízení, a `/share/$token`, stránka odkazu pro sdílení jen pro čtení.
-- Image frontendu ([ADR 0006](../adr/0006-ci-cd-and-container-image-distribution.md)): image backendu se staví z něj a poskytuje jeho soubory.
+- `AccountProvider`: přihlášenou relaci a aktuální zařízení, bez tokenu k držení a bez URL ke konfiguraci.
+- `SyncProvider`, který spouští a zastavuje synchronizační smyčku, dokud je přihlášen účet; síťová logika zůstává mimo komponenty.
+- Klient HAL (`src/data/http/`), který implementuje `Remote` a `AccountService`.
+- Nastavení: přihlášení na úvodní stránce Nastavení; stránka Účet s odhlášením, párovacími odkazy, seznamem zařízení, sdílenými poznámkami a pro vlastníka členy a pozvánkami; datová stránka se stavem synchronizace, úložištěm a zálohou.
+- `/pair`, kde párovací odkaz přihlásí zařízení, a `/share/$token`, stránka odkazu pro sdílení jen pro čtení.
+- Container image aplikace ([ADR 0006](../adr/0006-ci-cd-and-container-image-distribution.md)), ze kterého se staví image serveru, aby převzal sestavenou aplikaci.
 
-## Bezpečnostní postoj (pro model hrozeb v práci)
+## Bezpečnostní postoj
 
-- **V rozsahu**: odvolání relace po zařízeních, cookies `HttpOnly` (žádné přihlašovací údaje čitelné skriptem), uzavřená registrace + pozvánky, izolace originů mezi servery, TLS ve všech třech režimech.
-- **Content Security Policy** na dokumentu aplikace, `<meta>`, který přidává sestavení (`vite.config.ts`).
-  Skripty, styly, písma, obrázky a spojení smějí jen z tohoto originu, takže značkování, které projde přes DOMPurify, nespustí žádný skript a nedosáhne na jiný origin, a NFR2 je vynucený, ne jen dodržovaný.
-  Výjimky: inline styly, protože barvy a písma v těle poznámky i výstup KaTeX jsou atributy `style`; `'wasm-unsafe-eval'` pro WebAssembly v pica, která zmenšuje obrázek vložený do kresby, a v podmnožinách písem Excalidraw; `'unsafe-eval'` pro generovaný spojovací kód těchto podmnožin, bez něhož náhled kresby vkládá celá písma; workery z `blob:` pro fflate a pica; obrázky a média z `blob:` a `data:` pro místní soubory; písma z `data:`, která vkládá exportovaná kresba.
-  Politika v `<meta>` nemůže nastavit `frame-ancestors`; za serverem vkládání do rámců pokrývá jeho hlavička `X-Frame-Options: DENY`, kdežto `nginx.conf` a `vercel.json` samotného frontendu žádnou takovou hlavičku neposílají.
-- **Stránka odkazu pro sdílení vykresluje tělo cizího člověka.**
-  DOMPurify ho rozparsuje jednou a vrátí uzly; každá příloha se znovu sestaví z vlastního seznamu poznámky a uzly se připojí tak, jak jsou.
+- **Content Security Policy** přidává sestavení do dokumentu aplikace jako `<meta>`; politika i její zdroje jsou ve `vite.config.ts`.
+  Její výjimky z tohoto originu: inline styly pro barvy a písma v těle poznámky a pro KaTeX; `'wasm-unsafe-eval'` a `'unsafe-eval'` pro pica a podmnožiny písem Excalidraw; workery z `blob:` pro fflate a pica; obrázky a média z `blob:` a `data:` pro místní soubory; písma z `data:`, která vkládá exportovaná kresba.
+- **Stránka odkazu pro sdílení vykresluje tělo poznámky, které napsal někdo cizí.**
+  DOMPurify ho rozparsuje jednou a vrátí uzly; každá příloha se znovu sestaví z vlastního seznamu poznámky a uzly se připojí tak, jak jsou (`src/components/share/sharedBody.ts`).
   Značkování se nikdy znovu neserializuje a neparsuje, protože právě takový oběh je místem, kudy mutační XSS projde přes sanitizér.
-- **Mimo rozsah, zdokumentováno místo zamlžení**: end-to-end šifrování. E2EE by zde chránilo disk serveru, zatímco IndexedDB zařízení i záloha do zipu zůstávají v otevřeném textu - bránilo by jen proti útočníkovi, který má server, ale žádné zařízení, a to na krabici u uživatele doma. Jeho skutečnou cenou je obnova: bez e-mailu a bez resetu znamená zapomenuté heslo trvalou úplnou ztrátu a reset hesla člena vlastníkem se stává aktem zničení. Zaznamenáno jako budoucí práce; návod k nastavení výhradu pro domácnost uvádí přímo: *kdo provozuje server, může číst databázi*.
-- Certifikáty zůstávají jediným poctivě těžkým krokem; návrh odstraňuje obrazovku pro zadání IP a celou třídu selhání CORS, ne fyziku TLS v domácí síti.
-
-## Pro text práce
-
-- Tato kapitola je případovou studií toho, jak *topologie nasazení řídí architekturu aplikace*: návrh s jedním originem vynucují pravidla zabezpečeného kontextu a sémantika cookies, ne vkus.
-- Diskuse o autentizaci (cookie vs. bearer v IndexedDB) i kompromis kolem E2EE jsou obhajitelná zdokumentovaná rozhodnutí s jasnými modely protivníka.
-- Kurzor HAL („URL je kurzor“) je konkrétní a poctivý přínos HATEOAS - v reálných systémech natolik vzácný, že si zaslouží odstavec.
+- **End-to-end šifrování je mimo rozsah.**
+  Lokální úložiště zařízení i záloha by tak jako tak zůstaly v otevřené podobě a bez e-mailu a bez resetu by zapomenuté heslo znamenalo ztrátu všeho.
+  Návod k nastavení to říká přímo: kdo provozuje server, může číst databázi.

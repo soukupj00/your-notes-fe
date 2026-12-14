@@ -1,6 +1,6 @@
-# 0001 — Local-first storage with Dexie/IndexedDB
+# 0001 - Local-first storage with Dexie/IndexedDB
 
-- Status: Accepted; amended by [ADR 0020](./0020-the-local-store-seam.md) (the app no longer touches Dexie directly)
+- Status: Accepted, amended by [ADR 0020](./0020-the-local-store-seam.md) (the app no longer touches Dexie directly)
 - Date: 2026-06-15
 
 ## Context
@@ -14,7 +14,7 @@ Use **IndexedDB** as the local store, accessed through **Dexie** (`src/db/db.ts`
 ## Consequences
 
 - Reactive UI for free via `useLiveQuery`; no separate client cache/state library needed for note data.
-- Sync must be designed as reconciliation against Dexie, including conflict resolution and a mutation queue — sync metadata (dirty flags, tombstones) will be added to the schema (see `src/db/PLAN.md`).
+- Sync must be designed as reconciliation against Dexie, including conflict resolution and a mutation queue - sync metadata (dirty flags, tombstones) will be added to the schema (see `src/db/PLAN.md`).
 - Schema changes require Dexie version bumps + migrations to preserve user data.
 - Large attachments stored in IndexedDB raise a Blob-vs-base64 storage decision (deferred to M3).
-- Tests need an IndexedDB shim outside the browser — `fake-indexeddb` is already used by the seeder and will back data tests.
+- Tests need an IndexedDB shim outside the browser - `fake-indexeddb` is already used by the seeder and will back data tests.

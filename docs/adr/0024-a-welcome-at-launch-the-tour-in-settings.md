@@ -1,6 +1,6 @@
 # 0024 - A Welcome at launch, the Tour in Settings
 
-- Status: Accepted (supersedes [ADR 0023](./0023-the-tour-points-at-settings.md))
+- Status: Accepted (supersedes [ADR 0023](./0023-the-tour-points-at-settings.md)), amended 2026-10-25 (the steps point at the Settings home)
 - Date: 2026-10-21
 
 ## Context

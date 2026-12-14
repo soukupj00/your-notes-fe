@@ -2,26 +2,19 @@
 
 Synchronizace sladí lokální úložiště zařízení se vzdáleným úložištěm (Remote), aby ostatní zařízení téhož člověka viděla stejné poznámky.
 Aplikace nikdy nečte ze vzdáleného úložiště, aby něco zobrazila; čte lokální úložiště a synchronizace ho udržuje aktuální.
-Tato stránka je pohled vývojáře; [synchronizace v referenční dokumentaci](../architecture/04-sync.md) obsahuje celý návrh a alternativy, které porazil.
+Tato stránka je pohled vývojáře: jak kód spouští synchronizaci a kde ji měnit.
+[Synchronizace v referenční dokumentaci](../architecture/04-sync.md) popisuje model: co má revizi, jak probíhá konflikt, živé aktualizace a kurzor.
 
-## Model
+## Model ve zkratce
 
 **Last-writer-wins na úrovni poznámky, s ponecháním poražené verze** ([ADR 0017](../adr/0017-note-level-last-writer-wins-with-conflicted-copies.md)).
-
-- Server drží pro každý synchronizovaný řádek **revizi**: počet změn, které přijal.
-  Zařízení vždy jen hlásí revizi, kterou dostalo; nikdy si žádnou nevymýšlí.
-- Push (odeslání změn), který nese zastaralou revizi, prohrává.
-  Verze ze serveru se stane poznámkou a zařízení si svou vlastní verzi ponechá vedle ní jako novou, běžnou poznámku: **konfliktní kopii**.
-  Má název `Groceries (conflict from Pixel 8, 2026-09-28)` a štítek „Conflicts“, takže místem, kde je člověk prochází, je existující zobrazení štítku.
-- Synchronizace tak nikdy nezahodí, co někdo napsal; vyřešit konflikt znamená přečíst dvě poznámky a jednu smazat.
-
-Vlastní revizi mají tři věci: poznámka (spolu s metadaty svých příloh), štítek a vazba NoteTag.
-Vazba má vlastní revizi proto, aby označení poznámky štítkem v telefonu nikdy nebylo v konfliktu se psaním do ní na notebooku.
-Bajty příloh žádnou nemají: pod daným id se zapisují jen jednou, takže jejich přenos je idempotentní `PUT`.
+Server drží pro každý synchronizovaný řádek **revizi** a zařízení vždy jen hlásí revizi, kterou dostalo.
+Push (odeslání změn), který nese zastaralou revizi, prohrává: verze ze serveru se stane poznámkou a zařízení si svou vlastní ponechá vedle ní jako **konfliktní kopii** s názvem `Groceries (conflict from Pixel 8, 2026-09-28)` a štítkem „Conflicts“.
+Synchronizace tak nikdy nezahodí, co někdo napsal.
 
 ## Fronta offline změn je dotaz
 
-Server je dlužen aktuální stav každého změněného řádku, ne historii toho, jak k němu došlo.
+Serveru se dluží aktuální stav každého změněného řádku, ne historie toho, jak k němu došlo.
 Každý zápis proto ve stejné transakci úložiště označí svůj řádek jako změněný (dirty) a fronta je prostě množina změněných řádků (`store.sync.dirty()`).
 Deset offline úprav jedné poznámky dluží jeden push a neexistuje žádný druhý záznam, který by po pádu mohl s řádky nesouhlasit.
 
@@ -38,26 +31,29 @@ Přesunutí poznámky do koše je běžná změna pole a synchronizuje se jako k
    `conflict` u poznámky vytvoří konfliktní kopii; u štítku prostě vyhraje štítek ze serveru.
 2. **Pull** (stažení změn) toho, co zařízení zmeškalo, stránku po stránce.
    Kurzorem je neprůhledný odkaz `next`, který vydal server; zařízení si ho uloží a nikdy samo neskládá URL.
-   Kurzor, který je na server příliš starý, dostane odpověď `410` a zařízení se synchronizuje znovu od začátku: zahodí své čisté řádky a ponechá ty, které stále dluží.
-3. **Přenos bajtů příloh.**
-   Nahoru jde všechno, náhledy jako první.
+   Kurzor, který je pro server příliš starý, dostane odpověď `410` a zařízení se synchronizuje znovu od začátku: zahodí své čisté řádky a ponechá ty, které stále dluží.
+3. **Přenos bajtů příloh** (`src/sync/attachments.ts`), až na konci, aby nikdy nezdržel řádky daného běhu.
+   Nahoru jde všechno, náhledy jako první, a jen pro poznámky, které server už zná.
    Směrem dolů přijdou náhledy hned, protože je potřebuje přehled; plné bajty přijdou, až je někdo otevře, pokud není zapnuté „Uchovávat všechny přílohy“.
+   Náhled je samostatný blob pojmenovaný podle `thumbnailId` přílohy, a proto může cestovat před plnými bajty.
+   Dokud bajty nedorazí, ukazuje node view přílohy zástupný prvek místo rozbitého prvku.
 
-`src/sync/loop.ts` rozhoduje, kdy synchronizaci spustit: při startu, chvíli po lokální úpravě, když se prohlížeč vrátí online nebo se karta stane viditelnou, když proud signálů ze serveru oznámí, že push provedlo jiné zařízení, a při pomalém pravidelném dotazování.
-Běh, po kterém zůstane něco dlužné, odstoupí s dvojnásobnou prodlevou, takže selhávající server ho nikdy neroztočí naprázdno.
+`src/sync/loop.ts` rozhoduje, kdy synchronizaci spustit: při startu, chvíli po lokální úpravě, když se prohlížeč vrátí online nebo se karta stane viditelnou, když proud signálů ze serveru oznámí, že push provedlo jiné zařízení, a při pravidelném dotazování každých pět minut.
+Běh, po kterém zůstane něco dlužné, ať řádky, nebo bajty, se spustí znovu s prodlevou, která se zdvojnásobuje až do intervalu dotazování, takže selhávající server ho nikdy neroztočí naprázdno.
+Odpověď `401` smyčku zastaví a ohlásí, že zařízení bylo odhlášeno.
 `SyncProvider` smyčku jen spouští a zastavuje; komponenty na synchronizaci nikdy nesahají.
 
 ## Předěl Remote
 
-Engine mluví se dvěma rozhraními v `src/data/Remote.ts`, ne s HTTP.
+Synchronizace mluví se dvěma rozhraními v `src/data/Remote.ts`, ne s HTTP: engine s `Remote` a `AccountProvider` s `AccountService`.
 
 - **`Remote`** je pouze replikace: `identity`, `push`, `pull`, `putBlob`, `getBlob` a volitelný proud `hints` pro živé aktualizace.
-  Vzdálené úložiště bez `hints` se prostě pravidelně dotazuje.
+  Na vzdálené úložiště bez `hints` se aplikace prostě pravidelně dotazuje.
 - **`AccountService`** je vše, co se týká lidí: relace, zařízení, párovací odkazy, pozvánky, odkazy pro sdílení.
   Implementuje ho jen vlastní server a obrazovky účtu se vykreslí, jen když je nějaký nastavený.
 
 Obě rozhraní jsou pro vlastní server implementována v `src/data/http/`.
-Každá odpověď se parsuje schématy Zod z kontraktu protokolu, `src/contract/index.ts`, takže změna na serveru, která aplikaci rozbije, selže hlasitě na hranici.
+Každá odpověď se parsuje schématy Zod z kontraktu komunikace, `src/contract/index.ts`, takže změna na serveru, která aplikaci rozbije, selže hlasitě na hranici.
 Kontrakt patří do repozitáře serveru a sem ho kopíruje `pnpm contract:pull`; nikdy ho zde neupravujte.
 
 Chcete-li synchronizovat s něčím vlastním, implementujte proti tomu `Remote` a předejte ho `App` v `src/main.tsx` místo `createHalRemote`.

@@ -1,5 +1,8 @@
 # Width decides layout, pointer decides affordances
 
+- Status: Accepted, amended by [ADR 0028](./0028-a-hardware-key-earns-keyboard-affordances.md) on 2026-10-25 (a hardware key earns keyboard affordances) and 2026-11-28 (the Compact toolbar keeps its drawn size)
+- Date: 2026-08-11
+
 The app has one nav breakpoint, `640px` (`useIsMobile`, ADR 0010), and it had quietly come to mean two different things: "this window is narrow" and "this is a phone".
 A phone held sideways is 844px wide, so it crossed the line and received the desktop layout together with the desktop's keyboard hints - a `⌘K` chip on the search box, and a Tour step that promised a shortcut the device has no key for.
 

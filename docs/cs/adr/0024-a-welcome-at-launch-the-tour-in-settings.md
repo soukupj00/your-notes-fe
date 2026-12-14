@@ -1,6 +1,6 @@
 # 0024 - Uvítání při spuštění, průvodce v Nastavení
 
-- Stav: přijato (nahrazuje [ADR 0023](./0023-the-tour-points-at-settings.md))
+- Stav: přijato (nahrazuje [ADR 0023](./0023-the-tour-points-at-settings.md)), doplněno 2026-10-25 (kroky ukazují na úvodní stránku Nastavení)
 - Datum: 2026-10-21
 
 ## Kontext

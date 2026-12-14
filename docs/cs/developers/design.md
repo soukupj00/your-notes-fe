@@ -33,7 +33,7 @@ Každá barva je vlastní CSS vlastnost v OKLCH v `src/styles/globals.css`, jedi
 - **Neon je pro chrome, nikdy pro text.** Barva poznámky se smí dotknout jejího okraje, čipů a záře, nikdy jejího titulku ani těla poznámky.
 - **Jeden akcent, jen na chrome:** značka, aktivní položka navigace, tlačítko pro zachycení a fokusový rámeček.
 - **Dotykové cíle 44px** pro každý ovládací prvek na dotykové obrazovce; kompaktní hustota zmenšuje text a rozestupy, nikdy plochy pro klepnutí.
-- **Pořadí v DOM je pořadí čtení.** Zděná (masonry) stěna se rozmísťuje v JavaScriptu, aby karty zůstaly v pořadí čtení i tabulátoru.
+- **Pořadí v DOM je pořadí čtení.** Mřížka poznámek (masonry) se rozmísťuje v JavaScriptu, aby karty zůstaly v pořadí čtení i tabulátoru.
 - **Dvě rozvržení přehledu, Masonry a Stack,** s jednou anatomií karty; přepnutí mezi nimi je animované.
 - **Omezený pohyb vypne všechny animace kromě načítacího kolečka** a každý hover, který zvětšuje, mění i výplň nebo stín, takže stav je vidět i bez pohybu.
 - **Záře jen v noci, stín jen ve dne.**

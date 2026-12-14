@@ -1,58 +1,39 @@
 # Testing strategy
 
-Consolidates what [ADR 0003](../adr/0003-testing-stack-vitest-and-playwright.md), the root `CLAUDE.md` methodology section and `PLAN.md` each hold a piece of.
-Current scale: 1,300+ Vitest tests across about 165 files, plus Playwright E2E at two breakpoints.
+Why the tests are shaped the way they are.
+What runs where, the commands and the traps are in [Testing for developers](../developers/testing.md); the stack is [ADR 0003](../adr/0003-testing-stack-vitest-and-playwright.md).
 
-## Methodology: pragmatic TDD
+## Strict where there is a contract, pragmatic where there is a look
 
-Red → green → refactor, applied *per layer* rather than dogmatically:
+Red, green, refactor, applied per layer rather than everywhere alike:
 
-- **Test-first is mandatory** for pure logic/utilities, the Dexie data layer, hooks, and component *behavior* (interactions and contracts such as "deleting shows an undo toast"). For a user flow, the Playwright acceptance test is written before the feature.
-- **Build-then-test** for purely visual layout (masonry spacing, shadows, OKLCH rendering); tests added afterward lock behavior and accessibility (roles, labels, keyboard nav), never pixels.
-- Every extension, data hook, and user flow lands **with its tests in the same change**; CI gates on the full suite.
+- **Test first** for pure logic, the Local Store, the data hooks and component behaviour, where there is a contract to hold, such as "deleting shows an undo toast".
+  For a user flow, the Playwright test is written before the feature.
+- **Build, then test** for purely visual work, such as masonry spacing, shadows and colours.
+  The tests added afterwards lock behaviour and accessibility (roles, labels, keyboard), never pixels.
+- Every extension, data hook and user flow lands with its tests in the same change, and CI runs the whole suite.
 
-## The test pyramid, as actually built
+## Two runners, split by what they can see
 
-| Level | Runner / environment | What it verifies | Examples |
-|---|---|---|---|
-| Pure logic | Vitest (node/jsdom) | `src/lib`: search params, backup zip round-trip, color tokens, feed rank, checklist sinking, Tour rules (dependency-free by design) | `note-search-params.test.ts`, `backup.test.ts`, `lib/tour/*` |
-| Data layer | Vitest + `fake-indexeddb` | One contract suite run against both Local Store implementations; real Dexie code paths: CRUD, cascade delete, orphan GC, and **migrations** (a throwaway-named `NotesDB` per test) | `lifecycle.migration.test.ts`, `attachments.roundtrip.test.ts` |
-| Hooks | Vitest + RTL | Live queries react to mutations; mutations are idempotent and transactional | `src/hooks/data/*` |
-| Component behavior | Vitest + RTL + user-event | Interactions, contracts, a11y semantics; roles and labels, not pixels | editor, cards, nav, settings tests |
-| Cross-cutting gates | Vitest | Consistency no single feature owns: i18n bundles against key drift, safe-area token pairing | `i18n.test.ts`, `globals.test.ts` |
-| Sync | Vitest + a fake server built from the vendored contract | Push, pull, conflicts, resync, adopt and erase, deterministically | `src/sync/*.test.ts` |
-| End-to-end | Playwright (`e2e/`), `desktop` + `mobile` projects against `pnpm dev` | Real-browser flows jsdom cannot see | `onboarding.spec.ts` (the Welcome and the Tour) |
+Vitest under jsdom is fast, but jsdom has no layout: it measures every element as 0x0.
+So anything geometric, such as the Tour's spotlight, the masonry wall or a Card's clipped body, needs a real browser, and Playwright runs those at a desktop and a phone width.
+The service worker and starting offline need the production build, so they have a Playwright run of their own.
+Vitest sees only `src/` and Playwright only `e2e/`, so neither runner picks up the other's files.
 
-Vitest sees only `src/**`; Playwright's `testDir` is `e2e/`; neither runner sees the other's files.
+## One contract, two implementations
 
-## Environment boundaries, learned the hard way
+The Local Store is specified by one behaviour suite that runs against both implementations, Dexie and memory.
+What the suite checks is what a Local Store is, so a new implementation proves itself by passing it ([The Local Store](../developers/local-store.md#the-two-implementations)).
 
-These are recorded because each cost a debugging session:
+## Sync without the server
 
-- **jsdom measures every element as 0x0**, so anything geometric (a spotlight hole, a masonry layout) is invisible to unit tests. This is why Playwright, deferred through M1-M3, was wired exactly when the Tour needed it (M4 slice 5).
-- **jsdom reads a stored Blob back as a plain object**; Blob round-trip tests must run under `// @vitest-environment node`.
-- **Geometry-dependent libraries (dnd-kit keyboard drag) need stubbed `getBoundingClientRect`** in jsdom, with the spy restored after.
-- **IndexedDB skips rows whose indexed property is `undefined`**, which is why the v3 migration has a dedicated test ([03-database.md](./03-database.md)).
+The sync engine is tested here against a fake server built from the wire contract the server owns.
+That makes the hard paths deterministic: a conflict and its Conflicted Copy, a resync after a too-old cursor, the Offline Mutation Queue draining, adopting and erasing.
+The contract doubles as the drift alarm: a server change that breaks the app fails validation in tests before it fails in use.
+The server tests itself in its own repository.
 
 ## What is deliberately not automated
 
-- **Visual/pixel verification is manual.** The nightshift identity is specified by `DESIGN.md` measurements, and layout is checked by eye at both breakpoints; automated pixel tests were judged brittle for their value.
-- **PWA install** is verified manually on real devices (an emulator exposes neither a notch nor real install flows); the service worker and offline start have their own Playwright run against the production build (`pnpm test:e2e:pwa`).
-- **Genuine two-device sync** stays manual plus user testing: a cross-repo Playwright pipeline would cost more than it catches.
-
-## CI
-
-GitLab pipeline ([ADR 0006](../adr/0006-ci-cd-and-container-image-distribution.md)): `quality` (Biome + typecheck) → `test` (Vitest, Playwright) → `build` → `publish`, with GitLab's SAST and secret-detection templates kept.
-Pre-commit (husky + lint-staged) applies Biome safe fixes and blocks on the rest.
-
-## Testing sync without the server
-
-The client sync engine is tested in this repo against a **fake server built from the vendored Zod contract**, making the hard paths deterministic: conflict → Conflicted Copy, too-old-cursor full resync, offline queue drain, adopt and erase.
-The contract file doubles as the drift alarm: a backend change that breaks the client fails validation in tests before it fails in production.
-The backend tests itself in its own repository.
-
-## For the paper
-
-- The per-layer TDD split is the defensible methodological claim: strict where contracts exist (logic, data, hooks, behavior), pragmatic where they do not (visual identity).
-- The environment-boundary section is honest material about the limits of jsdom-based testing that most papers gloss over.
-- Metrics available for the text: test count over time (git history), the two-runner isolation, and the CI gate structure.
+- **How it looks.** The design is specified by measurements in `DESIGN.md` and checked by eye at both widths and in both themes; pixel tests were judged brittle for what they catch.
+- **Installing the app** on real phones, which an emulator does not reproduce faithfully.
+- **Two real Devices syncing through a real server.** A pipeline across both repositories would cost more than it catches, so it is a manual check and part of user testing.

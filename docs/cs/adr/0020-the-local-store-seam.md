@@ -15,12 +15,12 @@ Spolu s ním prosakují dva koncepty Dexie: reaktivita (`useLiveQuery`) a atomic
 
 ## Rozhodnutí
 
-**Dvě rozhraní, odpovídající dvěma významům.**
+**Dva předěly, odpovídající dvěma významům.**
 
 1. **`LocalStore`** (`src/data/LocalStore.ts`) je jediné rozhraní, přes které kód aplikace sahá na perzistovaná data.
    Je utvářené doménou (`notes.feed(scope)`, `tags.merge`, `attachments.sweepAll`), ne tabulkami.
    Živá čtení vracejí minimální observable, `Live<T>`, které se konzumuje přes jediný hook `useLive`; každá operace, která musí být atomická, je jedna metoda, atomická uvnitř své implementace, takže rozhraní nemá žádné `transaction()`.
-   Vyhledávání, řazení a držené pořadí zůstávají před tímto rozhraním: jsou to čisté funkce nad seznamem, který vrací, a držené pořadí existuje proto, aby odpovědělo na otázku „dívá se uživatel“, kterou žádné úložiště znát nemůže.
+   Vyhledávání, řazení a držené pořadí zůstávají před tímto předělem: jsou to čisté funkce nad seznamem, který vrací, a držené pořadí existuje proto, aby odpovědělo na otázku „dívá se uživatel“, kterou žádné úložiště znát nemůže.
    Úložiště se poskytuje přes React context, sestavuje se jednou v `main.tsx`; moduly mimo React ho dostávají jako argument.
    Dexie se stává privátní záležitostí `src/data/dexie/`, vynucenou pravidlem `noRestrictedImports` v Biome, ne konvencí.
 2. **`Remote`** (push, pull, put/get blobu) je to, s čím mluví synchronizační engine, a **`AccountService`** (relace, zařízení, pozvánky) je samostatná, volitelná schopnost, kterou implementuje jen vlastní server.
@@ -31,7 +31,7 @@ Proti oběma běží jedna sada kontraktových testů, takže je prokázáno, ž
 Uživatel nemá žádný přepínač: volbu dělá ten, kdo aplikaci sestavuje, v `main.tsx`.
 
 **Předvolby z úložiště odcházejí.** Předvolba je to, jak uživatel s aplikací zachází, ne něco, co aplikace drží za uživatele; přidává se k motivu a jazyku v `localStorage` a už není součástí zálohy.
-Co ze starého řádku `settings` zůstává za rozhraním, je evidence o vlastních řádcích úložiště - výchozí stavy rekvizit průvodce a v M5 synchronizační kurzor a připojený účet - pod `meta`.
+Co ze starého řádku `settings` zůstává za předělem, je evidence o vlastních řádcích úložiště - výchozí stavy rekvizit průvodce a v M5 synchronizační kurzor a připojený účet - pod `meta`.
 
 ## Důsledky
 
@@ -51,4 +51,4 @@ Co ze starého řádku `settings` zůstává za rozhraním, je evidence o vlastn
 
 **Hrubá sběrnice změn po tabulkách místo `Live<T>`.** Zamítnuto: ztrácí přesnost `liveQuery` (zápis štítku by znovu spustil každé čtení příloh) a dává každému hooku seznam závislostí, který se může rozejít se skutečností.
 
-**Žádné rozhraní; zdokumentovat Dexie jako lokální úložiště.** Nejlevnější a vůči prohlížečům poctivé, ale ponechává osm souborů mimo hooky, které sahají přímo na Dexie, což byl zápach už dříve, než tento požadavek vznikl.
+**Žádný předěl; zdokumentovat Dexie jako lokální úložiště.** Nejlevnější a vůči prohlížečům poctivé, ale ponechává osm souborů mimo hooky, které sahají přímo na Dexie, což byl zápach už dříve, než tento požadavek vznikl.

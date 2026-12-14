@@ -2,22 +2,15 @@
 
 Sync reconciles a Device's Local Store with a Remote, so a person's other Devices see the same Notes.
 The app never reads a Remote to show something; it reads the Local Store, and Sync keeps that up to date.
-This page is the developer's view; [Sync in the reference](../architecture/04-sync.md) has the whole design and the alternatives it beat.
+This page is the developer's view: how the code runs a sync and where to change it.
+[Sync in the reference](../architecture/04-sync.md) has the model: what has a Revision, how a conflict plays out, Live Update and the cursor.
 
-## The model
+## The model in short
 
 **Note-level last-writer-wins, with the loser kept** ([ADR 0017](../adr/0017-note-level-last-writer-wins-with-conflicted-copies.md)).
-
-- The server holds a **Revision** per synced row: a count of the changes it has accepted.
-  A Device only ever reports the Revision it was given; it never invents one.
-- A push that carries a stale Revision loses.
-  The server's version becomes the Note, and the Device keeps its own version beside it as a new, ordinary Note: a **Conflicted Copy**.
-  It is titled `Groceries (conflict from Pixel 8, 2026-09-28)` and labelled "Conflicts", so the existing label view is where a person reviews them.
-- So Sync never discards what someone wrote; resolving a conflict is reading two Notes and deleting one.
-
-Three things have their own Revision: a Note (with its Attachments' metadata), a Tag, and a NoteTag link.
-The link has its own so that labelling a Note on the phone never conflicts with typing into it on the laptop.
-Attachment bytes have none: they are write-once by id, so moving them is an idempotent `PUT`.
+The server holds a **Revision** per synced row, and a Device only ever reports the Revision it was given.
+A push that carries a stale Revision loses: the server's version becomes the Note, and the Device keeps its own beside it as a **Conflicted Copy**, titled `Groceries (conflict from Pixel 8, 2026-09-28)` and labelled "Conflicts".
+So Sync never discards what someone wrote.
 
 ## The Offline Mutation Queue is a query
 
@@ -39,17 +32,20 @@ Only a Purge removes a row, and it leaves a **Tombstone** carrying the Revision 
 2. **Pull** what was missed, page by page.
    The cursor is the opaque `next` link the server handed out; the Device stores it and never builds a URL.
    A cursor too old for the server answers `410`, and the Device resyncs from the start, dropping its clean rows and keeping the ones it still owes.
-3. **Move Attachment bytes.**
-   Everything goes up, Previews first.
+3. **Move Attachment bytes** (`src/sync/attachments.ts`), last, so they never delay a run's rows.
+   Everything goes up, Previews first, and only for Notes the server already knows.
    Coming down, Previews arrive at once, since the Feed needs them; full bytes arrive when someone opens them, unless "Keep every attachment" is on.
+   A Preview is its own blob, named by the Attachment's `thumbnailId`, which is how it can travel ahead of the full bytes.
+   Until its bytes arrive, an Attachment's node view shows a placeholder rather than a broken element.
 
-`src/sync/loop.ts` decides when to run: at start, a moment after a local edit, when the browser comes back online or the tab becomes visible, when the server's hint stream says another Device pushed, and on a slow poll.
-A run that leaves work owed backs off, doubling, so a failing server never makes it spin.
+`src/sync/loop.ts` decides when to run: at start, a moment after a local edit, when the browser comes back online or the tab becomes visible, when the server's hint stream says another Device pushed, and on a poll every five minutes.
+A run that leaves work owed, rows or bytes, runs again on a back-off that doubles up to the poll's interval, so a failing server never makes it spin.
+A `401` stops the loop and reports the Device signed out.
 `SyncProvider` only starts and stops the loop; components never touch Sync.
 
 ## The Remote seam
 
-The engine talks to two interfaces in `src/data/Remote.ts`, not to HTTP.
+Sync talks to two interfaces in `src/data/Remote.ts`, not to HTTP: the engine to the `Remote`, and `AccountProvider` to the `AccountService`.
 
 - **`Remote`** is replication only: `identity`, `push`, `pull`, `putBlob`, `getBlob`, and an optional `hints` stream for Live Updates.
   A Remote without `hints` is simply polled.

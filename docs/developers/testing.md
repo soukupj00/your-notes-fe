@@ -8,11 +8,13 @@ pnpm test         # Vitest: unit, component and data tests, under src/
 pnpm test:e2e     # Playwright against pnpm dev, at a desktop and a phone width, under e2e/
 pnpm test:e2e:pwa # Playwright against the production build: the service worker and offline start
 pnpm check        # Biome
-pnpm lint         # ESLint, for the React Hooks rules
+pnpm lint         # ESLint: the React Hooks and typed rules Biome cannot express
+pnpm docs:screenshots # retakes the site's screenshots from demo Notes, through the production build
 ```
 
 The first Playwright run on a machine needs `pnpm exec playwright install chromium`.
 Vitest sees only `src/`, and Playwright only `e2e/`.
+Shared Vitest helpers are in `src/test/`: the test store (`store.tsx`), rendering inside the router (`renderRoute.tsx`, `renderInRouter.tsx`), a viewport and pointer (`viewport.ts`), the fake server (`fakeServer.ts`), and a real Draft (`draft.ts`).
 
 ## What is tested where
 
@@ -40,11 +42,16 @@ Near-identical tests are one table-driven test.
 
 ## What stays manual
 
-- **How it looks.** The design is checked by eye at both widths and in both themes against `DESIGN.md`; pixel tests were judged brittle for what they catch.
-- **Installing the PWA** on real phones, which an emulator cannot do faithfully.
-- **Two real Devices syncing through a real server.** The engine is tested against a fake server here, and the server tests itself in its own repository.
+How it looks, installing the app on real phones, and two real Devices syncing through a real server.
+[Testing strategy](../architecture/08-testing.md#what-is-deliberately-not-automated) says why.
 
 ## CI
 
-The same pipeline runs on GitLab and on GitHub: Biome and the type check, then Vitest and Playwright, then the build and the container image ([ADR 0006](../adr/0006-ci-cd-and-container-image-distribution.md)).
+GitLab (`.gitlab-ci.yml`) and GitHub Actions (`.github/workflows/ci.yml`) run the same stages ([ADR 0006](../adr/0006-ci-cd-and-container-image-distribution.md)):
+
+1. **Quality:** Biome, ESLint and the type check, plus a secret scan (GitLab's SAST and Secret Detection templates; gitleaks on GitHub, which fails the run).
+2. **Test:** Vitest and both Playwright runs.
+3. **Build:** `pnpm build`.
+4. **Image**, on `main` and on a `v*.*.*` tag: the container image is built, smoke-tested by running it and asking for `/` and a client route, and published.
+
 Before a commit, husky runs Biome and ESLint on the staged files; safe fixes are applied and anything else blocks the commit.
