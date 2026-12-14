@@ -1,5 +1,8 @@
 # Položky a skupiny panelu nástrojů místo plochého seznamu tlačítek
 
+- Stav: přijato, doplněno 2026-10-22 (Nastavení upravuje šířkovou třídu, ve které se zobrazuje) a 2026-12-01 (klepnutí na úchyt nabídne Posunout nahoru a Posunout dolů)
+- Datum: 2026-08-03
+
 Přizpůsobitelný panel nástrojů byl plánován jako `prefs.toolbar: string[]` s názvy rozšíření TipTapu, ale názvy rozšíření nejsou tlačítka (`heading` dává tři, `textAlign` tři, `history` dvě), takže tento tvar neumí vyjádřit „jen H1“, „všechny tři nadpisy“ ani „jednu rozbalovací nabídku nadpisů“.
 Zavádíme registr **položek panelu nástrojů** s vlastním stabilním prostorem id, seskupujeme položky do **skupin**, které se zobrazují buď rozbalené, nebo sbalené, a pro každou **šířkovou třídu** ukládáme jedno **rozvržení panelu nástrojů** jako strukturované záznamy po skupinách místo plochého pole id.
 Číslovaná rozhodnutí, která komentáře v kódu citují jako „ADR 0011, decision N“, jsou seznam v sekci [Rozhodnutí](#rozhodnuti).
@@ -55,7 +58,7 @@ Slovník je v [`CONTEXT.md`](https://github.com/soukupj00/your-notes-fe/blob/mai
 13. **Registr vlastní id a prezentaci akce editoru; chování zůstává u každého povrchu zvlášť.**
     `SLASH_ITEMS` si ponechává vlastní `run` a `keywords`, ale klíčuje je podle id z registru a zahazuje svou duplicitní ikonu a popisek.
 14. **Dva přizpůsobitelné povrchy, záměrně ne tři.**
-    Panel nástrojů editoru (plný model) a rychlé zachycení (prostý seřazený seznam, bez skupin a bez šířkových tříd).
+    Panel nástrojů editoru (plný model) a rychlé psaní (prostý seřazený seznam, bez skupin a bez šířkových tříd).
     Lišta v patičce karty **není** přizpůsobitelná: závisí na stavu poznámky a dovolit uživateli odebrat Obnovit by poznámku v koši připravilo o cestu zpět.
     Postranní panel je možný pozdější kandidát a je mimo rozsah.
 
@@ -75,4 +78,4 @@ Rozhodnutí 12 vážilo dvě cesty v kódu proti sobě, ne lidi, kteří nemohou
 Na telefonu neměl člověk s třesem, ovládáním spínačem či hlavou nebo hlasovým ovládáním klávesnici a pořadí nemohl změnit vůbec (WCAG 2.5.7, Pohyby přetažením).
 Klepnutí na úchyt, ze kterého se nestane přetažení, teď otevře nabídku se dvěma položkami, Posunout nahoru a Posunout dolů, na krajích seznamu nedostupnými, která zavolá stejné přeuspořádání s id souseda; oba řádky se na svá místa posunou plynule a přesun se ohlásí jako přesun klávesnicí.
 Je ve sdíleném `SortableList`, takže ji dostane každý seznam a úchyt zůstává jediným ovládacím prvkem; tlačítka vedle něj stále nejsou.
-Úchyt položky zaškrtávacího seznamu v editoru není `SortableList` a zatím zůstává jen pro přetažení a klávesnici.
+Úchyt položky seznamu úkolů v editoru není `SortableList`, a proto zatím zůstává jen u přetažení a klávesnice.

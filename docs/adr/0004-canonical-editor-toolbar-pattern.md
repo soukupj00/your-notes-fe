@@ -1,4 +1,4 @@
-# 0004 — Canonical editor toolbar pattern: extension-owned buttons + icon registry
+# 0004 - Canonical editor toolbar pattern: extension-owned buttons + icon registry
 
 - Status: Accepted
 - Date: 2026-06-15
@@ -18,7 +18,7 @@ The inspiration repo (reactjs-tiptap-editor) uses Pattern A. Picking one is hard
 
 ## Consequences
 
-- Extensions are self-contained: behavior, button, shortcut, and tooltip live together — easier to add, test, and reason about per extension.
+- Extensions are self-contained: behavior, button, shortcut, and tooltip live together - easier to add, test, and reason about per extension.
 - The icon registry is the single place icons are declared; it must be expanded as extensions are added. Toolbars stop importing Lucide directly.
 - Migration cost: `FormatSection`/`ListSection` and `editor.tsx` must be reworked, and stub extensions filled in (M1, see `src/components/editor/PLAN.md`).
-- Trade-off accepted: a centralized array is marginally simpler to skim, but it splits an extension's definition across files and duplicates icon wiring — rejected in favor of cohesion and consistency with the source project.
+- Trade-off accepted: a centralized array is marginally simpler to skim, but it splits an extension's definition across files and duplicates icon wiring - rejected in favor of cohesion and consistency with the source project.

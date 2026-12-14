@@ -1,4 +1,4 @@
-# 0002 — Separate frontend and backend repositories
+# 0002 - Separate frontend and backend repositories
 
 - Status: Accepted
 - Date: 2026-06-15
@@ -15,5 +15,5 @@ Keep the frontend and backend in **two separate git repositories**. This repo is
 
 - Independent versioning and deployment; self-hosters can run the backend image without the frontend source.
 - The REST/HATEOAS contract is a shared boundary that must be coordinated across repos; a contract change touches both.
-- This repo's PLAN/ADRs deliberately stop at the network boundary — endpoint/link-relation design lives in the backend repo.
+- This repo's PLAN/ADRs deliberately stop at the network boundary - endpoint/link-relation design lives in the backend repo.
 - Local end-to-end testing of sync requires both repos (or a mock server) running together.

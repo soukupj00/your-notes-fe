@@ -6,11 +6,15 @@ V kódu je to jedno rozhraní, `LocalStore` v `src/data/LocalStore.ts`, a každ�
 ```mermaid
 flowchart TB
   Hooks["hooks/data"] --> LS["LocalStore"]
-  Engine["sync/engine.ts"] --> LS
-  Engine --> Remote["Remote a<br/>AccountService"]
+  SyncP["SyncProvider"] --> Engine["sync/engine.ts"]
+  SyncP -->|"přihlášený účet"| AccountP["AccountProvider"]
+  Engine --> LS
+  Engine --> Remote["Remote"]
+  AccountP --> Accounts["AccountService"]
   LS --> Dexie["dexie/<br/>IndexedDB, výchozí"]
   LS --> Memory["memory/<br/>neukládá nic"]
   Remote --> Http["http/<br/>HAL klient"]
+  Accounts --> Http
 ```
 
 ## Tvar rozhraní
@@ -82,3 +86,4 @@ Zvyšte verzi v `src/data/dexie/db.ts` a přidejte migraci, pokud ji existujíc�
 Past: IndexedDB vynechá z indexu řádek, jehož indexované pole je `undefined`.
 Nové volitelné pole, které není indexované, je tedy zadarmo, ale nové indexované pole se musí doplnit do všech existujících řádků, jinak tyto řádky zmizí ze všech dotazů nad ním.
 Migrace mají vlastní testy, každý nad jednorázovou databází.
+[Databáze a schéma](../architecture/03-database.md#verze-schematu) uvádí všechny verze, včetně v3, která doplnění potřebovala.

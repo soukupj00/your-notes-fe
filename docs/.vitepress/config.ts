@@ -105,7 +105,9 @@ const config = withMermaid(
           nav: [
             { text: 'Úvod', link: '/cs/' },
             { text: 'Jak to funguje', link: '/cs/how-it-works' },
+            { text: 'Používání aplikace', link: '/cs/using-the-app' },
             { text: 'Získat aplikaci', link: '/cs/get-the-app' },
+            { text: 'Váš server', link: 'https://soukupj00.github.io/your-notes-be/cs/' },
             {
               text: 'Pro vývojáře',
               link: '/cs/developers/',
@@ -122,9 +124,14 @@ const config = withMermaid(
                 text: 'Pro všechny',
                 items: [
                   { text: 'Jak to funguje', link: '/cs/how-it-works' },
+                  { text: 'Používání aplikace', link: '/cs/using-the-app' },
                   { text: 'Získat aplikaci', link: '/cs/get-the-app' },
                   {
-                    text: 'Nastavení serveru',
+                    text: 'Rychlý start: vlastní server',
+                    link: 'https://soukupj00.github.io/your-notes-be/cs/quick-start',
+                  },
+                  {
+                    text: 'Úplný návod k nastavení serveru',
                     link: 'https://soukupj00.github.io/your-notes-be/cs/setup',
                   },
                 ],
@@ -158,7 +165,9 @@ const config = withMermaid(
       nav: [
         { text: 'Home', link: '/' },
         { text: 'How it works', link: '/how-it-works' },
+        { text: 'Using the app', link: '/using-the-app' },
         { text: 'Get the app', link: '/get-the-app' },
+        { text: 'Your server', link: 'https://soukupj00.github.io/your-notes-be/' },
         {
           text: 'For developers',
           link: '/developers/',
@@ -175,9 +184,14 @@ const config = withMermaid(
             text: 'For everyone',
             items: [
               { text: 'How it works', link: '/how-it-works' },
+              { text: 'Using the app', link: '/using-the-app' },
               { text: 'Get the app', link: '/get-the-app' },
               {
-                text: 'Set up the server',
+                text: 'Quick start: your own server',
+                link: 'https://soukupj00.github.io/your-notes-be/quick-start',
+              },
+              {
+                text: 'Full server setup guide',
                 link: 'https://soukupj00.github.io/your-notes-be/setup',
               },
             ],

@@ -1,5 +1,8 @@
 # 0016 - Šířka rozhoduje o rozvržení, ukazatel o nabízených ovládacích prvcích
 
+- Stav: přijato, doplněno rozhodnutím [ADR 0028](./0028-a-hardware-key-earns-keyboard-affordances.md) 2026-10-25 (hardwarová klávesa si vyslouží ovládací prvky pro klávesnici) a 2026-11-28 (úzký panel nástrojů si nechává nakreslenou velikost)
+- Datum: 2026-08-11
+
 Aplikace má jeden navigační breakpoint, `640px` (`useIsMobile`, ADR 0010), a ten začal potichu znamenat dvě různé věci: „toto okno je úzké“ a „toto je telefon“.
 Telefon otočený na šířku má 844px, takže čáru překročil a dostal desktopové rozvržení i s desktopovými nápovědami klávesnice - odznak `⌘K` na vyhledávacím poli a krok průvodce, který sliboval zkratku, pro kterou zařízení nemá klávesu.
 
@@ -16,7 +19,7 @@ A `useIsMobile` čte navigace, panel editoru i panel nástrojů najednou, takže
 Kde jeden povrch ukazatel opravdu potřebuje, čte si ho sám; viz panel nástrojů v Důsledcích.
 
 **Ponechat navigaci na šířku v širokém rozvržení** byla druhá polovina rozhodnutí a je to ta, kterou bude čtenář nejspíš chtít „opravit“.
-PRODUCT.md uvádí mobil na šířku jako výslovný cíl a 844x390 má na lištu i inline lištu rychlého zachycení opravdu místo; vnutit tam telefonní rozvržení by promrhalo osu, kvůli které orientace existuje.
+PRODUCT.md uvádí mobil na šířku jako výslovný cíl a 844x390 má na lištu i inline lištu rychlého psaní opravdu místo; vnutit tam telefonní rozvržení by promrhalo osu, kvůli které orientace existuje.
 
 ## Důsledky
 

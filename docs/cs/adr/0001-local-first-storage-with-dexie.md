@@ -1,6 +1,6 @@
 # 0001 - Lokální úložiště (local-first) s Dexie/IndexedDB
 
-- Stav: přijato; upraveno rozhodnutím [ADR 0020](./0020-the-local-store-seam.md) (aplikace už nepřistupuje k Dexie přímo)
+- Stav: přijato, doplněno rozhodnutím [ADR 0020](./0020-the-local-store-seam.md) (aplikace už nepřistupuje k Dexie přímo)
 - Datum: 2026-06-15
 
 ## Kontext

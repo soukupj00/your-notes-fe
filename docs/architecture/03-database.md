@@ -4,9 +4,8 @@ All persistence is IndexedDB, accessed through **Dexie** (`src/data/dexie/db.ts`
 The app reaches it only through the `LocalStore` interface ([ADR 0020](../adr/0020-the-local-store-seam.md)): Dexie is the default implementation, an in-memory one ships beside it, and one contract test suite runs against both.
 IndexedDB was chosen over alternatives for real Blob storage, transactions, indexes, and the storage quota a notes app with media needs ([ADR 0001](../adr/0001-local-first-storage-with-dexie.md)); attachment bytes are stored as native `Blob`s, not base64 ([ADR 0007](../adr/0007-blob-over-base64-for-attachment-payloads.md)).
 
-The schema itself is unchanged by ADR 0020 - the app no longer touches it directly.
-Two `LocalStore` implementations exist: Dexie (below) and an in-memory one (`src/data/memory/`).
-Preferences left the `settings` table for `localStorage`; what remains there is bookkeeping under `meta` (the sync cursor and attached Account).
+Preferences are not in the database: they live in `localStorage`, because they belong to the Device.
+The `settings` table holds bookkeeping only, exposed as the Local Store's `meta` (the sync cursor and the attached Account).
 
 ## Entity model
 
@@ -23,6 +22,8 @@ erDiagram
         string pinnedAt "ISO; presence = pinned, value orders pins"
         string color "palette token, never a raw value"
         string trashedAt "ISO; drives the 30-day purge sweep"
+        string remindAt "local wall clock YYYY-MM-DDTHH:mm; a Reminder"
+        string repeat "daily | weekly | monthly | yearly; absent = once"
         string createdAt "ISO"
         string updatedAt "ISO"
     }
@@ -64,15 +65,21 @@ erDiagram
 Conventions: every id is a UUID minted by `mintId` (`src/lib/rows.ts`); every timestamp is an ISO string, except a Reminder's `remindAt`, a local wall-clock string ([ADR 0021](../adr/0021-reminders-are-handed-off-to-the-calendar.md)).
 Synced rows also carry store-private sync state (below), and a `tombstones` store records Purges the server is owed.
 
-Design points worth defending in the paper:
+Rules the schema keeps:
 
-- **The Body is the aggregate's spine.** Attachments and Checklists live *inside* the HTML Body as references (`data-attachment-id`), not beside it as sibling collections. The `attachments` table owns the bytes; the Body decides which are shown and where. This single fact later dictates the sync conflict model (see [04-sync.md](./04-sync.md)).
-- **One generic `attachments` table** with a `kind` discriminator replaced planned per-type tables (v2). Every media slice since has reused the same storage, actions and GC.
-- **`NoteTag` is a real join table** (composite primary key `[noteId+tagId]`), because a Tag has independent life. The link is its own synced row precisely so labelling never conflicts with writing.
-- **`settings` is a key-value store**, exposed as the Local Store's `meta`; it holds sync bookkeeping (the cursor and attached Account), and values still version themselves where needed.
-- **Orphans are swept, not chased.** Removing an attachment reference does not delete bytes immediately (in-editor undo may bring it back); a reconciliation sweep at editor close and app start reclaims unreferenced rows. Purge (trash grace elapsed) uses the same sweep machinery.
+- **The Body is the aggregate's spine.**
+  Attachments and Checklists live inside the HTML Body as references (`data-attachment-id`), not beside it as sibling collections.
+  The `attachments` table owns the bytes; the Body decides which are shown and where.
+  This is also what shapes the sync conflict model ([Sync](./04-sync.md)).
+- **One `attachments` table** with a `kind` discriminator serves every kind of media, so storage, actions and the sweep are shared.
+- **`NoteTag` is a real join table** (composite primary key `[noteId+tagId]`), because a Tag lives independently of any Note.
+  The link is its own synced row, so labelling never conflicts with writing.
+- **Orphans are swept, not chased.**
+  Removing an attachment reference does not delete the bytes at once, since an undo in the editor may bring it back; a sweep when the editor closes and when the app starts reclaims unreferenced rows.
+  A Purge uses the same sweep.
 
-One denormalization exists: `Note.tags?: Tag[]` is an optional preloaded override consumed by `NoteCard` (which falls back to the live `useTagsForNote` query when absent). The join table remains the source of truth.
+One denormalization exists: `Note.tags?: Tag[]` is an optional preloaded override consumed by `NoteCard`, which falls back to the live `useTagsForNote` read when it is absent.
+The join table remains the source of truth.
 
 ## Schema versions
 
@@ -86,12 +93,9 @@ Dexie strings declare *indexes*, not columns - non-indexed fields are free, whic
 | v4 | `settings` key-value store | None |
 | v5 | Sync metadata: an indexed dirty marker on `notes`, `tags`, `noteTags`; the `tombstones` store | None: an absent `rev` correctly means "never pushed" |
 
-The v3 lesson generalizes and is the repo's canonical migration rule: adding an *optional, non-indexed* field is free; adding an *indexed* field requires backfilling every existing row or those rows become invisible to queries on it.
+The v3 lesson is the rule for every schema change: [Changing the Dexie schema](../developers/local-store.md#changing-the-dexie-schema).
 
-An upgrade made in one tab reaches the others as IndexedDB's `versionchange`, and each of them reloads at once, because its code was written for the older schema; a deleted database reloads them too.
-Left alone, Dexie 4 reopens the newer database silently and lets that code write rows in the old shape.
-The reload goes through the service worker (`lib/appUpdate.ts`, handed to the store by `main.tsx`): a plain reload would come back on the old code the worker still serves.
-So it asks the server for the newer worker, activates it, and reloads once that worker controls the tab; with no service worker, or nothing newer, it is a plain reload.
+When one tab upgrades the database, every other tab reloads onto the newer code (`versionchange` in `src/data/dexie/db.ts`, through the service worker in `lib/appUpdate.ts`), so old code never writes rows in the old shape.
 
 ## Sync metadata (v5)
 
@@ -108,11 +112,6 @@ Shape fixed by [ADR 0017](../adr/0017-note-level-last-writer-wins-with-conflicte
 
 ## Testing the layer
 
-Data-layer tests run in Vitest against `fake-indexeddb`, including a dedicated migration test (`lifecycle.migration.test.ts`) and a Blob round-trip test that must run in the `node` environment (jsdom reads a stored Blob back as a plain object).
-The `NotesDB` constructor takes a database name, so tests can spin up throwaway instances, and the reload, which tests watch and `main.tsx` supplies for the app's one instance.
-
-## For the paper
-
-- The schema is small by design: six stores, one of them a join table and one a KV store. The interesting content is the *rules around it* - Body-as-spine, write-once blobs, sweep-based GC, queue-as-query - each of which removes a class of consistency bug rather than handling it.
-- The v3 migration is a concrete, honest war story about IndexedDB semantics.
-- The absence of both a queue table and merge metadata (no per-field timestamps, no operation log) is the measurable payoff of the ADR 0017 conflict model.
+Data-layer tests run in Vitest against `fake-indexeddb`.
+Each migration has its own test on a throwaway database (`lifecycle.migration.test.ts`, `sync.migration.test.ts` in `src/data/dexie/`), because the `NotesDB` constructor takes a database name.
+A Blob round trip runs in the `node` environment, since jsdom reads a stored Blob back as a plain object.

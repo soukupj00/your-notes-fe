@@ -1,6 +1,6 @@
 # 0018 - Synchronizační server servíruje PWA, a to určuje autentizaci, párování i TLS
 
-- Stav: přijato
+- Stav: přijato, doplněno 2026-12-08 (vlastník, režimy TLS a služby v compose)
 - Datum: 2026-08-12
 
 ## Kontext
@@ -45,3 +45,11 @@ Vše ostatní z toho plyne, místo aby se to volilo zvlášť:
 V přehodnocení synchronizace ([`docs/sync-evaluation.md`](https://github.com/soukupj00/your-notes-fe/blob/main/docs/sync-evaluation.md)) bráno jako daný předpoklad, vůči kterému se hodnotilo; hotoví kandidáti ho spíše posílili, než oslabili.
 Cookie relace v CouchDB jsou bezstavové a nedají se odvolat pro jednotlivé zařízení, PocketBase používá bearer token bez relací a bez odhlášení a jediný backend „v krabici“ se skutečnými relacemi `HttpOnly` (Appwrite) stojí 15-20 kontejnerů.
 Relace jsou proto tabulka, jeden řádek na zařízení, a bezstavová šifrovaná cookie byla zvážena a ze stejného důvodu zamítnuta.
+
+## Doplněno 2026-12-08
+
+Během stavby serveru se změnily tři podrobnosti, samotné rozhodnutí ale platí dál.
+
+- **Vlastníka vytváří párovací odkaz**, který server vypíše při prvním spuštění, ne první návštěva, protože o tu mohl závodit a vyhrát ji kdokoli v síti ([ADR 0001 serveru](https://soukupj00.github.io/your-notes-be/cs/adr/0001-the-owner-is-created-by-a-printed-pairing-link)).
+- **Režim s doménou používá HTTP-01**, tedy veřejný certifikát pro doménu, kterou uživatel vlastní, ne DNS-01.
+- **Compose spouští server a Caddy jako dvě služby**, ne jako jeden kontejner; volitelné profily přidávají PostgreSQL a bucket kompatibilní s S3.

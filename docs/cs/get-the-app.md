@@ -2,29 +2,38 @@
 
 YourNotes není v žádném obchodě s aplikacemi.
 Otevřete ji v prohlížeči, ze svého serveru nebo na vyzkoušení i bez něj, a odtud ji nainstalujete, takže dostane vlastní ikonu a okno.
+Zařízením se tu myslí jeden telefon, tablet nebo počítač s nainstalovanou aplikací.
 
 ## Vyzkoušení bez serveru
 
 YourNotes můžete hned používat na adrese [your-notes-fe.vercel.app](https://your-notes-fe.vercel.app/), bez serveru a bez účtu.
+Tuto kopii provozuje Vercel, firma poskytující webový hosting, která posílá soubory aplikace; poznámky, které napíšete, zůstávají ve vašem zařízení.
 Na tom jednom zařízení funguje naplno, i offline, a odtud si ji můžete nainstalovat, jak je popsáno níže.
-Poznámky, které tam napíšete, zůstanou na tom zařízení: tato kopie se synchronizovat nemůže, to umí jen aplikace otevřená z vašeho vlastního serveru.
-Pokud je později budete chtít přenést, uložte si v Nastavení zálohu a nahrajte ji do aplikace otevřené z vašeho serveru.
+Tato kopie se synchronizovat nemůže, to umí jen aplikace otevřená z vašeho vlastního serveru.
+Pokud budete chtít poznámky později přenést, uložte si v Nastavení zálohu a importujte ji do aplikace otevřené z vašeho serveru.
 
 ## 1. Otevřete ji ze svého serveru
 
 Aplikace přichází ze serveru YourNotes, který někdo ve vaší domácnosti provozuje doma.
-Pokud ho zatím nikdo nenastavil, web serveru má [návod krok za krokem](https://soukupj00.github.io/your-notes-be/cs/setup), psaný pro lidi, kteří nejsou programátoři.
+Pokud ho zatím nikdo nenastavil, začněte [rychlým startem](https://soukupj00.github.io/your-notes-be/cs/quick-start) serveru.
+[Úplný návod k nastavení](https://soukupj00.github.io/your-notes-be/cs/setup) popisuje i další způsoby, jak ho nastavit.
+Obojí je psané pro lidi, kteří nejsou programátoři.
 
-Nejsnazší způsob, jak otevřít aplikaci na novém zařízení, je párovací odkaz, který zařízení zároveň přihlásí:
+Nejsnazší způsob, jak otevřít aplikaci na novém zařízení, je párovací odkaz: jednorázový odkaz zobrazený jako QR kód, který zařízení zároveň přihlásí.
 
-- **Vaše první zařízení** otevře odkaz, který server vypíše při prvním spuštění, a vy se stanete vlastníkem.
-  Část návodu [Vytvoření vlastníka](https://soukupj00.github.io/your-notes-be/cs/setup#5-vytvoreni-vlastnika) vás tím provede.
-- **Každé vaše další zařízení:** na zařízení, které už je přihlášené, otevřete Nastavení ikonou ozubeného kola nahoře, otevřete Účet a klepněte na „Přidat zařízení“.
+- **Vaše první zařízení** otevře odkaz, který server vypíše při prvním spuštění.
+  Zvolíte si uživatelské jméno a heslo a stanete se vlastníkem, tedy účtem, který se o server stará.
+  Návod k nastavení vás tím provede.
+- **Každé vaše další zařízení:** na zařízení, které už je přihlášené, otevřete Nastavení ikonou ozubeného kola nahoře.
+  Klepnutím na kartu nahoře s vaší iniciálou a uživatelským jménem otevřete stránku Účet a pak klepněte na „Přidat zařízení“.
   Naskenujte zobrazený QR kód fotoaparátem nového zařízení a pak klepněte na „Přihlásit se“.
-- **Někdo další z vaší domácnosti:** vlastník otevře Nastavení, potom Účet, a klepne na „Pozvat člena“.
+  U zařízení bez fotoaparátu, třeba notebooku, klepněte místo toho na „Kopírovat odkaz“ a otevřete ten odkaz na druhém zařízení.
+- **Někdo další z vaší domácnosti:** vlastník otevře stránku Účet stejným způsobem a klepne na „Pozvat člena“.
   Druhý člověk naskenuje QR kód a zvolí si vlastní uživatelské jméno a heslo.
 
-Párovací odkaz funguje jednou a deset minut; pokud vyprší, požádejte o nový.
+Párovací odkaz z aplikace jde použít jen jednou a platí deset minut; pokud vyprší, požádejte o nový.
+Když nemáte po ruce žádné přihlášené zařízení, můžete se přihlásit i uživatelským jménem a heslem: otevřete aplikaci ze svého serveru, otevřete Nastavení a klepněte na „Přihlásit se“ v kartě nahoře.
+
 Jakmile je aplikace otevřená v prohlížeči, nainstalujte ji.
 
 ## 2. Nainstalujte ji
@@ -32,6 +41,7 @@ Jakmile je aplikace otevřená v prohlížeči, nainstalujte ji.
 ### iPhone a iPad
 
 1. Otevřete aplikaci v **Safari**.
+   Ostatní prohlížeče na iPhonu nebo iPadu ji instalují stejně, přes Sdílet.
 2. Klepněte na tlačítko Sdílet, čtverec se šipkou nahoru.
    Na novějších iPhonech je v nabídce za třemi tečkami.
 3. Sjeďte dolů a klepněte na **Přidat na plochu**, pak na **Přidat**.
@@ -50,10 +60,11 @@ Ve **Firefoxu** otevřete nabídku a klepněte na **Instalovat** (nebo **Přidat
 
 - **Chrome nebo Edge:** klikněte na ikonu instalace na pravém konci adresního řádku, pak na **Nainstalovat**.
   V Chrome je to malá obrazovka se šipkou.
-  Když to prohlížeč dovolí, nabízí totéž úvodní stránka Nastavení v řádku „Nainstalovat YourNotes“, tlačítkem **Nainstalovat**.
-  V prohlížeči, který instaluje jen přes vlastní nabídky, ukazuje tento řádek místo tlačítka postup.
+  Když to prohlížeč dovolí, ukazuje první stránka Nastavení také „Nainstalovat YourNotes“ s tlačítkem **Nainstalovat**.
 - **Safari na Macu:** zvolte **Soubor**, pak **Přidat do Docku**.
-- **Firefox** webové aplikace neinstaluje; nechte YourNotes v kartě, kde vše funguje stejně.
+- **Firefox a ostatní prohlížeče:** první stránka Nastavení ukazuje „Váš prohlížeč může instalaci nabízet ve své nabídce.“ s tlačítkem **Návod k instalaci**, které vede na tuto stránku.
+  Hledejte v nabídce prohlížeče položku pro instalaci.
+  Pokud tam žádná není, nechte YourNotes otevřenou v kartě, kde funguje stejně.
 
 ## Proč na adrese záleží
 
@@ -66,4 +77,6 @@ Kopie otevřená z jakékoli jiné adresy je samostatná aplikace s vlastními p
 ## Když je server mimo dosah
 
 Nainstalovaná aplikace funguje dál, i když je váš server vypnutý nebo mimo dosah, například na telefonu mimo domácí Wi-Fi.
-Vše zůstává na zařízení a vaše změny počkají, až server znovu odpoví.
+Vaše poznámky jsou v zařízení a vaše změny počkají, až server znovu odpoví.
+Jedna výjimka: u fotky, nahrávky nebo souboru přidaných na jiném zařízení tu může být jen náhled, dokud si přílohu nestáhnete, a ke stažení je potřeba server.
+[Jak to funguje](./how-it-works.md#prilohy-na-vasich-dalsich-zarizenich) vysvětluje proč.

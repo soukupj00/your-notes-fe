@@ -17,7 +17,7 @@ Tatáž prázdnota činí zeď, přeskládání po připnutí a přepínač Maso
 
 **Plán utrácí kroky za samozřejmé a vynechává nebezpečné.**
 Tři z pěti kroků pokrývají vytvoření, hledání a práci s poznámkou.
-Všechny tři ohlašují viditelné ovládací prvky: lišta pro rychlé zachycení je na obrazovce, vyhledávací pole vykresluje vlastní nápovědu `mod+K` a akce karty jsou vidět trvale, ne až po najetí myší (`NoteCard.tsx` podmiňuje najetím jen dekorativní zvětšení a stín).
+Všechny tři ohlašují viditelné ovládací prvky: lišta pro rychlé psaní je na obrazovce, vyhledávací pole vykresluje vlastní nápovědu `mod+K` a akce karty jsou vidět trvale, ne až po najetí myší (`NoteCard.tsx` podmiňuje najetím jen dekorativní zvětšení a stín).
 Mezitím nic neřekne novému uživateli, že jeho poznámky žijí **jen v tomto prohlížeči**, což je jediný fakt, jehož neznalost ho může stát všechno, co napsal, když smaže data webu nebo změní počítač.
 
 **Prohlídka přehledu učí rám, ne obraz.**

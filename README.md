@@ -18,15 +18,12 @@ Needs Node 24 and pnpm through corepack (`corepack enable`).
 
 ```bash
 pnpm install
-pnpm dev          # http://localhost:5173
-pnpm test         # Vitest
-pnpm test:e2e     # Playwright; first run needs `pnpm exec playwright install chromium`
-pnpm check        # Biome: lint and format
-pnpm build        # type-check and build into dist/
-pnpm docs:dev     # the site, from docs/
+pnpm dev     # http://localhost:5173
+pnpm test    # Vitest
+pnpm build   # type-check and build into dist/
 ```
 
-For the account and sync screens, run the server's `pnpm dev` alongside; [For developers](https://soukupj00.github.io/your-notes-fe/developers/) has the details and the release steps.
+[For developers](https://soukupj00.github.io/your-notes-fe/developers/) has the rest: the other checks, running the server alongside, the repository's layout and the release steps.
 
 ## License
 

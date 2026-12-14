@@ -1,4 +1,4 @@
-# 0009 — Note lifecycle model (state, pin, color, trash)
+# 0009 - Note lifecycle model (state, pin, color, trash)
 
 - Status: Accepted
 - Date: 2026-07-25
@@ -14,10 +14,10 @@ Storage is Dexie/IndexedDB ([ADR 0001](./0001-local-first-storage-with-dexie.md)
 
 Model lifecycle on the Note as:
 
-- **`state: 'active' | 'archived' | 'trashed'`** — a single mutually-exclusive enum (default `'active'`). A Note is never two states at once.
-- **`pinnedAt?: string`** — orthogonal to `state` (presence = pinned; the ISO timestamp orders pinned notes). Only meaningful while `active`; archiving or trashing clears it.
-- **`color?: string`** — a palette **token key** (not a raw colour value), resolved per-Theme so the same note reads correctly in light, dark, and colour-blind themes.
-- **`trashedAt?: string`** — set on entry to trash; a startup sweep **purges** trashed notes older than a 30-day grace period and reclaims their attachments, reusing the existing orphan-GC path. A manual "Empty trash" is also available.
+- **`state: 'active' | 'archived' | 'trashed'`** - a single mutually-exclusive enum (default `'active'`). A Note is never two states at once.
+- **`pinnedAt?: string`** - orthogonal to `state` (presence = pinned; the ISO timestamp orders pinned notes). Only meaningful while `active`; archiving or trashing clears it.
+- **`color?: string`** - a palette **token key** (not a raw colour value), resolved per-Theme so the same note reads correctly in light, dark, and colour-blind themes.
+- **`trashedAt?: string`** - set on entry to trash; a startup sweep **purges** trashed notes older than a 30-day grace period and reclaims their attachments, reusing the existing orphan-GC path. A manual "Empty trash" is also available.
 
 Visibility: **Active** → feed + search; **Archived** → search (badged) + the Archive view, but not the feed; **Trashed** → the Trash view only, out of feed and search.
 The dead, unused `checklist: string[]` field is removed in the same schema bump.
@@ -29,9 +29,9 @@ The v3 bump therefore carries a one-shot `.upgrade()` that sets `state: 'active'
 
 ## Considered options
 
-- **Booleans (`isPinned` / `isArchived` / `isTrashed`)** — rejected: allows illegal combinations (archived *and* trashed) that the enum makes unrepresentable.
-- **Pin folded into the `state` enum** — rejected: pinning is orthogonal to archive/trash (an active note may or may not be pinned), so a separate field is the honest model.
-- **Storing a raw colour value** — rejected: it would not adapt to theme or colour-blind variants; a token resolved per-Theme keeps colour decorative and accessible.
+- **Booleans (`isPinned` / `isArchived` / `isTrashed`)** - rejected: allows illegal combinations (archived *and* trashed) that the enum makes unrepresentable.
+- **Pin folded into the `state` enum** - rejected: pinning is orthogonal to archive/trash (an active note may or may not be pinned), so a separate field is the honest model.
+- **Storing a raw colour value** - rejected: it would not adapt to theme or colour-blind variants; a token resolved per-Theme keeps colour decorative and accessible.
 
 ## Consequences
 

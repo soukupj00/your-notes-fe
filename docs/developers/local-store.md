@@ -6,11 +6,15 @@ In code it is one interface, `LocalStore` in `src/data/LocalStore.ts`, and every
 ```mermaid
 flowchart TB
   Hooks["hooks/data"] --> LS["LocalStore"]
-  Engine["sync/engine.ts"] --> LS
-  Engine --> Remote["Remote and<br/>AccountService"]
+  SyncP["SyncProvider"] --> Engine["sync/engine.ts"]
+  SyncP -->|"the signed-in Account"| AccountP["AccountProvider"]
+  Engine --> LS
+  Engine --> Remote["Remote"]
+  AccountP --> Accounts["AccountService"]
   LS --> Dexie["dexie/<br/>IndexedDB, the default"]
   LS --> Memory["memory/<br/>persists nothing"]
   Remote --> Http["http/<br/>the HAL client"]
+  Accounts --> Http
 ```
 
 ## The shape of the interface
@@ -82,3 +86,4 @@ Bump the version in `src/data/dexie/db.ts` and add a migration when existing row
 The trap: IndexedDB leaves a row out of an index whose field is `undefined`.
 So a new optional field that is not indexed is free, but a new indexed field must be backfilled on every existing row, or those rows vanish from every query on it.
 Migrations have their own tests, each on a throwaway database.
+[Database and schema](../architecture/03-database.md#schema-versions) lists every version, including v3, the one that needed a backfill.

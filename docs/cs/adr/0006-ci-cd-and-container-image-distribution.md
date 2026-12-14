@@ -1,6 +1,6 @@
 # 0006 - GitLab CI/CD a distribuce container image
 
-- Stav: přijato
+- Stav: přijato, doplněno 2026-12-08 (veřejný image je na ghcr.io a sestavují ho GitHub Actions)
 - Datum: 2026-06-15
 - Implementováno 2026-09-28: `build:image`, `test:smoke` a `publish:*` v `.gitlab-ci.yml`, po vzoru pipeline backendu.
 
@@ -29,3 +29,10 @@ Distribucí pro ty, kdo hostují sami, je **publikovaný container image**: mís
 - Ti, kdo hostují sami, potřebují přístup k image v registry (veřejný projekt nebo poskytnuté přihlašovací údaje); kdo dává přednost sestavení ze zdrojů, stále může použít `Dockerfile` - image je doporučená cesta, ne jediná.
 - **Kompromis:** distribuce přes image přidává závislost na registry a vyžaduje disciplínu při tagování image, ale ušetří uživatelům sestavovací toolchain Node/pnpm - což odpovídá cíli „vlastní hostování zvládnou i neprogramátoři“.
 - Vyžaduje zapnutou Container Registry v projektu GitLabu; konvenci tagování vydání je nutné definovat, až začne verzování.
+
+## Doplněno 2026-12-08
+
+Repozitáře se zveřejnily na GitHubu, zatímco projekt na FIT GitLabu zůstává soukromý, takže image, který si stahují ti, kdo hostují sami, už není ten z GitLabu.
+GitHub Actions (`.github/workflows/ci.yml`, od 2026-10-04) spouštějí stejné fáze a veřejný image publikují na `ghcr.io`: `latest` z `main` a verzi z tagu `v*.*.*`.
+Na GitLabu se image dál sestavuje pomocí Kaniko, pak se smoke testem ověří jeho spuštěním ve službě `docker:dind` a přetaguje se v soukromé registry GitLabu.
+Obě pipeline navíc ve fázi quality spouštějí ESLint ([ADR 0005](./0005-biome-replaces-eslint-prettier.md)) a GitHub přidává job gitleaks, který běh shodí, pokud je v commitu tajný údaj.

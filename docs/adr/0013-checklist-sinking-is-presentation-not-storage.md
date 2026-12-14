@@ -1,8 +1,8 @@
-# 0013 — Checklist sinking is presentation, not storage
+# 0013 - Checklist sinking is presentation, not storage
 
-- Status: Accepted
+- Status: Accepted, amended 2026-12-02 (focus and screen readers follow the drawn order)
 - Date: 2026-08-07
-- Supersedes the implementation decided in Task 5b of the M4 Slice 4 plan, identity and motion (2026-08-05).
+- Supersedes the first implementation, which moved the ticked item in the document (2026-08-05).
 
 ## Context
 
@@ -10,7 +10,7 @@ A Checklist has two surfaces, and they render from different things.
 The Editor renders a ProseMirror document; the card renders the stored Body HTML through `NoteBody`'s `dangerouslySetInnerHTML`.
 Any rule about how a Checklist looks has to hold on both, or the same list reads two ways depending on where you look at it.
 
-Task 5b shipped sinking as `CheckedSink.ts`, an `appendTransaction` plugin that physically **moves the toggled item** in the document.
+The first implementation shipped sinking as `CheckedSink.ts`, an `appendTransaction` plugin that physically **moves the toggled item** in the document.
 That works in the Editor and cannot reach the card at all, because the card has no ProseMirror instance.
 It was also gated off by default, with an explicit justification: *"a ranked list of options wants its order left exactly where the user put it, and silently rewriting that order would be the app losing the user's work."*
 
@@ -108,7 +108,7 @@ The old plugin could only float it back to the *top of the checked block*, which
 - **The checked block reads in authored order, not tick order.**
   `order: 1` ties every checked row and DOM order breaks the tie, so a newly ticked item lands where it was written rather than at the bottom of the block.
   The old plugin stacked by tick time because it had a document to record that in; a presentation rule has nowhere to put it, and adding a stored tick time to recover the old behaviour would re-introduce the write this decision removes.
-  The block is stable across ticks as a result, which is the better trade, but it is a visible behaviour change from Task 5b.
+  The block is stable across ticks as a result, which is the better trade, but it is a visible behaviour change from the first implementation.
 - A tick is direct manipulation, and it is answered on the same frame by *not* calling `preventDefault`: the native checkbox flips itself immediately.
   Only the row's travel waits for the Dexie round-trip, because the live-query echo re-runs `dangerouslySetInnerHTML` and replaces every node - so an optimistic DOM patch would have its animation destroyed by the very rebuild it was racing.
   The FLIP therefore runs after the rebuild, from a layout effect, which is what index correspondence exists to make possible.

@@ -7,7 +7,7 @@
 
 Refaktorizační průchod se ptal, zda by principy a vzory OOP (rozhraní, factories, adaptéry, dekorátory, strategie) usnadnily frontend měnit, pochopit a udržet bez kopií.
 Čtyři průzkumy kódu ukázaly, že opakování je soustředěné na několika místech (synchronizační polovina obou lokálních úložišť, vkládání příloh a node views, jedenáct téměř identických rozšíření editoru, logika ukládání v dialogu editoru, řádky entit sestavované inline), a zjistily, že kódová základna už OOP praktikuje v jednom konkrétním stylu.
-Její rozhraní jsou TypeScript interfaces, za kterými stojí closure factories: `LocalStore` má dvě implementace pod jednou sadou kontraktových testů ([ADR 0020](./0020-the-local-store-seam.md)), `TourStage` má dvě, `createAttachmentNode` má pět produktů, `createSyncEngine` a `createHalClient` jsou closures nad svými závislostmi.
+Její předěly jsou TypeScript interfaces, za kterými stojí closure factories: `LocalStore` má dvě implementace pod jednou sadou kontraktových testů ([ADR 0020](./0020-the-local-store-seam.md)), `TourStage` má dvě, `createAttachmentNode` má pět produktů, `createSyncEngine` a `createHalClient` jsou closures nad svými závislostmi.
 Kód obsahuje 121 rozhraní a pět tříd, z nichž tři jsou podtypy `Error` a zbylé dvě si vynutily Dexie a React.
 Otázka zněla, zda „zavést OOP“ znamená uplatnit principy tohoto stylu tam, kde jsou kopie, nebo převést refaktorované oblasti na třídy, dědičnost a dekorátory.
 
@@ -28,7 +28,7 @@ Otázka zněla, zda „zavést OOP“ znamená uplatnit principy tohoto stylu ta
 
 - Deset jednoduchých rozšíření editoru se stává deklaracemi přes jeden helper v jednom souboru a jejich testy se stávají jedním tabulkovým testem.
 - Úložiště Dexie a paměťové úložiště budou sdílet své synchronizační algoritmy přes rozhodovací funkce v `syncRows.ts`, což udržuje paměťové úložiště atomické tím, že je synchronní, a práci Dexie uvnitř jeho transakce.
-- Čtenář, který zná styl kteréhokoli jednoho rozhraní, zná všechna; neexistuje druhý dialekt, který by se musel učit.
+- Čtenář, který zná styl kteréhokoli jednoho předělu, zná všechny; neexistuje druhý dialekt, který by se musel učit.
 - Mění se pravidlo pro složky: složka je pro rozšíření, které má víc než svou deklaraci (node view, koordinátor, vlastní test chování), a jednořádková deklarace žije vedle svých sourozenců.
 
 ## Zvažované alternativy

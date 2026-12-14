@@ -1,4 +1,4 @@
-# 0014 — The open note lives in the URL
+# 0014 - The open note lives in the URL
 
 - Status: Accepted
 - Date: 2026-08-08

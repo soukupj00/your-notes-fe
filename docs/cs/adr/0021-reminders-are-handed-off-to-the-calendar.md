@@ -9,7 +9,7 @@ Připomenutí byla výslovně mezi nepožadavky, a přitom jsou nejvíce postrá
 Překážkou nikdy nebylo UI, ale doručení: webová aplikace má přesně tři způsoby, jak vyvolat oznámení ve zvolený čas, a žádný z nich není k dispozici.
 Web Push funguje i se zavřenou aplikací, ale potřebuje server (M5) a relay třetí strany, který už [ADR 0017](./0017-note-level-last-writer-wins-with-conflicted-copies.md) zamítlo.
 Notification Triggers (`showTrigger`) by se spouštěly lokálně, ale Chrome je opustil a nikdy nevyšly.
-Časovač ve stránce nebo v service workeru běží jen při otevřené aplikaci - prohlížeč zastaví worker pár sekund po zavření poslední záložky - takže by se připomenutí spustilo jen uživateli, který připomínat nepotřeboval.
+Časovač ve stránce nebo v service workeru běží jen při otevřené aplikaci - prohlížeč zastaví worker pár sekund po zavření poslední karty - takže by se připomenutí spustilo jen uživateli, který připomínat nepotřeboval.
 
 Rozhodl tento požadavek: připomenutí se musí na telefonu nebo tabletu spustit **bez ohledu na to, zda aplikace běží**.
 To může slíbit jen něco, co plánuje sám operační systém, a jediná taková věc, na kterou webová aplikace dosáhne bez serveru, je uživatelův kalendář.

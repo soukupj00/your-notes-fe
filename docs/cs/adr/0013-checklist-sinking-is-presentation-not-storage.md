@@ -1,8 +1,8 @@
 # 0013 - Propadání v seznamu úkolů je způsob zobrazení, ne uložení
 
-- Stav: přijato
+- Stav: přijato, doplněno 2026-12-02 (fokus a čtečky obrazovky sledují vykreslené pořadí)
 - Datum: 2026-08-07
-- Nahrazuje implementaci rozhodnutou v úkolu 5b plánu M4 Slice 4, identita a pohyb (2026-08-05).
+- Nahrazuje první implementaci, která zaškrtnutou položku v dokumentu přesouvala (2026-08-05).
 
 ## Kontext
 
@@ -10,7 +10,7 @@ Seznam úkolů má dva povrchy a každý se vykresluje z něčeho jiného.
 Editor vykresluje dokument ProseMirror; karta vykresluje uložené HTML těla poznámky přes `dangerouslySetInnerHTML` v `NoteBody`.
 Jakékoli pravidlo o tom, jak seznam úkolů vypadá, musí platit na obou, jinak se tentýž seznam čte dvojím způsobem podle toho, kde se na něj člověk dívá.
 
-Úkol 5b dodal propadání jako `CheckedSink.ts`, plugin `appendTransaction`, který v dokumentu fyzicky **přesouvá přepnutou položku**.
+První implementace dodala propadání jako `CheckedSink.ts`, plugin `appendTransaction`, který v dokumentu fyzicky **přesouvá přepnutou položku**.
 To funguje v editoru, ale ke kartě se vůbec nedostane, protože karta nemá žádnou instanci ProseMirror.
 Navíc bylo ve výchozím stavu vypnuté, s výslovným zdůvodněním: *„seřazený seznam možností chce mít pořadí přesně tam, kam ho uživatel dal, a tiše toto pořadí přepisovat by znamenalo, že aplikace ztrácí uživatelovu práci.“*
 
@@ -108,7 +108,7 @@ Starý plugin ji uměl vrátit jen na *začátek bloku zaškrtnutých*, což byl
 - **Blok zaškrtnutých se čte v napsaném pořadí, ne v pořadí zaškrtnutí.**
   `order: 1` dává všem zaškrtnutým řádkům stejnou hodnotu a remízu rozhoduje pořadí v DOM, takže nově zaškrtnutá položka přistane tam, kde byla napsána, a ne na konci bloku.
   Starý plugin skládal podle času zaškrtnutí, protože měl dokument, kam to zaznamenat; prezentační pravidlo to nemá kam uložit a přidání uloženého času zaškrtnutí kvůli obnovení starého chování by znovu zavedlo zápis, který toto rozhodnutí odstraňuje.
-  Blok je díky tomu stabilní napříč zaškrtnutími, což je lepší kompromis, ale oproti úkolu 5b je to viditelná změna chování.
+  Blok je díky tomu stabilní napříč zaškrtnutími, což je lepší kompromis, ale oproti první implementaci je to viditelná změna chování.
 - Zaškrtnutí je přímá manipulace a odpověď na ni přijde ve stejném snímku tím, že se *nevolá* `preventDefault`: nativní zaškrtávací políčko se přepne okamžitě.
   Na round-trip přes Dexie čeká jen přesun řádku, protože ozvěna live query znovu spustí `dangerouslySetInnerHTML` a nahradí každý uzel - optimistická úprava DOM by tak o svou animaci přišla právě kvůli přestavbě, se kterou závodila.
   FLIP proto běží až po přestavbě, z layout efektu, a právě to umožňuje korespondence podle indexu.
