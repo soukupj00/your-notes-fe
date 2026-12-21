@@ -49,6 +49,7 @@ Vedle tlačítka „Štítek“ má otevřená poznámka řadu tlačítek:
 - **„Archivovat“** a **„Přesunout do koše“** poznámku uklidí (viz [Archiv a koš](#archiv-a-kos)).
 
 „Štítek“ přidá poznámce štítky; napsáním nového názvu nový štítek vytvoříte.
+Na telefonu zůstávají tato tlačítka těsně nad klávesnicí, nad lištou formátování, a „Štítek“ je ikona štítku na začátku řady.
 Aplikace ukládá průběžně, jak píšete, takže žádné tlačítko pro uložení nemá.
 
 ## Připomenutí

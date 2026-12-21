@@ -49,6 +49,7 @@ Next to the "Label" button, an open Note has a row of buttons:
 - **"Archive"** and **"Move to trash"** put the Note away (see [Archive and Trash](#archive-and-trash)).
 
 "Label" adds labels to the Note; type a new name to create one.
+On a phone these buttons stay just above the keyboard, over the formatting toolbar, and "Label" is the tag icon at the start of the row.
 The app saves as you type, so there is no save button.
 
 ## Reminders
