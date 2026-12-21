@@ -42,6 +42,31 @@ test.describe('a phone with a keyboard', () => {
   });
 });
 
+// Firefox for Android counts a disabled built-in touchpad in the `any-*` queries (ADR 0028).
+test('a touch phone that reports a second, fine pointer gets no shortcut chip', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a fine pointer has the chip from the start');
+  await skipTour(page);
+  await page.addInitScript(`{
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const list = real(query);
+      if (/any-pointer:\\s*fine|any-hover:\\s*hover/.test(query)) {
+        Object.defineProperty(list, 'matches', { value: true });
+      }
+      return list;
+    };
+  }`);
+  await page.goto('/');
+  const search = page.getByRole('search');
+  await expect(search.getByRole('searchbox')).toBeVisible();
+  expect(await page.evaluate(`matchMedia('(any-pointer: fine)').matches`)).toBe(true);
+
+  await expect(search.locator('kbd')).toHaveCount(0);
+});
+
 test('N under the launch Welcome opens nothing', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone has no keyboard to press it on');
   await page.goto('/');
