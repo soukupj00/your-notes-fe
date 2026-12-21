@@ -9,6 +9,8 @@ import { SaveStatusIcon } from '@/components/notes/SaveStatusIcon.tsx';
 import { TrashedNoteBar } from '@/components/notes/TrashedNoteBar.tsx';
 import { useNoteReminder } from '@/components/notes/useNoteReminder.ts';
 import { useSaveStatus } from '@/components/notes/useSaveStatus.ts';
+import { NoteTagPills } from '@/components/tags/NoteTagPills.tsx';
+import { useNoteLabels } from '@/components/tags/useNoteLabels.ts';
 import { AppBar } from '@/components/ui/AppBar.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog.tsx';
@@ -135,6 +137,7 @@ export function NoteEditorDialog({
   );
 
   const { handleReminderSet, handleReminderClear } = useNoteReminder(draft, content, setReminder);
+  const labels = useNoteLabels(draft);
 
   // Local state is set before the write so the tint and the pin answer on the tap.
   // A draft that was only coloured is still empty, so closing discards it.
@@ -213,11 +216,10 @@ export function NoteEditorDialog({
     }
   }
 
-  // On mobile this goes inside the editor as its footer, so the sticky format toolbar can sit
-  // below it at the sheet's bottom edge. On desktop it stays a sibling under the framed editor.
   // Width decides, not pointer: it is a question of which box exists (ADR 0016).
   // None before the load: `state` is only a default until then, and the edit bar's moves would
   // act on a trashed Note.
+  const tagPills = loaded && !preview && <NoteTagPills labels={labels} />;
   const noteBar = !loaded ? null : preview ? (
     <TrashedNoteBar
       noteId={noteId}
@@ -228,6 +230,7 @@ export function NoteEditorDialog({
   ) : (
     <NoteEditorBar
       draft={draft}
+      labels={labels}
       color={color}
       pinned={Boolean(pinnedAt)}
       state={state}
@@ -275,9 +278,9 @@ export function NoteEditorDialog({
           }
         }}
         // Below `sm:` the vendored X is hidden with a descendant selector (it is not a direct
-        // child), and there is deliberately no bottom padding: the sticky toolbar owns that edge.
+        // child), and there is deliberately no bottom padding: the Editor's dock owns that edge.
         // Both traps: src/components/editor/CLAUDE.md, "The editor sheet".
-        className="top-0 left-0 flex h-[100dvh] max-h-[100dvh] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-3 overflow-y-auto rounded-none border-0 bg-note-surface pt-[calc(0.5rem+var(--safe-top))] pr-(--page-gutter-right) pb-0 pl-(--page-gutter-left) sm:top-[50%] sm:left-[50%] sm:h-auto sm:max-h-[85dvh] sm:max-w-2xl sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-card sm:border sm:border-note-border sm:p-6 [&_[data-slot=dialog-close]]:hidden sm:[&_[data-slot=dialog-close]]:flex"
+        className="top-0 left-0 flex h-[100dvh] max-h-[100dvh] w-full max-w-full translate-x-0 translate-y-0 flex-col gap-3 overflow-y-auto rounded-none border-0 bg-note-surface pt-[calc(0.5rem+var(--safe-top))] pr-(--page-gutter-right) pb-0 pl-(--page-gutter-left) max-sm:scroll-pb-[calc(var(--editor-dock-height,0px)+0.5rem)] sm:top-[50%] sm:left-[50%] sm:h-auto sm:max-h-[85dvh] sm:max-w-2xl sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-card sm:border sm:border-note-border sm:p-6 [&_[data-slot=dialog-close]]:hidden sm:[&_[data-slot=dialog-close]]:flex"
       >
         <DialogTitle ref={titleRef} tabIndex={-1} className="sr-only">
           {dialogName}
@@ -357,7 +360,8 @@ export function NoteEditorDialog({
           autoFocus={checklistDraft}
           intent={intent}
           stickyToolbarOnMobile
-          footer={isMobile ? noteBar : undefined}
+          footer={isMobile && tagPills}
+          pinnedFooter={isMobile && noteBar}
           // A preview drops the frame, which would read as a field to type in.
           className={cn(
             'flex-1 rounded-none border-0 p-0',
@@ -371,7 +375,12 @@ export function NoteEditorDialog({
           }}
         />
 
-        {!isMobile && noteBar}
+        {!isMobile && loaded && (
+          <div className="flex flex-col gap-1.5">
+            {tagPills}
+            {noteBar}
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

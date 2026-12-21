@@ -30,6 +30,7 @@ import { useShortcuts } from '@/hooks/useShortcuts.ts';
 import { ATTACHMENT_SPECS, type AttachmentErrorCode, MiB } from '@/lib/attachments.ts';
 import { bodyHasAttachment } from '@/lib/body.ts';
 import type { Intent } from '@/lib/intent.ts';
+import { publishHeight } from '@/lib/publish-height.ts';
 import { cn } from '@/lib/utils.ts';
 import type { AttachmentKind } from '@/models.ts';
 
@@ -40,11 +41,10 @@ type EditorProps = {
   autoFocus?: boolean;
   /** Mobile only: pin the toolbar to the bottom so it rides above the virtual keyboard. */
   stickyToolbarOnMobile?: boolean;
-  /**
-   * The note bar, rendered inside this column so it sits above the sticky toolbar,
-   * which cannot leave its parent's box. Why it is not pinned: editor/CLAUDE.md.
-   */
+  /** Inside this column so it stays above the pinned toolbar, which cannot leave its box. */
   footer?: React.ReactNode;
+  /** Drawn only where the toolbar is pinned, pinned with it just above it (editor/CLAUDE.md). */
+  pinnedFooter?: React.ReactNode;
   className?: string;
   /** Resolves the owning note id for attachment inserts, creating the draft note if needed. */
   getNoteId?: () => Promise<string>;
@@ -57,6 +57,28 @@ export type EditorHandle = {
   focus: (at?: 'start' | 'end') => void;
   getEditor: () => TiptapEditor | null;
 };
+
+const DOCK_HEIGHT = '--editor-dock-height';
+const publishDockHeight = publishHeight<HTMLDivElement>(DOCK_HEIGHT);
+
+/**
+ * ProseMirror scrolls the caret into the scroller's box and knows nothing of a sticky element over
+ * it, so the pinned dock's published height joins the bottom edge. Getters: the height is live.
+ */
+function caretScrollClearOfDock() {
+  const dock = () =>
+    Number.parseFloat(document.documentElement.style.getPropertyValue(DOCK_HEIGHT)) || 0;
+  const sides = (gap: number) => ({
+    top: gap,
+    left: gap,
+    right: gap,
+    get bottom() {
+      return gap + dock();
+    },
+  });
+  // ProseMirror's own defaults: no threshold, a 5px margin.
+  return { scrollThreshold: sides(0), scrollMargin: sides(5) };
+}
 
 // TipTap moves focus a frame later, and a key pressed in that frame lands where focus was.
 function focusNow(editor: TiptapEditor, at: 'start' | 'end') {
@@ -72,6 +94,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     autoFocus,
     stickyToolbarOnMobile,
     footer,
+    pinnedFooter,
     className,
     getNoteId,
     intent,
@@ -152,6 +175,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   const editorProps = useMemo(
     () => ({
+      ...caretScrollClearOfDock(),
       handlePaste: (_view: EditorView, event: ClipboardEvent) => {
         const files = event.clipboardData?.files;
         const ed = editorRef.current;
@@ -276,6 +300,24 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     focusNow(editor, 'end');
   };
 
+  // One keyed element at either end, so crossing the breakpoint moves the toolbar instead of
+  // remounting it and closing whatever it has open.
+  const dock = (
+    <div
+      key="dock"
+      ref={publishDockHeight}
+      data-slot="editor-dock"
+      className={
+        toolbarPinned
+          ? 'sticky bottom-0 z-10 -mr-(--page-gutter-right) -ml-(--page-gutter-left) flex flex-col bg-note-surface pt-1.5 pr-(--page-gutter-right) pb-[calc(0.125rem+var(--safe-bottom)+var(--keyboard-inset))] pl-(--page-gutter-left) before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-note-surface before:to-transparent'
+          : 'contents'
+      }
+    >
+      {toolbarPinned && pinnedFooter}
+      {editable && <EditorToolbar editor={editor} layouts={preferences.toolbar} />}
+    </div>
+  );
+
   return (
     <>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: click just forwards focus into the editor; keyboard users already reach it via Tab. */}
@@ -283,11 +325,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         className={cn('relative flex flex-col rounded-xl border p-4', className)}
         onMouseDown={editable ? focusOnEmptyClick : undefined}
       >
-        {/* One key at both places, so crossing the breakpoint moves the bar instead of remounting
-            it and closing whatever it has open. */}
-        {editable && !toolbarPinned && (
-          <EditorToolbar key="toolbar" editor={editor} layouts={preferences.toolbar} />
-        )}
+        {!toolbarPinned && dock}
 
         <EditorContent
           editor={editor}
@@ -305,14 +343,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
         {/* Pinned to the bottom edge, so last in the DOM too: Tab and a screen reader meet it
             where it is drawn. */}
-        {editable && toolbarPinned && (
-          <EditorToolbar
-            key="toolbar"
-            editor={editor}
-            layouts={preferences.toolbar}
-            stickyOnMobile
-          />
-        )}
+        {toolbarPinned && dock}
       </div>
 
       <ExcalidrawDialogHost

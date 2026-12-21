@@ -1,37 +1,35 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { publishNavHeight } from './navHeight.ts';
+import { publishHeight } from './publish-height.ts';
 
-describe('publishNavHeight', () => {
+describe('publishHeight', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('writes the header border box height to --nav-height as it changes, and clears it', () => {
-    let notify = () => {};
+  it('writes the border box height to its variable as it changes, and clears it', () => {
+    let observed: (entries: { borderBoxSize: { blockSize: number }[] }[]) => void = () => {};
+    const notify = (blockSize: number) => observed([{ borderBoxSize: [{ blockSize }] }]);
     const observe = vi.fn();
     vi.stubGlobal(
       'ResizeObserver',
       class {
-        constructor(callback: () => void) {
-          notify = callback;
+        constructor(callback: typeof observed) {
+          observed = callback;
         }
         observe = observe;
         disconnect = vi.fn();
       }
     );
     const header = document.createElement('header');
-    let height = 60;
-    header.getBoundingClientRect = () => ({ height }) as DOMRect;
     const root = document.documentElement.style;
 
-    const cleanup = publishNavHeight(header);
+    const cleanup = publishHeight('--nav-height')(header);
     expect(observe).toHaveBeenCalledWith(header, { box: 'border-box' });
-    notify();
+    notify(60);
     expect(root.getPropertyValue('--nav-height')).toBe('60px');
 
-    height = 114;
-    notify();
+    notify(114);
     expect(root.getPropertyValue('--nav-height')).toBe('114px');
 
     cleanup();

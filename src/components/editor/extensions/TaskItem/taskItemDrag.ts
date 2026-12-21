@@ -47,27 +47,19 @@ function scrollerOf(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** The scroller's content box on screen, less what is pinned over its edges. On a phone the
- *  sheet's format toolbar sits over its bottom and its padding holds the status bar, so a
- *  finger has room past both edges, where the scroll runs fastest. */
-function visibleBand(scroller: HTMLElement, x: number): Band {
+/** The scroller's content box on screen, less its scroll padding: on a phone the sheet's pinned
+ *  dock sits over its bottom and its padding holds the status bar, so a finger has room past
+ *  both edges, where the scroll runs fastest. */
+function visibleBand(scroller: HTMLElement): Band {
   const rect = scroller.getBoundingClientRect();
   const style = getComputedStyle(scroller);
-  const top = Math.max(rect.top + Number.parseFloat(style.paddingTop), 0);
-  const bottom = Math.min(rect.bottom - Number.parseFloat(style.paddingBottom), window.innerHeight);
-  const pinnedAt = (y: number, edge: 'top' | 'bottom') => {
-    const hit = document.elementFromPoint(x, y);
-    if (!hit || !scroller.contains(hit)) return null;
-    let pinned: Element | null = null;
-    for (let at: Element | null = hit; at && at !== scroller; at = at.parentElement) {
-      const { position, [edge]: inset } = getComputedStyle(at);
-      if (position === 'fixed' || (position === 'sticky' && inset !== 'auto')) pinned = at;
-    }
-    return pinned?.getBoundingClientRect() ?? null;
-  };
+  const px = (value: string) => Number.parseFloat(value) || 0;
   return {
-    top: pinnedAt(top + 1, 'top')?.bottom ?? top,
-    bottom: pinnedAt(bottom - 1, 'bottom')?.top ?? bottom,
+    top: Math.max(rect.top + px(style.paddingTop) + px(style.scrollPaddingTop), 0),
+    bottom: Math.min(
+      rect.bottom - px(style.paddingBottom) - px(style.scrollPaddingBottom),
+      window.innerHeight
+    ),
   };
 }
 
@@ -112,8 +104,7 @@ export function startTaskItemDrag({ event, item, onDrop }: TaskItemDragArgs): vo
   };
 
   const scroller = scrollerOf(list);
-  const listRect = list.getBoundingClientRect();
-  const band = scroller && visibleBand(scroller, listRect.left + listRect.width / 2);
+  const band = scroller && visibleBand(scroller);
   const zone = band ? Math.min(item.offsetHeight, (band.bottom - band.top) / 3) : 0;
   const startScroll = scroller?.scrollTop ?? 0;
   // Measured before the row moves: a translated row grows the scrollable overflow, which the

@@ -27,7 +27,7 @@ Capitalized terms are canonical in [`CONTEXT.md`](../../CONTEXT.md).
 
 | Use case | Notes |
 |---|---|
-| Label a note | Attach/detach Tags via `NoteTagsBar`; Tags are created on the fly and exist independently of Notes. |
+| Label a note | Attach/detach Tags via `NoteLabelTrigger`; Tags are created on the fly and exist independently of Notes. |
 | Color a note / a label | A palette token, resolved per Theme and Vision Mode. |
 | Pin | Surfaces the Note at the top of the Active Feed; cleared by archive/trash. |
 | Archive | Keeping without clutter: hidden from the main Feed, never auto-deleted, still searchable. |

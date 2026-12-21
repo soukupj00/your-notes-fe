@@ -323,12 +323,12 @@ describe('Editor in editable mode', () => {
 // screen reader's swipe meet it where it is drawn.
 describe('Editor toolbar reading order', () => {
   it.each([
-    ['a phone sheet', 390, true, ['body', 'footer', 'toolbar']],
+    ['a phone sheet', 390, true, ['body', 'footer', 'pinned', 'toolbar']],
     ['a phone without the pinned bar', 390, false, ['toolbar', 'body', 'footer']],
     ['a wide window', 1024, true, ['toolbar', 'body', 'footer']],
   ])('on %s', async (_case, width, sticky, expected) => {
     setViewport(width);
-    const { findByTestId, container } = render(
+    const { findByTestId, queryByTestId, container } = render(
       <TooltipProvider>
         <Editor
           editable
@@ -336,6 +336,7 @@ describe('Editor toolbar reading order', () => {
           getNoteId={vi.fn()}
           stickyToolbarOnMobile={sticky}
           footer={<div data-testid="footer" />}
+          pinnedFooter={<div data-testid="pinned" />}
         />
       </TooltipProvider>
     );
@@ -344,8 +345,10 @@ describe('Editor toolbar reading order', () => {
       toolbar: await findByTestId('editor-toolbar'),
       body: container.querySelector('.tiptap') as Element,
       footer: await findByTestId('footer'),
+      pinned: queryByTestId('pinned'),
     };
     const inDomOrder = Object.entries(parts)
+      .filter((part): part is [string, Element] => part[1] !== null)
       .sort(([, a], [, b]) =>
         a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
       )
@@ -370,6 +373,6 @@ describe('Editor toolbar reading order', () => {
     rerender(ui());
 
     expect(getByTestId('editor-toolbar')).toBe(wide);
-    expect(wide).toHaveClass('sticky');
+    expect(wide.parentElement).toHaveClass('sticky');
   });
 });

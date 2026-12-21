@@ -178,7 +178,7 @@ test.describe('checklist', () => {
 
       await page.mouse.move(x, gripBox.y + gripBox.height / 2);
       await page.mouse.down();
-      // On a phone the bottom edge is under the pinned toolbar: held there, the Note still scrolls.
+      // On a phone the bottom edge is under the pinned dock: held there, the Note still scrolls.
       await page.mouse.move(x, noteBox.y + noteBox.height - 2, { steps: 8 });
       // `scrollHeight` is rounded, so the end the browser allows may be a fraction short of it.
       await expect.poll(scrollTop).toBeGreaterThanOrEqual(scrollEnd - 1);

@@ -17,10 +17,7 @@ export function TrashedNoteBar({ noteId, onRestore, onArchive, onDeleted }: Tras
   const { t } = useTranslation();
 
   return (
-    <div
-      data-slot="note-editor-bar"
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-[calc(0.5rem+var(--safe-bottom))] sm:pb-0"
-    >
+    <div data-slot="note-editor-bar" className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <DialogDescription className="mr-auto">{t('notes.trashedPreview')}</DialogDescription>
       <div className="-mr-2.5 ml-auto flex flex-wrap items-center justify-end gap-1">
         <Button variant="ghost" size="sm" onClick={onRestore}>
