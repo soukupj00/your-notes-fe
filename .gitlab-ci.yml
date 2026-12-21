@@ -76,11 +76,10 @@ test:unit:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
-test:e2e:
-  # Not the shared *pnpm-setup: Playwright needs its browsers and their system
-  # libraries, and node:24-alpine has neither. The official image ships both, so
-  # the version here must be kept in step with @playwright/test in package.json
-  # or the browsers on disk will not be the ones the runner asks for.
+# Playwright needs its browsers and their system libraries, and node:24-alpine has neither. The
+# official image ships both, so the version here must be kept in step with @playwright/test in
+# package.json or the browsers on disk will not be the ones the runner asks for.
+.playwright-setup: &playwright-setup
   image: mcr.microsoft.com/playwright:v1.62.0-noble
   stage: test
   before_script:
@@ -94,18 +93,31 @@ test:e2e:
     paths:
       - .pnpm-store/
     policy: pull
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+# One worker per job, so the suite is split across jobs; each keeps its own report.
+test:e2e:
+  <<: *playwright-setup
+  parallel: 4
   script:
-    - pnpm test:e2e
-    - pnpm test:e2e:pwa
+    - pnpm test:e2e --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
   artifacts:
     when: always
     paths:
       - playwright-report/
+    expire_in: 1 week
+
+test:e2e:pwa:
+  <<: *playwright-setup
+  script:
+    - pnpm test:e2e:pwa
+  artifacts:
+    when: always
+    paths:
       - playwright-report-pwa/
     expire_in: 1 week
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH
 
 # ─── Build ────────────────────────────────────────────────────────────────────
 build:
