@@ -263,7 +263,9 @@ test('a label pill is removed by a fingertip', async ({ page }) => {
     [0, 9],
   ]);
   // A tap on a pill's own first pixel is never the ✕ of the pill before it.
-  for (const pill of (await page.locator('[data-slot="note-editor-bar"] li').all()).slice(1)) {
+  const pills = page.locator('[data-slot="note-tag-pills"] li');
+  await expect(pills).toHaveCount(names.length);
+  for (const pill of (await pills.all()).slice(1)) {
     const box = await pill.boundingBox();
     if (!box) throw new Error('no box');
     const taker = await pill.evaluate(

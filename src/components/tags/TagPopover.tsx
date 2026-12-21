@@ -19,7 +19,7 @@ type TagPopoverProps = {
   trigger?: ReactNode;
 };
 
-/** Presentational on purpose: it holds only the filter text, and `NoteTagsBar` owns the data. */
+/** Presentational on purpose: it holds only the filter text, and `useNoteLabels` owns the data. */
 export function TagPopover({ tags, assignedIds, onToggle, onCreate, trigger }: TagPopoverProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
@@ -50,7 +50,7 @@ export function TagPopover({ tags, assignedIds, onToggle, onCreate, trigger }: T
           </Button>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 space-y-2 p-2">
+      <PopoverContent align="start" className="flex w-64 flex-col gap-2 overflow-hidden p-2">
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -62,10 +62,10 @@ export function TagPopover({ tags, assignedIds, onToggle, onCreate, trigger }: T
           }}
           placeholder={t('tags.filterPlaceholder')}
           aria-label={t('tags.filterPlaceholder')}
-          className="h-8"
+          className="h-8 shrink-0"
         />
 
-        <ul className="max-h-56 space-y-px overflow-y-auto">
+        <ul className="max-h-56 min-h-0 space-y-px overflow-y-auto overscroll-contain">
           {filtered.map((tag) => (
             <li key={tag.id}>
               <LabeledCheckbox
@@ -85,7 +85,7 @@ export function TagPopover({ tags, assignedIds, onToggle, onCreate, trigger }: T
             variant="ghost"
             size="sm"
             onClick={create}
-            className="w-full justify-start gap-2"
+            className="w-full shrink-0 justify-start gap-2"
           >
             <Plus className="size-4" aria-hidden />
             <span className="truncate">{t('tags.create', { name: trimmed })}</span>

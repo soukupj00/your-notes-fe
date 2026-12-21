@@ -17,8 +17,6 @@ interface EditorToolbarProps {
   editor: Editor;
   /** A width with no stored Layout was never customised and renders its built-in default. */
   layouts?: Partial<Record<WidthClass, ToolbarLayout>>;
-  /** Mobile only: pin the bar to the bottom so it rides above the virtual keyboard. */
-  stickyOnMobile?: boolean;
   className?: string;
 }
 
@@ -36,12 +34,7 @@ function enterAtTabStop(event: React.FocusEvent<HTMLDivElement>) {
  * Drawn from the user's resolved Layout, one per Width Class (ADR 0011). Compact
  * scrolls rather than wraps: a bar above the keyboard may not take height from the note.
  */
-export const EditorToolbar: React.FC<EditorToolbarProps> = ({
-  editor,
-  layouts,
-  stickyOnMobile,
-  className,
-}) => {
+export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, layouts, className }) => {
   const { t } = useTranslation();
   const widthClass = useWidthClass();
   // `resolveLayout` does not know which extensions are mounted, so drop what this
@@ -77,13 +70,8 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             compact
               ? // The 2px gap is what `.touch-slot` splits between neighbours, and the scroller
                 // clips its 44px height without 6px of room above and below (globals.css).
-                '-ml-2 gap-0.5 overflow-x-auto [scrollbar-width:none] sm:coarse:py-1.5 [&::-webkit-scrollbar]:hidden [&_*]:-outline-offset-2 [&_button]:shrink-0'
+                '-ml-2 gap-0.5 overflow-x-auto py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_*]:-outline-offset-2 [&_button]:shrink-0'
               : 'flex-wrap gap-1',
-            // The sheet drops its own padding below `sm:`, so this bar clears the home
-            // indicator and the keyboard itself. `--keyboard-inset` is 0 wherever the
-            // layout viewport already shrank (`useKeyboardInset`), as on Android.
-            stickyOnMobile &&
-              'sticky bottom-0 z-10 bg-note-surface pt-1.5 pb-[calc(0.5rem+var(--safe-bottom)+var(--keyboard-inset))]',
             className
           )}
         >

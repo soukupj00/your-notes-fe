@@ -33,9 +33,15 @@ So the extensions array and `editorProps` are memoised and nothing in them may b
 A live value reaches a built extension through `useLatest`, a stable getter over a ref, and a consumer must call `t()` lazily, never store its result at build time.
 The "Editor content syncing" tests are the guard.
 
-On mobile the note bar (labels, colour, pin, reminder) is handed in as `footer` instead of being rendered after the `Editor`, because a sticky element cannot leave its parent's box.
-The note bar is in the flow, not pinned: the format toolbar is the only fixed chrome, since a second permanent strip costs the vertical space a phone has least of.
-Where the sheet pins the toolbar to the bottom edge, the `Editor` renders it last rather than first, so Tab and a screen reader meet body, note bar and toolbar in the order the screen draws them; CSS `order` would move only the pixels.
+On a phone the note bar's controls (Label, Share, Reminder, colour, pin, the moves) are pinned with the format toolbar in one sticky dock above the keyboard, because labelling a Note or setting its Reminder while typing is common and the bar sat out of reach below the text.
+The controls are one row that never wraps, so the dock costs one row of about 50px over the toolbar alone; on a phone the Label trigger is an icon for that, and a screen too narrow for the row scrolls it sideways.
+The label pills are left in the flow above the dock, so a Note with many labels pins no more than one with none.
+A label picked from the pinned trigger scrolls its pills into view (`useNoteLabels`); one a Sync adds does not.
+The dialog hands both in (`footer` for the pills, `pinnedFooter` for the controls) instead of rendering them after the `Editor`, because a sticky element cannot leave its parent's box.
+The dock owns the bottom edge: its background reaches through the side gutters, and its padding holds the home indicator and `--keyboard-inset`.
+What scrolls under it fades out over the dock's top edge, so a pill or a line cut there reads as scrolled away, not clipped.
+Its height is measured once and published as `--editor-dock-height` (`publishHeight`, as the navbar's `--nav-height`), and three things keep clear of the dock through it: the sheet's `scroll-padding-bottom` for focus and `scrollIntoView`, ProseMirror's caret scroll (`caretScrollClearOfDock`, since ProseMirror ignores scroll padding), and the checklist drag's bottom edge.
+Where the sheet pins the dock, the `Editor` renders it last rather than first, so Tab and a screen reader meet body, pills, note bar and toolbar in the order the screen draws them; CSS `order` would move only the pixels.
 
 ### `ActionButton`
 
@@ -137,7 +143,7 @@ Do not reintroduce a document mutation here: the stored order is what a Backup a
 Its `ignoreMutation` must keep treating the row's own attribute changes as non-edits, or a rebuilt node view drops the row from under the pointer mid-drag.
 A drag starts only for the primary button of the primary pointer, and Escape cancels it, marked handled on `window` before the Note's dialog would close on it.
 A row held near the top or bottom edge of the Note's content box scrolls the Note, faster the further in and on past the edge, up to the scroll's end as it was when the drag began, because the moved row itself grows the overflow.
-On a phone the bottom edge is the pinned toolbar's top and the top edge sits below the status bar's padding, so a finger has room past both.
+The edges are the scroller's content box less its scroll padding: on a phone the bottom edge is above the pinned dock and the top edge below the status bar's padding, so a finger has room past both.
 A drag whose row is rebuilt under it (a Sync) ends itself on the next frame.
 A row is named by its words (`taskItemName`), and its box takes that name through TipTap's `a11y.checkboxLabel`, whose own fallback is English.
 The grip is named "Reorder <row>" like a Settings handle, and the extension places two things beside the editor: one hidden hint its `aria-describedby` points at (`aria-description` is not Widely available), and one `role="status"` that speaks a keyboard move.
@@ -260,7 +266,7 @@ The commit goes to the selection captured when the popover opened, without focus
 - Below `sm:` the sheet closes from an app-bar Back arrow and the dialog's X is hidden.
   The X is hidden by a **descendant** selector on its `data-slot`; a child selector silently matches nothing, because the close does not render as a direct child.
   For the same reason the Back arrow is a plain button, not a `DialogClose`, which would carry that `data-slot` and be hidden too.
-- Below `sm:` the sheet has no bottom padding: the format toolbar owns the bottom edge and its insets, so it sits on the keyboard.
+- Below `sm:` the sheet has no bottom padding: the `Editor`'s pinned dock owns the bottom edge and its insets, so it sits on the keyboard.
 - Top and side padding are tighter than the dialog's default, with the safe-area insets added, so the Back arrow never sits under the status bar.
 - A Popover inside the dialog that can outgrow the screen is `modal` (the toolbar's family menus, labels, the Reminder).
   The dialog's scroll lock stops wheel and touch scrolling outside its own subtree, and the Popover portals to `body`; a modal Popover brings its own lock, which outranks the dialog's.

@@ -213,9 +213,11 @@ When the Card is gone before the Note's dialog closes, `useOpenerFocus` applies 
 
 ### Tags (`src/components/tags/`, `src/pages/labels.tsx`)
 
-`NoteTagsBar` is the one place labels are assigned.
-Its pills scroll sideways on one line above the Note's controls, which share the Label trigger's row, so however many labels a Note carries the controls stay on one row.
-It is handed the editor's Draft and labels after `draft.ensureSaved()`, so a Draft earns its row on its first label.
+`NoteLabelTrigger` is the one place labels are assigned, on one row with the Note's controls.
+`NoteTagPills` draws the Note's labels on a line of their own above that row, scrolling sideways, so however many labels a Note carries the controls stay on one row.
+On a phone the row is pinned above the keyboard with the format toolbar and the pills stay in the flow (`src/components/editor/CLAUDE.md`).
+Both are fed by one reader of the Note's labels, `useNoteLabels`, which labels after `draft.ensureSaved()`, so a Draft earns its row on its first label.
+The picker (`TagPopover`) keeps its filter field in place and scrolls only its list, so with little room above a phone's keyboard the field never leaves the screen.
 `TagPills` renders a Note's labels read-only on the Card, tinted from the shared Note and Tag palette (`lib/note-colors.ts`).
 On a label's page the Cards leave that label off (`omitTagId`), so the three places and the `+N` count only the others; any other label picked in the filter row stays on, since its chip shows what matched.
 `/labels` is the manage view: create, order (drag or Arrange), rename, colour, merge, delete.

@@ -1,10 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { NoteDraft } from '@/lib/draft.ts';
 import type { Tag } from '@/models.ts';
 import { testDraft } from '@/test/draft.ts';
 import { clearStore, renderWithStore as render, testStore } from '@/test/store.tsx';
-import { NoteTagsBar } from './NoteTagsBar.tsx';
+import { NoteLabelTrigger } from './NoteLabelTrigger.tsx';
+import { NoteTagPills } from './NoteTagPills.tsx';
+import { useNoteLabels } from './useNoteLabels.ts';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -27,6 +30,17 @@ const linkedTagIds = async (noteId: string) =>
     .map((link) => link.tagId)
     .sort();
 
+/** The pills and the trigger fed by one reader, as the dialog draws them. */
+function Labels({ draft }: { draft: NoteDraft }) {
+  const labels = useNoteLabels(draft);
+  return (
+    <>
+      <NoteTagPills labels={labels} />
+      <NoteLabelTrigger labels={labels} className="" />
+    </>
+  );
+}
+
 /** An open Note whose row exists, so labelling it writes nothing but the link. */
 const openNote = () => testDraft({ id: 'n1', isNew: false });
 
@@ -41,7 +55,7 @@ afterEach(clearStore);
 describe('assigning labels', () => {
   it('ticks an existing label onto the note', async () => {
     await putTag('t1', 'Work');
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     const popover = await openPopover();
     await userEvent.click(within(popover).getByRole('checkbox', { name: 'Work' }));
@@ -53,7 +67,7 @@ describe('assigning labels', () => {
     await putTag('t1', 'Work');
     const now = new Date().toISOString();
     await testStore.tags.link({ noteId: 'n1', tagId: 't1', createdAt: now, updatedAt: now });
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     const popover = await openPopover();
     await waitFor(() =>
@@ -66,7 +80,7 @@ describe('assigning labels', () => {
 
   it('toggles from a click on the label text, not just the box', async () => {
     await putTag('t1', 'Work');
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     const popover = await openPopover();
     await userEvent.click(within(popover).getByText('Work'));
@@ -76,7 +90,7 @@ describe('assigning labels', () => {
 
   it('filters the list and creates the typed label on the fly', async () => {
     await putTag('t1', 'Work');
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     const popover = await openPopover();
     await userEvent.type(within(popover).getByRole('textbox'), 'Home');
@@ -96,7 +110,7 @@ describe('assigning labels', () => {
     ["Safari's key 229 does not", { keyCode: 229 }, 'Home', ['Work']],
   ])('Enter on a new name: %s', async (_, init, filterAfter, names) => {
     await putTag('t1', 'Work');
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     const popover = await openPopover();
     const filter = within(popover).getByRole('textbox');
@@ -111,7 +125,7 @@ describe('assigning labels', () => {
 
   it('offers no create row for a name that already exists', async () => {
     await putTag('t1', 'Work');
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     const popover = await openPopover();
     await userEvent.type(within(popover).getByRole('textbox'), 'work');
@@ -126,7 +140,7 @@ describe('assigned pills', () => {
     const now = new Date().toISOString();
     await testStore.tags.link({ noteId: 'n1', tagId: 't1', createdAt: now, updatedAt: now });
 
-    render(<NoteTagsBar draft={openNote()} />);
+    render(<Labels draft={openNote()} />);
 
     expect(await screen.findByText('Work')).toBeInTheDocument();
     await userEvent.click(await screen.findByRole('button', { name: 'tags.remove:Work' }));
@@ -144,7 +158,7 @@ describe('a new Draft', () => {
       linksAtCreate = await linkedTagIds('n1');
     });
 
-    render(<NoteTagsBar draft={testDraft({ id: 'n1', isNew: true }, { createNote })} />);
+    render(<Labels draft={testDraft({ id: 'n1', isNew: true }, { createNote })} />);
 
     const popover = await openPopover();
     await userEvent.click(within(popover).getByRole('checkbox', { name: 'Work' }));
@@ -169,13 +183,13 @@ describe('a new Draft', () => {
   it('keeps its pills across a remount', async () => {
     await putTag('t1', 'Work');
     const draft = testDraft({ id: 'n1', isNew: true }, { createNote: async () => {} });
-    const { unmount } = render(<NoteTagsBar draft={draft} />);
+    const { unmount } = render(<Labels draft={draft} />);
     const popover = await openPopover();
     await userEvent.click(within(popover).getByRole('checkbox', { name: 'Work' }));
     await waitFor(async () => expect(await linkedTagIds('n1')).toEqual(['t1']));
     unmount();
 
-    render(<NoteTagsBar draft={draft} />);
+    render(<Labels draft={draft} />);
 
     expect(await screen.findByRole('button', { name: 'tags.remove:Work' })).toBeInTheDocument();
   });
