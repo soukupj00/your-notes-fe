@@ -149,6 +149,11 @@ Keep it as safe as the machine itself.
   "Sign out" is on the Account page.
   Your Notes stay on the server and come back when you sign in again.
   If some changes have not reached the server yet, the app stops and offers to sync first or save a backup.
+- **On a Device that is not signed in, "Delete all data" empties it.**
+  It is at the bottom of "Backup and storage", and it removes every Note, label and Attachment, and your choices in Settings, so the app starts again as if just installed.
+  It first offers to save a backup of your Notes.
+  If the Device still holds an account's Notes, it warns that changes that have not reached your server are lost.
+  A signed-in Device is cleared by signing out instead.
 - **A Reminder goes to your calendar.**
   It carries the Note's title and a link back to it, never the rest of the Note; an untitled Note lends its first few words as the title.
   See [Using the app](./using-the-app.md#reminders).

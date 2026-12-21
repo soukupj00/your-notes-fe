@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button.tsx';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog.tsx';
 import { LabeledCheckbox } from '@/components/ui/LabeledCheckbox.tsx';
 import { Spinner } from '@/components/ui/Spinner.tsx';
-import { useBackup, useSaveBackup } from '@/hooks/data/useBackup.ts';
+import { useBackup, useBackupFirst, useSaveBackup } from '@/hooks/data/useBackup.ts';
 import { useAction } from '@/hooks/useAction.ts';
 import { BackupError, type ParsedBackup, parseBackupZip } from '@/lib/backup.ts';
 import { SettingsRow, SettingsSection } from './SettingsSection.tsx';
@@ -24,11 +24,10 @@ function errorKey(error: unknown): string {
  */
 export function BackupSection() {
   const { t } = useTranslation();
-  const { exportBackup, importBackup, deviceIsEmpty } = useBackup();
+  const { importBackup } = useBackup();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<ParsedBackup | null>(null);
-  const [backupFirst, setBackupFirst] = useState(true);
-  const [nothingToSave, setNothingToSave] = useState(false);
+  const { backupFirst, setBackupFirst, prepare, save } = useBackupFirst('-before-import');
 
   const exporting = useSaveBackup();
   const importing = useAction();
@@ -42,9 +41,7 @@ export function BackupSection() {
     void importing.run(
       async () => {
         const parsed = await parseBackupZip(new Uint8Array(await file.arrayBuffer()));
-        const empty = await deviceIsEmpty();
-        setNothingToSave(empty);
-        setBackupFirst(!empty);
+        await prepare();
         setPending(parsed);
       },
       { failure: errorKey }
@@ -57,16 +54,14 @@ export function BackupSection() {
     setPending(null);
     void importing.run(
       async () => {
-        // A first pull can fill the Device while the dialog is open, and the copy is then owed.
-        if (nothingToSave && !(await deviceIsEmpty())) {
-          setNothingToSave(false);
-          setBackupFirst(true);
+        const saved = await save();
+        if (saved === 'refilled') {
           setPending(backup);
           return false;
         }
         // Backing out of the safety copy backs out of the import: it could still overwrite the
         // Notes the user just declined to lose. A failed copy throws before the first write.
-        if (backupFirst && (await exportBackup('-before-import')) === 'cancelled') {
+        if (saved === 'cancelled') {
           toast.info(t('settings.backup.importCancelled'));
           return false;
         }
@@ -140,11 +135,11 @@ export function BackupSection() {
         onConfirm={confirmImport}
         destructive={false}
         body={
-          nothingToSave ? undefined : (
+          backupFirst !== null && (
             <LabeledCheckbox
               label={t('settings.backup.confirmImport.backupFirst')}
               checked={backupFirst}
-              onToggle={() => setBackupFirst((value) => !value)}
+              onToggle={() => setBackupFirst(!backupFirst)}
             />
           )
         }

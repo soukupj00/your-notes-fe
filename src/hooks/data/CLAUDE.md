@@ -16,6 +16,7 @@ The store itself is described in [`src/data/CLAUDE.md`](../../data/CLAUDE.md).
 | `useTagNoteCounts()` | per Tag, how many of its Notes are not in the trash |
 | `useTagsForNote(noteId)` | one Note's Tags |
 | `useNoteAttachments(noteId)` | one Note's Attachments, by id |
+| `useAttachedAccount(since)` | the Account the store is attached to, or `null`; `meta` is not live, so each `since` reads it again and the last answer stays meanwhile |
 | `useNoteOwed(noteId, since)` | whether the server is still owed anything of one Note (ADR 0029); each `since` opens a fresh read and drops the last answer, unlike `useLive` |
 | `useAttachmentsByNote(noteIds)` | the same for a whole feed, in one query |
 
@@ -28,7 +29,9 @@ The store itself is described in [`src/data/CLAUDE.md`](../../data/CLAUDE.md).
 | `useAttachmentActions()` | create, read, update, clone, and the two orphan sweeps |
 | `useBackup()` | export and import a Backup (`lib/`), bound to the store, and whether the Device holds anything to save (`deviceIsEmpty`) |
 | `useSaveBackup()` | "Save a Backup" as one user act: `busy`, and `save`, which toasts its outcome |
+| `useBackupFirst(suffix)` | the "save a Backup first" box of a confirm whose act can lose data: `null` while there is nothing to save, and `save`, which re-offers the box if the Device filled while the dialog was open |
 | `useEraseDevice()` | empties the store, the last step of a sign-out |
+| `useEraseAllData()` | "Delete all data": empties the store and the origin's whole web storage, then reloads into `/`, a first launch |
 
 ## Behaviour worth knowing
 

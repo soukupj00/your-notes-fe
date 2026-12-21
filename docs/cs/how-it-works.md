@@ -149,6 +149,11 @@ Opatrujte ji stejně pečlivě jako samotný počítač.
   „Odhlásit se“ najdete na stránce Účet.
   Vaše poznámky zůstanou na serveru a vrátí se, až se znovu přihlásíte.
   Pokud některé změny ještě nedorazily na server, aplikace se zastaví a nabídne nejdřív synchronizovat nebo uložit zálohu.
+- **Na nepřihlášeném zařízení vše smaže „Smazat všechna data“.**
+  Najdete ho dole v části „Záloha a úložiště“ a smaže všechny poznámky, štítky a přílohy i vaše volby v Nastavení, takže aplikace začne znovu jako po nové instalaci.
+  Nejdřív nabídne uložit zálohu poznámek.
+  Pokud jsou v zařízení ještě poznámky účtu, upozorní, že změny, které se nedostaly na server, budou ztraceny.
+  Přihlášené zařízení vymažete odhlášením.
 - **Připomenutí jde do vašeho kalendáře.**
   Nese název poznámky a odkaz zpět na ni, nikdy zbytek poznámky; poznámka bez názvu propůjčí jako název svých prvních pár slov.
   Viz [Používání aplikace](./using-the-app.md#pripomenuti).

@@ -277,6 +277,23 @@
       "importing": "Reading the backup…",
       "localFootnote": "Without a server, a backup is the only copy outside this browser."
     },
+    "erase": {
+      "title": "Start over",
+      "label": "Delete all data",
+      "description": "Notes, labels, attachments and preferences. The app returns to a fresh install.",
+      "action": "Delete",
+      "confirm": {
+        "title": "Delete all data?",
+        "description": "Every note, label and attachment on this Device is deleted, and so are your preferences, including theme and language. This cannot be undone.",
+        "accountNotes": "This Device still holds an account's Notes. They are deleted only here, and changes that have not reached your server are lost.",
+        "checkFile": "The backup was handed to your browser. Check that the file was saved before you delete. This cannot be undone.",
+        "confirm": "Delete everything",
+        "cancel": "Cancel",
+        "backupFirst": "Save a backup of my notes first"
+      },
+      "cancelled": "Cancelled. Nothing was deleted.",
+      "signOutFirst": "Sign out to clear this Device"
+    },
     "toolbar": {
       "title": "Editor toolbar",
       "back": "All groups",

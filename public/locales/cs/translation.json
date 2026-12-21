@@ -283,6 +283,23 @@
       "importing": "Načítám zálohu…",
       "localFootnote": "Bez serveru je záloha jedinou kopií mimo tento prohlížeč."
     },
+    "erase": {
+      "title": "Začít znovu",
+      "label": "Smazat všechna data",
+      "description": "Poznámky, štítky, přílohy i předvolby. Aplikace bude jako nově nainstalovaná.",
+      "action": "Smazat",
+      "confirm": {
+        "title": "Smazat všechna data?",
+        "description": "Z tohoto zařízení zmizí všechny poznámky, štítky a přílohy a s nimi i vaše předvolby, včetně motivu a jazyka. Tento krok nelze vrátit.",
+        "accountNotes": "V tomto zařízení jsou ještě poznámky účtu. Smažou se jen tady a změny, které se nedostaly na server, budou ztraceny.",
+        "checkFile": "Záloha byla předána prohlížeči. Než data smažete, ověřte, že se soubor uložil. Tento krok nelze vrátit.",
+        "confirm": "Smazat vše",
+        "cancel": "Zrušit",
+        "backupFirst": "Nejprve uložit zálohu poznámek"
+      },
+      "cancelled": "Zrušeno. Nic nebylo smazáno.",
+      "signOutFirst": "Zařízení vymažete odhlášením"
+    },
     "toolbar": {
       "title": "Lišta editoru",
       "back": "Všechny skupiny",
