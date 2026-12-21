@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { useAnyFinePointer } from '@/hooks/useFinePointer.ts';
+import { useFinePointer } from '@/hooks/useFinePointer.ts';
 import { isHardwareKey } from '@/lib/hardware-key.ts';
 
 // `sessionStorage`: a reload keeps it, while a new tab or launch, where the keyboard may be
@@ -50,11 +50,12 @@ export function hardwareKeySeen(): boolean {
 }
 
 /**
- * Whether to offer keyboard hints, keys and the Shortcuts page: any Fine pointer, or a hardware
- * key pressed this session (ADR 0028). Layout never reads this, nor does the Width Class.
+ * Whether to offer keyboard hints, keys and the Shortcuts page: a Fine primary pointer, or a
+ * hardware key pressed this session. Never `any-pointer`, which Firefox for Android answers
+ * wrongly (ADR 0028). Layout never reads this, nor does the Width Class.
  */
 export function useKeyboardAffordances(): boolean {
-  const finePointer = useAnyFinePointer();
+  const finePointer = useFinePointer();
   const seen = useSyncExternalStore(subscribe, hardwareKeySeen, () => false);
   return finePointer || seen;
 }

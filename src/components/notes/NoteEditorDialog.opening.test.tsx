@@ -160,10 +160,9 @@ describe("the dialog's name", () => {
 });
 
 describe('opening focus', () => {
-  /** Answers the primary and the any-pointer query alike. */
   const setPointer = (fine: boolean) => {
     vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('pointer: fine') ? fine : false,
+      matches: query.includes('(pointer: fine)') ? fine : false,
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},

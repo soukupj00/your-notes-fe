@@ -7,8 +7,3 @@ import { useMediaQuery } from '@/hooks/useMediaQuery.ts';
 export function useFinePointer(): boolean {
   return useMediaQuery('(pointer: fine)');
 }
-
-/** Any mouse or trackpad, even beside a touchscreen: an iPad with a trackpad case (ADR 0028). */
-export function useAnyFinePointer(): boolean {
-  return useMediaQuery('(any-pointer: fine)');
-}
