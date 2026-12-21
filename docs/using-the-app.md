@@ -102,6 +102,7 @@ Open Settings with the gear icon at the top.
 - **General:** the language (English or Čeština, Czech), the theme (System, Light or Dark), Density (Comfortable or Compact), "Reduce animations", a "Colour-blind palette" that keeps Note colours easy to tell apart, and the checklist option above.
 - **Editor toolbar** and **Quick capture:** see [Writing a Note](#writing-a-note).
 - **Sync and backup** ("Backup and storage" on a Device with no account): syncing, storage and backups, explained on [How it works](./how-it-works.md).
+  On a Device that is not signed in it also has "Delete all data", which returns the app to a fresh install ([Privacy](./how-it-works.md#privacy)).
 - **Keyboard shortcuts**, on a Device with a keyboard: N starts a new Note and Ctrl+K (Cmd+K on a Mac) jumps to Search.
   Click a shortcut's keys to change it.
 

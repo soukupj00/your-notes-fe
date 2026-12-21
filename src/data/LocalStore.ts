@@ -187,6 +187,6 @@ export interface LocalStore {
    * its name matches. What is written is owed with the Revision the store had for its id.
    */
   importAll(snapshot: Snapshot): Promise<void>;
-  /** Empties everything, `meta` included. Tests, and erase-on-sign-out in M5. */
+  /** Empties everything, `meta` included: the erase at sign-out and "Delete all data". */
   clear(): Promise<void>;
 }

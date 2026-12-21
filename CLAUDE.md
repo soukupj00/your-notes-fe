@@ -89,7 +89,9 @@ Components read and write through the hooks in `src/hooks/data/`:
 - `useNoteFeed` - the one feed query: lifecycle and tag scoping plus fuzzy ranked search.
 - `useNoteActions`, `useTagActions`, `useAttachmentActions` - the mutations.
 - `useTags`, `useTag`, `useTagsForNote`, `useNoteAttachments`, `useNoteOwed` - live reads.
-- `useBackup`, `useSaveBackup`, `useEraseDevice` - the whole-store acts: a Backup out or in, and erasing the Device at sign-out.
+- `useBackup`, `useSaveBackup`, `useBackupFirst`, `useEraseDevice`, `useEraseAllData` - the whole-store acts: a Backup out or in, erasing the Device at sign-out, and "Delete all data" in Settings > Data, which erases the Preferences too.
+  "Delete all data" is offered whenever the Device is not signed in; signed in, the Data page points to Sign out.
+  A store still attached to an Account (`useAttachedAccount`) adds a warning to its confirm that unsynced changes go too, and hides the footnote that a Backup is the only other copy.
 
 Only these hooks, the providers in `src/context` and the composition points (`main.tsx`, `App.tsx`, `src/test`) call `useLocalStore()`.
 
@@ -248,7 +250,8 @@ The whole database exports to a `.zip`: a `manifest.json` plus one entry per Att
   `importBackup` hands the rows to the store's `importAll`, one transaction; what it writes is owed to the server like any other write.
 - A Note the app already holds is overwritten by the file's version; a Tag it holds (by id, or by name ignoring case) and an Attachment it holds stay as they are.
 - `parseBackupZip` is the only validation gate and never writes, so an unreadable archive is rejected before a Note is touched.
-  The confirm dialog offers "save my current data first", checked by default, unless the Device holds no Note, Tag or Attachment (`LocalStore.isEmpty`).
+  The confirm dialog offers "save my current data first", checked by default, unless the Device holds no Note, Tag or Attachment (`LocalStore.isEmpty`); `useBackupFirst` is that offer, shared with "Delete all data".
+  "Delete all data" never erases on an unconfirmed save: it asks the user to check the file landed and confirm again.
 - Saving asks for the destination **before** the bytes are built (`requestSaveTarget`), because the file picker needs the click's user activation.
   On the Firefox and Safari fallback it reports `confirmed: false`, and the UI must not claim the file landed.
 - The three export buttons share `useSaveBackup()` (`hooks/data`), one act over `exportBackup(store, suffix)` (`lib/export-backup.ts`); a file reaches the browser through `downloadBlob` (`lib/download.ts`), which the Reminder Hand-off shares.
@@ -262,6 +265,7 @@ Colours are **OKLCH** custom properties in `globals.css`, the single token sourc
 `public/theme-boot.js` sets that class before the first paint, so it must change together with the provider (`src/context/CLAUDE.md`).
 
 Preferences are read synchronously from `localStorage`, so the first render already has the user's choices.
+Every Preference and device choice lives in this origin's `localStorage` or `sessionStorage` and nowhere else, because "Delete all data" (`useEraseAllData`) clears both whole rather than a list of keys; one kept anywhere else would survive it.
 Those the stylesheet has to act on are stamped onto `<html>` by `DocumentPreferences`: the `cvd` class, `data-density`, `data-reduced-motion` and `data-sink-checked`.
 Every other Preference is read by the component that spends it.
 A Settings row that shows and writes one boolean Preference is a `PreferenceSwitch` bound to its key; a choice of a few is `PickerTiles`.

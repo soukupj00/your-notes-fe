@@ -102,6 +102,7 @@ Nastavení otevřete ikonou ozubeného kola nahoře.
 - **Obecné:** jazyk (English nebo Čeština), motiv (Systém, Světlý nebo Tmavý), Hustota (Pohodlná nebo Kompaktní), „Omezit animace“, „Paleta pro barvoslepé“, se kterou se barvy poznámek dají snadno rozlišit, a výše zmíněná volba pro seznamy úkolů.
 - **Lišta editoru** a **Rychlé psaní:** viz [Psaní poznámky](#psani-poznamky).
 - **Synchronizace a záloha** (na zařízení bez účtu „Záloha a úložiště“): synchronizace, úložiště a zálohy, vysvětlené na stránce [Jak to funguje](./how-it-works.md).
+  Na nepřihlášeném zařízení je tam i „Smazat všechna data“, které aplikaci vrátí do stavu po nové instalaci ([Soukromí](./how-it-works.md#soukromi)).
 - **Klávesové zkratky**, na zařízení s klávesnicí: N založí novou poznámku a Ctrl+K (na Macu Cmd+K) skočí do hledání.
   Zkratku změníte kliknutím na její klávesy.
 

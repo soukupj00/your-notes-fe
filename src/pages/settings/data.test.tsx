@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccountStatus } from '@/context/AccountProvider.tsx';
 import { PreferencesProvider } from '@/context/PreferencesProvider.tsx';
+import { SYNC_META_KEYS } from '@/data/LocalStore.ts';
 import { formatDate, MEDIUM_DATE_TIME, SHORT_TIME } from '@/lib/format.ts';
-import { clearStore, withStore } from '@/test/store.tsx';
+import { clearStore, testStore, withStore } from '@/test/store.tsx';
 import DataSettingsPage from './data.tsx';
 
 vi.mock('react-i18next', () => ({
@@ -80,16 +81,24 @@ describe('the data page', () => {
     expect(screen.queryByText('settings.backup.localFootnote')).toBeNull();
   });
 
-  it.each<AccountStatus>(['unavailable', 'signed-out'])(
-    'with no account (%s): no Sync, and a footnote that a backup is the only other copy',
-    async (status) => {
-      mount(status);
+  it.each<[AccountStatus, boolean]>([
+    ['unavailable', false],
+    ['signed-out', false],
+    ['unavailable', true],
+  ])('not signed in (%s, attached: %s): no Sync, and Start over', async (status, attached) => {
+    if (attached) await testStore.meta.set(SYNC_META_KEYS.accountId, 'account-1');
+    mount(status);
 
-      await screen.findByText(/^sync\.storage\.storedHere/);
-      expect(await headings()).toEqual(['sync.storage.title', 'settings.backup.title']);
-      expect(screen.getByText('settings.backup.localFootnote')).toBeInTheDocument();
-    }
-  );
+    await screen.findByText(/^sync\.storage\.storedHere/);
+    expect(await headings()).toEqual([
+      'sync.storage.title',
+      'settings.backup.title',
+      'settings.erase.title',
+    ]);
+    // An attached store's Notes also live on the server, so a backup is not the only other copy.
+    if (attached) expect(screen.queryByText('settings.backup.localFootnote')).toBeNull();
+    else expect(await screen.findByText('settings.backup.localFootnote')).toBeInTheDocument();
+  });
 
   it('says how much this device stores and that the browser may clear it', async () => {
     mount('unavailable');
