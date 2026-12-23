@@ -21,8 +21,9 @@ Domain terms are canonical in [`CONTEXT.md`](../../CONTEXT.md) and are capitaliz
 | [10-related-work.md](./10-related-work.md) | Research: Keep baseline, self-hosted competitors, the gap analysis |
 
 Primary sources, in reading order for a newcomer:
-[`PRODUCT.md`](../../PRODUCT.md) (who it is for),
+`PRODUCT.md` (who it is for),
 [`CONTEXT.md`](../../CONTEXT.md) (the language),
-[`PLAN.md`](../../PLAN.md) (the roadmap),
+`PLAN.md` (the roadmap),
 [`docs/adr/`](../adr/) (the decisions),
-[`DESIGN.md`](../../DESIGN.md) (the visual contract).
+`DESIGN.md` (the visual contract).
+`PRODUCT.md`, `PLAN.md` and `DESIGN.md` are working documents kept outside the repository.

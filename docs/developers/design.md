@@ -1,6 +1,6 @@
 # Design
 
-The visual contract is [`DESIGN.md`](https://github.com/soukupj00/your-notes-fe/blob/main/DESIGN.md), written from measurement rather than impression.
+The visual contract is `DESIGN.md`, a working document kept outside the repository and written from measurement rather than impression.
 This page is its short version: the idea, where the tokens live, and the rules any UI change keeps.
 
 ## Day desk, night shop

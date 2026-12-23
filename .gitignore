@@ -53,3 +53,8 @@ docs/thesis/
 # The docs site's cache and build
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Working documents of the development: kept on the developer's machine, not shared
+PLAN.md
+DESIGN.md
+PRODUCT.md
