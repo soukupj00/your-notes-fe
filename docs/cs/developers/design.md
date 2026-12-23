@@ -1,6 +1,6 @@
 # Design
 
-Vizuální kontrakt je [`DESIGN.md`](https://github.com/soukupj00/your-notes-fe/blob/main/DESIGN.md), sepsaný na základě měření, ne dojmu.
+Vizuální kontrakt je `DESIGN.md`, pracovní dokument vedený mimo repozitář a sepsaný na základě měření, ne dojmu.
 Tato stránka je jeho krátká verze: myšlenka, kde žijí tokeny, a pravidla, která každá změna UI dodržuje.
 
 ## Ve dne stůl, v noci obchod

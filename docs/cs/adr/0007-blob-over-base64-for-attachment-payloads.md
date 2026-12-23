@@ -5,7 +5,7 @@
 
 ## Kontext
 
-M3 zavádí přílohy (počínaje inline obrázky - viz [PLAN.md](https://github.com/soukupj00/your-notes-fe/blob/main/PLAN.md) M3 Slice 1).
+M3 zavádí přílohy (počínaje inline obrázky - viz `PLAN.md` M3 Slice 1).
 Bajty příloh se musí ukládat do lokálního úložiště v IndexedDB ([ADR 0001](./0001-local-first-storage-with-dexie.md)).
 [ADR 0004](./0004-canonical-editor-toolbar-pattern.md) drží editor ve středu produktu a M3 vykresluje obrázky **inline v těle poznámky**: HTML těla obsahuje jen lehké **id** přílohy, ne její bajty, a uzel TipTapu při vykreslení převede id na data.
 

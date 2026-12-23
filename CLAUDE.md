@@ -21,9 +21,10 @@ Open-source self-hosted PWA note-taking app (Google Keep alternative). Mobile-fi
 ## Documentation map
 
 - [`CONTEXT.md`](./CONTEXT.md) - domain glossary (canonical meaning of Note, Tag, Attachment, Sync, etc.).
-- [`PLAN.md`](./PLAN.md) - overall roadmap and milestone order.
-- [`PRODUCT.md`](./PRODUCT.md) - who the product is for, its positioning and operating context.
-- [`DESIGN.md`](./DESIGN.md) - **the visual contract.** The `nightshift` direction ("Day desk, night shop"), its tokens, and its Named Rules, which are binding for any UI work. Written from measurement, not impression, so it also records six defects that must be fixed rather than ported.
+- `PLAN.md` - overall roadmap and milestone order.
+- `PRODUCT.md` - who the product is for, its positioning and operating context.
+- `DESIGN.md` - **the visual contract.** The `nightshift` direction ("Day desk, night shop"), its tokens, and its Named Rules, which are binding for any UI work. Written from measurement, not impression, so it also records six defects that must be fixed rather than ported.
+  These three are working documents kept on the developer's machine, not in the repository.
 - [`docs/adr/`](./docs/adr/) - architecture decision records.
 - [`docs/architecture/`](./docs/architecture/README.md) - the system described chapter by chapter (architecture, database, sync, server, testing).
 - `docs/` is also the source of the VitePress site, published to GitHub Pages from `main` (`docs/.vitepress/config.ts`, `.github/workflows/pages.yml`); agent and thesis-only pages are kept off it by `srcExclude`.

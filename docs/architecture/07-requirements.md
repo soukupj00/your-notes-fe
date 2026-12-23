@@ -1,6 +1,6 @@
 # Requirements
 
-Functional and non-functional requirements distilled from the project brief (the thesis assignment quoted below plus the author's stack and quality constraints) and the product definition ([`PRODUCT.md`](../../PRODUCT.md)), with traceability to where each is satisfied and how it is verified.
+Functional and non-functional requirements distilled from the project brief (the thesis assignment quoted below plus the author's stack and quality constraints) and the product definition (`PRODUCT.md`), with traceability to where each is satisfied and how it is verified.
 
 ## The brief's requirements
 

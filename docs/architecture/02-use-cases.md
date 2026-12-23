@@ -1,6 +1,6 @@
 # Use cases
 
-Actors and use cases as the product defines them ([`PRODUCT.md`](../../PRODUCT.md)), split into what works with no server and what a Self-hosted Server adds.
+Actors and use cases as the product defines them (`PRODUCT.md`), split into what works with no server and what a Self-hosted Server adds.
 Capitalized terms are canonical in [`CONTEXT.md`](../../CONTEXT.md).
 
 ## Actors
